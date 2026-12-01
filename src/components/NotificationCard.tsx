@@ -3,10 +3,10 @@
 import React, { useEffect, useState } from "react";
 import {
   AlertTriangle,
+  ArrowUpLeft,
   BookOpen,
   CalendarClock,
   CheckCircle2,
-  ExternalLink,
   Megaphone,
 } from "lucide-react";
 import type { UnifyNotification } from "@/types/unify";
@@ -42,8 +42,10 @@ function formatRelativeDate(iso: string): string {
 
 export function NotificationCard({
   item,
+  variant = "card",
 }: {
   item: UnifyNotification;
+  variant?: "card" | "editorial";
 }) {
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -55,26 +57,26 @@ export function NotificationCard({
 
   const categoryStyles = {
     EXAM: {
-      border: "border-amber-500/30",
-      badge: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+      border: "border-[rgba(214,180,126,0.28)]",
+      badge: "bg-[#D6B47E]/15 text-[#D6B47E] border-[rgba(214,180,126,0.28)]",
       label: "فرض / اختبار",
       Icon: BookOpen,
     },
     URGENT: {
-      border: "border-rose-500/35",
-      badge: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+      border: "border-[rgba(212,122,122,0.3)]",
+      badge: "bg-[#D47A7A]/15 text-[#D47A7A] border-[rgba(212,122,122,0.3)]",
       label: "تنبيه عاجل",
       Icon: AlertTriangle,
     },
     GENERAL: {
-      border: "border-[#1E293B]",
-      badge: "bg-[#06B6D4]/15 text-[#06B6D4] border-[#06B6D4]/30",
+      border: "border-[rgba(234,239,237,0.08)]",
+      badge: "bg-[#8FB2C4]/15 text-[#8FB2C4] border-[rgba(143,178,196,0.28)]",
       label: "إعلان عام",
       Icon: Megaphone,
     },
   }[item.category] ?? {
-    border: "border-[#1E293B]",
-    badge: "bg-[#06B6D4]/15 text-[#06B6D4] border-[#06B6D4]/30",
+    border: "border-[rgba(234,239,237,0.08)]",
+    badge: "bg-[#8FB2C4]/15 text-[#8FB2C4] border-[rgba(143,178,196,0.28)]",
     label: "إعلان",
     Icon: Megaphone,
   };
@@ -88,55 +90,58 @@ export function NotificationCard({
   const isProfessor =
     item.author_role === "professor" || Boolean(item.author_name);
 
+  const wrapperClass =
+    variant === "editorial"
+      ? "p-5 transition hover:bg-[#212E33]/40"
+      : `rounded-2xl border ${categoryStyles.border} bg-[#1A2428] p-5 transition hover:border-[rgba(234,239,237,0.16)]`;
+
   return (
-    <article
-      className={`rounded-2xl border ${categoryStyles.border} bg-[#111827] p-4 transition hover:border-slate-600`}
-    >
+    <article className={wrapperClass}>
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${categoryStyles.badge}`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[13px] font-semibold ${categoryStyles.badge}`}
           >
             <Icon className="h-3.5 w-3.5" />
             {categoryStyles.label}
           </span>
-          <span className="rounded-full border border-[#1E293B] bg-[#0B1120] px-2.5 py-0.5 text-[11px] text-[#94A3B8]">
+          <span className="rounded-full border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-2.5 py-0.5 text-[13px] text-[#8F9FA3]">
             {groupLabel}
           </span>
         </div>
-        <span className="text-[11px] text-[#94A3B8]">
+        <span className="tabular-nums text-[13px] text-[#8F9FA3]">
           {formatRelativeDate(item.created_at)}
         </span>
       </div>
 
-      <h3 className="text-base font-bold leading-snug text-[#F1F5F9]">
+      <h3 className="text-[16px] font-bold leading-snug text-[#EAEFED]">
         {item.title}
       </h3>
-      <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-[#94A3B8]">
+      <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-[#8F9FA3]">
         {item.body}
       </p>
 
-      {/* Metadata Row: Professor Badge, Countdown Chip, Resource Button */}
-      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#1E293B]/80 pt-3">
+      {/* Metadata Row: Professor Badge, Countdown Chip, Resource Link */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-1">
         {isProfessor ? (
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(118,168,126,0.3)] bg-[#76A87E]/15 px-2.5 py-0.5 text-[13px] font-semibold text-[#76A87E]">
               <CheckCircle2 className="h-3.5 w-3.5" />
               أستاذ مقياس ✓
             </span>
             {item.author_name && (
-              <span dir="ltr" className="text-xs font-medium text-[#F1F5F9]">
+              <span dir="ltr" className="text-[13px] font-medium text-[#EAEFED]">
                 {item.author_name}
               </span>
             )}
           </div>
         ) : (
-          <span className="text-[11px] text-[#94A3B8]">إدارة القسم</span>
+          <span className="text-[13px] text-[#8F9FA3]">إدارة القسم</span>
         )}
 
         <div className="flex flex-wrap items-center gap-2">
           {item.event_date && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300">
+            <span className="tabular-nums inline-flex items-center gap-1.5 rounded-full border border-[rgba(214,180,126,0.3)] bg-[#D6B47E]/15 px-3 py-1 text-[13px] font-semibold text-[#D6B47E]">
               <CalendarClock className="h-3.5 w-3.5" />
               {formatCountdown(item.event_date, nowMs)}
             </span>
@@ -147,10 +152,10 @@ export function NotificationCard({
               href={item.resource_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#06B6D4]/15 px-3 py-1 text-xs font-semibold text-[#06B6D4] transition hover:bg-[#06B6D4]/25"
+              className="inline-flex items-center gap-1 rounded-full border border-[rgba(118,168,126,0.3)] bg-[#212E33] px-3 py-1 text-[13px] font-semibold text-[#76A87E] transition hover:bg-[#76A87E] hover:text-[#0F1714]"
             >
-              <ExternalLink className="h-3.5 w-3.5" />
-              فتح الرابط المرفق
+              <span>فتح الرابط المرفق</span>
+              <ArrowUpLeft className="h-3.5 w-3.5" />
             </a>
           )}
         </div>

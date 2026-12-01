@@ -39,28 +39,28 @@ const TEMPLATE_TABS: {
     label: "إعلان غياب / إلغاء حصة",
     shortLabel: "إلغاء حصة",
     icon: AlertOctagon,
-    accent: "text-rose-400 border-rose-500/40 bg-rose-500/10",
+    accent: "text-[#D47A7A] border-[rgba(212,122,122,0.45)] bg-[#D47A7A]/12",
   },
   {
     id: "EXAM",
     label: "برمجة فرض أو اختبار",
     shortLabel: "Test / Interro",
     icon: BookOpen,
-    accent: "text-amber-400 border-amber-500/40 bg-amber-500/10",
+    accent: "text-[#D6B47E] border-[rgba(214,180,126,0.45)] bg-[#D6B47E]/12",
   },
   {
     id: "RESCHEDULE",
     label: "تغيير توقيت أو قاعة",
     shortLabel: "تغيير قاعة/وقت",
     icon: CalendarClock,
-    accent: "text-[#06B6D4] border-[#06B6D4]/40 bg-[#06B6D4]/10",
+    accent: "text-[#8FB2C4] border-[rgba(143,178,196,0.45)] bg-[#8FB2C4]/12",
   },
   {
     id: "GENERAL",
     label: "تنبيه عام أو رابط درس",
     shortLabel: "تنبيه / رابط",
     icon: Megaphone,
-    accent: "text-emerald-400 border-emerald-500/40 bg-emerald-500/10",
+    accent: "text-[#76A87E] border-[rgba(118,168,126,0.45)] bg-[#76A87E]/12",
   },
 ];
 
@@ -76,7 +76,6 @@ export default function ProfessorConsolePage() {
     text: string;
   } | null>(null);
 
-  // Template 1: Absence / Cancellation
   const [absSessionId, setAbsSessionId] = useState("");
   const [absGroup, setAbsGroup] = useState<TargetGroup>("ALL");
   const [absDate, setAbsDate] = useState(() =>
@@ -84,26 +83,22 @@ export default function ProfessorConsolePage() {
   );
   const [absNote, setAbsNote] = useState("");
 
-  // Template 2: Exam / Interro
   const [examSubject, setExamSubject] = useState("");
   const [examGroup, setExamGroup] = useState<TargetGroup>("ALL");
   const [examDateTime, setExamDateTime] = useState("");
   const [examRoom, setExamRoom] = useState("Amphi A - قطب علوم الحاسوب");
   const [examTopics, setExamTopics] = useState("");
 
-  // Template 3: Reschedule / Room Change
   const [resSessionId, setResSessionId] = useState("");
   const [resRoom, setResRoom] = useState("");
   const [resStartTime, setResStartTime] = useState("");
   const [resEndTime, setResEndTime] = useState("");
 
-  // Template 4: General / Resource Link
   const [genTitle, setGenTitle] = useState("");
   const [genBody, setGenBody] = useState("");
   const [genGroup, setGenGroup] = useState<TargetGroup>("ALL");
   const [genUrl, setGenUrl] = useState("");
 
-  // Edit My Alert state
   const [editingAlert, setEditingAlert] = useState<UnifyNotification | null>(
     null
   );
@@ -112,14 +107,12 @@ export default function ProfessorConsolePage() {
   const [editCategory, setEditCategory] =
     useState<NotificationCategory>("GENERAL");
 
-  // Guard: only professors allowed
   useEffect(() => {
     if (!authLoading && profile && profile.role !== "professor") {
       router.replace("/");
     }
   }, [authLoading, profile, router]);
 
-  // Pre-select first timetable session when loaded
   useEffect(() => {
     if (timetables.length > 0 && !absSessionId) {
       setAbsSessionId(timetables[0].id);
@@ -165,8 +158,8 @@ export default function ProfessorConsolePage() {
 
   if (authLoading || !profile || profile.role !== "professor") {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center text-[#94A3B8]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#06B6D4]" />
+      <div className="flex min-h-[50vh] items-center justify-center text-[#8F9FA3]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#76A87E]" />
       </div>
     );
   }
@@ -400,36 +393,36 @@ export default function ProfessorConsolePage() {
   return (
     <div className="space-y-6">
       {/* Professor Identity Banner */}
-      <section className="rounded-2xl border border-emerald-500/30 bg-gradient-to-l from-[#111827] to-emerald-950/20 p-5">
+      <section className="rounded-2xl border border-[rgba(118,168,126,0.28)] bg-[#1A2428] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-0.5 text-xs font-bold text-emerald-300">
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#76A87E] px-3 py-0.5 text-[13px] font-bold text-[#0F1714]">
               <CheckCircle2 className="h-3.5 w-3.5" />
               أستاذ مقياس ✓
             </div>
-            <h1 className="text-xl font-bold text-[#F1F5F9]">
+            <h1 className="text-xl font-bold text-[#EAEFED]">
               لوحة تحكم الأستاذ —{" "}
-              <span dir="ltr" className="text-[#06B6D4]">
+              <span dir="ltr" className="text-[#76A87E]">
                 {profile.full_name}
               </span>
             </h1>
-            <p className="mt-0.5 text-xs text-[#94A3B8]">
+            <p className="mt-1 text-[14px] text-[#8F9FA3]">
               نشر فوري للتنبيهات وتحديث حي لجدول الطلبة خلال 15 ثانية
             </p>
           </div>
-          <div className="flex items-center gap-2 rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2 text-xs text-[#94A3B8]">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            L2 - Semester 3
+          <div className="tabular-nums flex items-center gap-2 rounded-full border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3.5 py-2 text-[13px] text-[#EAEFED]">
+            <ShieldCheck className="h-4 w-4 text-[#76A87E]" />
+            <span>L2 · Semester 3</span>
           </div>
         </div>
       </section>
 
       {feedback && (
         <div
-          className={`rounded-xl border px-4 py-3 text-sm font-medium ${
+          className={`rounded-2xl border px-4 py-3 text-[14px] font-medium ${
             feedback.type === "success"
-              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-              : "border-rose-500/40 bg-rose-500/15 text-rose-300"
+              ? "border-[rgba(118,168,126,0.35)] bg-[#76A87E]/15 text-[#76A87E]"
+              : "border-[rgba(212,122,122,0.35)] bg-[#D47A7A]/15 text-[#D47A7A]"
           }`}
         >
           {feedback.text}
@@ -437,13 +430,12 @@ export default function ProfessorConsolePage() {
       )}
 
       {/* 4 One-Tap Smart Templates */}
-      <section className="rounded-2xl border border-[#1E293B] bg-[#111827] p-5">
-        <h2 className="mb-4 text-base font-bold text-[#F1F5F9]">
+      <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
+        <h2 className="mb-4 text-[16px] font-bold text-[#EAEFED]">
           قوالب النشر السريع (One-Tap Smart Templates)
         </h2>
 
-        {/* Template Selector Tabs */}
-        <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="mb-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {TEMPLATE_TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -452,14 +444,14 @@ export default function ProfessorConsolePage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex flex-col items-start gap-1.5 rounded-xl border p-3 text-right transition ${
+                className={`flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-right transition ${
                   active
                     ? tab.accent
-                    : "border-[#1E293B] bg-[#0B1120] text-[#94A3B8] hover:border-slate-600"
+                    : "border-[rgba(234,239,237,0.08)] bg-[#212E33] text-[#8F9FA3] hover:border-[rgba(234,239,237,0.16)]"
                 }`}
               >
                 <Icon className="h-4 w-4" />
-                <span className="text-xs font-bold">{tab.shortLabel}</span>
+                <span className="text-[13px] font-bold">{tab.shortLabel}</span>
               </button>
             );
           })}
@@ -470,7 +462,7 @@ export default function ProfessorConsolePage() {
           <form onSubmit={handlePublishAbsence} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+                <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                   اختر الحصة المراد إلغاؤها
                 </label>
                 <select
@@ -481,7 +473,7 @@ export default function ProfessorConsolePage() {
                     const found = timetables.find((t) => t.id === id);
                     if (found) setAbsGroup(found.group_number);
                   }}
-                  className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] focus:border-[#06B6D4] focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED] focus:border-[#76A87E] focus:outline-none"
                 >
                   {timetables.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -489,7 +481,7 @@ export default function ProfessorConsolePage() {
                       {s.group_number === "ALL"
                         ? "الجميع"
                         : `G${s.group_number}`}
-                      ) • {s.day_of_week} {s.start_time}
+                      ) · {s.day_of_week} {s.start_time}
                     </option>
                   ))}
                 </select>
@@ -497,13 +489,13 @@ export default function ProfessorConsolePage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+                  <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                     الفوج المستهدف
                   </label>
                   <select
                     value={absGroup}
                     onChange={(e) => setAbsGroup(e.target.value as TargetGroup)}
-                    className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] focus:border-[#06B6D4] focus:outline-none"
+                    className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED] focus:border-[#76A87E] focus:outline-none"
                   >
                     <option value="ALL">الجميع (ALL)</option>
                     <option value="1">Groupe 1</option>
@@ -512,7 +504,7 @@ export default function ProfessorConsolePage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+                  <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                     التاريخ
                   </label>
                   <input
@@ -520,14 +512,14 @@ export default function ProfessorConsolePage() {
                     value={absDate}
                     onChange={(e) => setAbsDate(e.target.value)}
                     required
-                    className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] focus:border-[#06B6D4] focus:outline-none"
+                    className="tabular-nums w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED] focus:border-[#76A87E] focus:outline-none"
                   />
                 </div>
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+              <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                 ملاحظة إضافية (اختياري)
               </label>
               <input
@@ -535,14 +527,14 @@ export default function ProfessorConsolePage() {
                 value={absNote}
                 onChange={(e) => setAbsNote(e.target.value)}
                 placeholder="مثال: سيتم تعويض الحصة لاحقاً"
-                className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] placeholder:text-slate-600 focus:border-[#06B6D4] focus:outline-none"
+                className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED] placeholder:text-[#8F9FA3]/50 focus:border-[#76A87E] focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-3 text-sm font-bold text-white transition hover:bg-rose-400 disabled:opacity-60 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#D47A7A] px-5 py-3 text-[14px] font-bold text-[#0F1714] transition hover:opacity-90 disabled:opacity-60 sm:w-auto"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -554,18 +546,18 @@ export default function ProfessorConsolePage() {
           </form>
         )}
 
-        {/* Template 2: Exam / Test / Interro */}
+        {/* Template 2: Exam / Interro */}
         {activeTab === "EXAM" && (
           <form onSubmit={handlePublishExam} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+                <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                   المقياس
                 </label>
                 <select
                   value={examSubject}
                   onChange={(e) => setExamSubject(e.target.value)}
-                  className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] focus:border-[#06B6D4] focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
                 >
                   {uniqueSubjects.map((sub) => (
                     <option key={sub} value={sub}>
@@ -576,13 +568,13 @@ export default function ProfessorConsolePage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+                <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                   الفوج المستهدف
                 </label>
                 <select
                   value={examGroup}
                   onChange={(e) => setExamGroup(e.target.value as TargetGroup)}
-                  className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] focus:border-[#06B6D4] focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
                 >
                   <option value="ALL">الجميع (ALL)</option>
                   <option value="1">Groupe 1</option>
@@ -591,7 +583,7 @@ export default function ProfessorConsolePage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+                <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                   تاريخ وتوقيت الاختبار (للعداد التنازلي)
                 </label>
                 <input
@@ -599,12 +591,12 @@ export default function ProfessorConsolePage() {
                   required
                   value={examDateTime}
                   onChange={(e) => setExamDateTime(e.target.value)}
-                  className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] focus:border-[#06B6D4] focus:outline-none"
+                  className="tabular-nums w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+                <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                   القاعة / المدرج
                 </label>
                 <input
@@ -612,13 +604,13 @@ export default function ProfessorConsolePage() {
                   required
                   value={examRoom}
                   onChange={(e) => setExamRoom(e.target.value)}
-                  className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] focus:border-[#06B6D4] focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+              <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                 محاور الاختبار (اختياري)
               </label>
               <input
@@ -626,14 +618,14 @@ export default function ProfessorConsolePage() {
                 value={examTopics}
                 onChange={(e) => setExamTopics(e.target.value)}
                 placeholder="مثال: Chapitre 1 & 2 + TD Série 1"
-                className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] placeholder:text-slate-600 focus:border-[#06B6D4] focus:outline-none"
+                className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED] placeholder:text-[#8F9FA3]/50"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-bold text-[#0B1120] transition hover:bg-amber-400 disabled:opacity-60 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#D6B47E] px-5 py-3 text-[14px] font-bold text-[#0F1714] transition hover:opacity-90 disabled:opacity-60 sm:w-auto"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -645,11 +637,11 @@ export default function ProfessorConsolePage() {
           </form>
         )}
 
-        {/* Template 3: Schedule / Room Change */}
+        {/* Template 3: Reschedule / Room Change */}
         {activeTab === "RESCHEDULE" && (
           <form onSubmit={handlePublishReschedule} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+              <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                 اختر الحصة المراد تعديلها
               </label>
               <select
@@ -664,7 +656,7 @@ export default function ProfessorConsolePage() {
                     setResEndTime(found.end_time);
                   }
                 }}
-                className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] focus:border-[#06B6D4] focus:outline-none"
+                className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
               >
                 {timetables.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -672,7 +664,7 @@ export default function ProfessorConsolePage() {
                     {s.group_number === "ALL"
                       ? "الجميع"
                       : `G${s.group_number}`}
-                    ) • {s.room} ({s.start_time})
+                    ) · {s.room} ({s.start_time})
                   </option>
                 ))}
               </select>
@@ -680,7 +672,7 @@ export default function ProfessorConsolePage() {
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+                <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                   القاعة الجديدة
                 </label>
                 <input
@@ -688,11 +680,11 @@ export default function ProfessorConsolePage() {
                   required
                   value={resRoom}
                   onChange={(e) => setResRoom(e.target.value)}
-                  className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] focus:border-[#06B6D4] focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+                <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                   توقيت البداية
                 </label>
                 <input
@@ -702,11 +694,11 @@ export default function ProfessorConsolePage() {
                   value={resStartTime}
                   onChange={(e) => setResStartTime(e.target.value)}
                   placeholder="10:15"
-                  className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] focus:border-[#06B6D4] focus:outline-none"
+                  className="tabular-nums w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+                <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                   توقيت النهاية
                 </label>
                 <input
@@ -716,7 +708,7 @@ export default function ProfessorConsolePage() {
                   value={resEndTime}
                   onChange={(e) => setResEndTime(e.target.value)}
                   placeholder="11:45"
-                  className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] focus:border-[#06B6D4] focus:outline-none"
+                  className="tabular-nums w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
                 />
               </div>
             </div>
@@ -724,7 +716,7 @@ export default function ProfessorConsolePage() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#06B6D4] px-4 py-3 text-sm font-bold text-[#0B1120] transition hover:bg-cyan-400 disabled:opacity-60 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#8FB2C4] px-5 py-3 text-[14px] font-bold text-[#0F1714] transition hover:opacity-90 disabled:opacity-60 sm:w-auto"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -741,7 +733,7 @@ export default function ProfessorConsolePage() {
           <form onSubmit={handlePublishGeneral} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+                <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                   عنوان التنبيه
                 </label>
                 <input
@@ -750,17 +742,17 @@ export default function ProfessorConsolePage() {
                   value={genTitle}
                   onChange={(e) => setGenTitle(e.target.value)}
                   placeholder="مثال: رفع ملخص الدرس الثالث + سلسلة التمارين"
-                  className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] placeholder:text-slate-600 focus:border-[#06B6D4] focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED] placeholder:text-[#8F9FA3]/50"
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+                <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                   الفوج المستهدف
                 </label>
                 <select
                   value={genGroup}
                   onChange={(e) => setGenGroup(e.target.value as TargetGroup)}
-                  className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] focus:border-[#06B6D4] focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
                 >
                   <option value="ALL">الجميع (ALL)</option>
                   <option value="1">Groupe 1</option>
@@ -770,7 +762,7 @@ export default function ProfessorConsolePage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+              <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                 محتوى الإعلان
               </label>
               <textarea
@@ -779,12 +771,12 @@ export default function ProfessorConsolePage() {
                 value={genBody}
                 onChange={(e) => setGenBody(e.target.value)}
                 placeholder="اكتب تفاصيل التنبيه للطلبة..."
-                className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-sm text-[#F1F5F9] placeholder:text-slate-600 focus:border-[#06B6D4] focus:outline-none"
+                className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED] placeholder:text-[#8F9FA3]/50"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+              <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
                 رابط الدرس أو المرجع (اختياري)
               </label>
               <input
@@ -793,14 +785,14 @@ export default function ProfessorConsolePage() {
                 value={genUrl}
                 onChange={(e) => setGenUrl(e.target.value)}
                 placeholder="https://elearning.lagh-univ.dz/..."
-                className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2.5 text-left text-sm text-[#F1F5F9] placeholder:text-slate-600 focus:border-[#06B6D4] focus:outline-none"
+                className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-left text-[14px] text-[#EAEFED] placeholder:text-[#8F9FA3]/50"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-[#0B1120] transition hover:bg-emerald-400 disabled:opacity-60 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#76A87E] px-5 py-3 text-[14px] font-bold text-[#0F1714] transition hover:bg-[#88B890] disabled:opacity-60 sm:w-auto"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -813,55 +805,53 @@ export default function ProfessorConsolePage() {
         )}
       </section>
 
-      {/* Restore Session Control (Reset CANCELLED / RESCHEDULED -> ACTIVE) */}
-      <section className="rounded-2xl border border-[#1E293B] bg-[#111827] p-5">
-        <div className="mb-3 flex items-center justify-between">
-          <div>
-            <h2 className="flex items-center gap-2 text-base font-bold text-[#F1F5F9]">
-              <RotateCcw className="h-4 w-4 text-[#06B6D4]" />
-              الحصص المعدلة أو الملغاة ({modifiedSessions.length})
-            </h2>
-            <p className="text-xs text-[#94A3B8]">
-              إعادة تفعيل أي حصة إلى حالتها الأصلية (ACTIVE) بضغطة واحدة
-            </p>
-          </div>
+      {/* Restore Session Control */}
+      <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
+        <div className="mb-3">
+          <h2 className="tabular-nums flex items-center gap-2 text-[16px] font-bold text-[#EAEFED]">
+            <RotateCcw className="h-4 w-4 text-[#76A87E]" />
+            الحصص المعدلة أو الملغاة ({modifiedSessions.length})
+          </h2>
+          <p className="mt-0.5 text-[13px] text-[#8F9FA3]">
+            إعادة تفعيل أي حصة إلى حالتها الأصلية (ACTIVE) بضغطة واحدة
+          </p>
         </div>
 
         {modifiedSessions.length === 0 ? (
-          <p className="rounded-xl border border-[#1E293B] bg-[#0B1120] p-4 text-center text-xs text-[#94A3B8]">
+          <p className="rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] p-4 text-center text-[13px] text-[#8F9FA3]">
             جميع الحصص حالياً في الحالة النشطة (ACTIVE).
           </p>
         ) : (
-          <div className="space-y-2.5">
+          <div className="divide-y divide-[rgba(234,239,237,0.08)] rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33]/50">
             {modifiedSessions.map((s) => (
               <div
                 key={s.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1E293B] bg-[#0B1120] p-3.5"
+                className="flex flex-wrap items-center justify-between gap-3 p-3.5"
               >
                 <div>
                   <div className="flex items-center gap-2">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      className={`rounded-full px-2.5 py-0.5 text-[13px] font-bold ${
                         s.status === "CANCELLED"
-                          ? "bg-rose-500/15 text-rose-300"
-                          : "bg-amber-500/15 text-amber-300"
+                          ? "bg-[#D47A7A]/15 text-[#D47A7A]"
+                          : "bg-[#D6B47E]/15 text-[#D6B47E]"
                       }`}
                     >
                       {s.status === "CANCELLED" ? "حصة ملغاة" : "تم التعديل"}
                     </span>
-                    <span className="text-sm font-bold text-[#F1F5F9]">
+                    <span className="text-[15px] font-bold text-[#EAEFED]">
                       {s.subject} ({s.session_type})
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#94A3B8]">
-                    {s.day_of_week} • {s.start_time}-{s.end_time} • {s.room}
+                  <p className="tabular-nums mt-1 text-[13px] text-[#8F9FA3]">
+                    {s.day_of_week} · {s.start_time}-{s.end_time} · {s.room}
                   </p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => handleResetSession(s)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/20"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(118,168,126,0.35)] bg-[#76A87E]/15 px-3.5 py-1.5 text-[13px] font-bold text-[#76A87E] transition hover:bg-[#76A87E] hover:text-[#0F1714]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   إعادة للحالة النشطة (ACTIVE)
@@ -873,22 +863,19 @@ export default function ProfessorConsolePage() {
       </section>
 
       {/* My Published Alerts */}
-      <section className="rounded-2xl border border-[#1E293B] bg-[#111827] p-5">
-        <h2 className="mb-3 text-base font-bold text-[#F1F5F9]">
+      <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
+        <h2 className="tabular-nums mb-3 text-[16px] font-bold text-[#EAEFED]">
           منشوراتي السابقة ({myAlerts.length})
         </h2>
 
         {myAlerts.length === 0 ? (
-          <p className="rounded-xl border border-[#1E293B] bg-[#0B1120] p-4 text-center text-xs text-[#94A3B8]">
+          <p className="rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] p-4 text-center text-[13px] text-[#8F9FA3]">
             لم تنشر أي إعلانات بعد من هذا الحساب.
           </p>
         ) : (
-          <div className="space-y-3">
+          <div className="divide-y divide-[rgba(234,239,237,0.08)] rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33]/40">
             {myAlerts.map((alert) => (
-              <div
-                key={alert.id}
-                className="rounded-xl border border-[#1E293B] bg-[#0B1120] p-4"
-              >
+              <div key={alert.id} className="p-4">
                 {editingAlert?.id === alert.id ? (
                   <form onSubmit={handleSaveAlertEdit} className="space-y-3">
                     <input
@@ -896,14 +883,14 @@ export default function ProfessorConsolePage() {
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
                       required
-                      className="w-full rounded-lg border border-[#1E293B] bg-[#111827] px-3 py-2 text-sm text-[#F1F5F9]"
+                      className="w-full rounded-xl border border-[rgba(234,239,237,0.12)] bg-[#1A2428] px-3 py-2 text-[14px] text-[#EAEFED]"
                     />
                     <textarea
                       rows={2}
                       value={editBody}
                       onChange={(e) => setEditBody(e.target.value)}
                       required
-                      className="w-full rounded-lg border border-[#1E293B] bg-[#111827] px-3 py-2 text-sm text-[#F1F5F9]"
+                      className="w-full rounded-xl border border-[rgba(234,239,237,0.12)] bg-[#1A2428] px-3 py-2 text-[14px] text-[#EAEFED]"
                     />
                     <div className="flex items-center justify-between gap-2">
                       <select
@@ -913,7 +900,7 @@ export default function ProfessorConsolePage() {
                             e.target.value as NotificationCategory
                           )
                         }
-                        className="rounded-lg border border-[#1E293B] bg-[#111827] px-3 py-1.5 text-xs text-[#F1F5F9]"
+                        className="rounded-xl border border-[rgba(234,239,237,0.12)] bg-[#1A2428] px-3 py-1.5 text-[13px] text-[#EAEFED]"
                       >
                         <option value="GENERAL">GENERAL</option>
                         <option value="URGENT">URGENT</option>
@@ -923,13 +910,13 @@ export default function ProfessorConsolePage() {
                         <button
                           type="button"
                           onClick={() => setEditingAlert(null)}
-                          className="rounded-lg border border-[#1E293B] px-3 py-1.5 text-xs text-[#94A3B8]"
+                          className="rounded-full border border-[rgba(234,239,237,0.12)] px-3.5 py-1.5 text-[13px] text-[#8F9FA3]"
                         >
                           إلغاء
                         </button>
                         <button
                           type="submit"
-                          className="rounded-lg bg-[#06B6D4] px-3 py-1.5 text-xs font-bold text-[#0B1120]"
+                          className="rounded-full bg-[#76A87E] px-4 py-1.5 text-[13px] font-bold text-[#0F1714]"
                         >
                           حفظ التعديل
                         </button>
@@ -940,19 +927,19 @@ export default function ProfessorConsolePage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="mb-1 flex items-center gap-2">
-                        <span className="rounded-md border border-[#1E293B] bg-[#111827] px-2 py-0.5 text-[10px] font-semibold text-[#06B6D4]">
+                        <span className="rounded-full bg-[#1A2428] px-2.5 py-0.5 text-[13px] font-semibold text-[#8FB2C4]">
                           {alert.category}
                         </span>
-                        <span className="text-[11px] text-[#94A3B8]">
+                        <span className="text-[13px] text-[#8F9FA3]">
                           {alert.target_group === "ALL"
                             ? "الجميع"
                             : `Groupe ${alert.target_group}`}
                         </span>
                       </div>
-                      <h3 className="text-sm font-bold text-[#F1F5F9]">
+                      <h3 className="text-[15px] font-bold text-[#EAEFED]">
                         {alert.title}
                       </h3>
-                      <p className="mt-1 text-xs text-[#94A3B8]">
+                      <p className="mt-1 text-[14px] text-[#8F9FA3]">
                         {alert.body}
                       </p>
                     </div>
@@ -967,7 +954,7 @@ export default function ProfessorConsolePage() {
                           setEditCategory(alert.category);
                         }}
                         title="تعديل"
-                        className="rounded-lg border border-[#1E293B] bg-[#111827] p-2 text-[#94A3B8] transition hover:text-[#06B6D4]"
+                        className="rounded-full border border-[rgba(234,239,237,0.1)] bg-[#1A2428] p-2 text-[#8F9FA3] transition hover:text-[#76A87E]"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
@@ -975,7 +962,7 @@ export default function ProfessorConsolePage() {
                         type="button"
                         onClick={() => handleDeleteAlert(alert.id)}
                         title="حذف"
-                        className="rounded-lg border border-[#1E293B] bg-[#111827] p-2 text-[#94A3B8] transition hover:border-rose-500/40 hover:text-rose-400"
+                        className="rounded-full border border-[rgba(234,239,237,0.1)] bg-[#1A2428] p-2 text-[#8F9FA3] transition hover:border-[rgba(212,122,122,0.4)] hover:text-[#D47A7A]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

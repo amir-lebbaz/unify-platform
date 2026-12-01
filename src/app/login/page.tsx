@@ -3,14 +3,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  GraduationCap,
-  Mail,
-  Lock,
-  ShieldCheck,
   AlertCircle,
+  ArrowUpLeft,
+  GraduationCap,
   Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
   UserCheck,
-  Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { parseUniversityEmail } from "@/lib/universityAuth";
@@ -80,25 +80,44 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#0B1120] px-4 py-10">
-      <div className="w-full max-w-md">
-        {/* Brand Header */}
+    <div
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#131B1E] px-4 py-10"
+      style={{
+        backgroundImage:
+          "linear-gradient(180deg, #131B1E 0%, #172327 55%, rgba(143,178,196,0.09) 100%)",
+      }}
+    >
+      {/* Safeguard 2: Oversized sculptural UNIFY background wordmark with overflow guard */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex select-none items-center justify-center overflow-hidden"
+      >
+        <span
+          dir="ltr"
+          className="text-[22vw] font-bold leading-none tracking-[0.12em] text-[#EAEFED]/[0.03]"
+        >
+          UNIFY
+        </span>
+      </div>
+
+      <div className="relative z-10 w-full max-w-md">
+        {/* Editorial Brand Header */}
         <div className="mb-7 text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#06B6D4]/30 bg-[#06B6D4]/10 text-[#06B6D4] shadow-[0_0_30px_rgba(6,182,212,0.18)]">
-            <GraduationCap className="h-8 w-8" />
+          <div className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[rgba(234,239,237,0.12)] bg-[#1A2428] text-[#76A87E]">
+            <GraduationCap className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#F1F5F9]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#EAEFED]">
             بوابة Unify الجامعية
           </h1>
-          <p className="mt-1 text-sm text-[#94A3B8]">
-            قسم الإعلام الآلي — جامعة عمار ثليجي بالأغواط (L2 - S3)
+          <p className="mt-1.5 text-[14px] text-[#8F9FA3]">
+            قسم الإعلام الآلي — جامعة عمار ثليجي بالأغواط (L2 · S3)
           </p>
         </div>
 
-        {/* Auth Card */}
-        <div className="rounded-2xl border border-[#1E293B] bg-[#111827] p-6 shadow-2xl">
+        {/* Frosted-Matte Login Card */}
+        <div className="rounded-2xl border border-[rgba(234,239,237,0.1)] bg-[#1A2428]/90 p-6 backdrop-blur-md">
           {/* Mode Switcher */}
-          <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl border border-[#1E293B] bg-[#0B1120] p-1">
+          <div className="mb-6 grid grid-cols-2 gap-1 rounded-full border border-[rgba(234,239,237,0.08)] bg-[#131B1E] p-1">
             <button
               type="button"
               onClick={() => {
@@ -106,10 +125,10 @@ export default function LoginPage() {
                 setFormError(null);
                 setInfoMsg(null);
               }}
-              className={`rounded-lg py-2 text-sm font-semibold transition ${
+              className={`rounded-full py-2 text-[13px] font-bold transition ${
                 mode === "signin"
-                  ? "bg-[#06B6D4] text-[#0B1120]"
-                  : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                  ? "bg-[#76A87E] text-[#0F1714]"
+                  : "text-[#8F9FA3] hover:text-[#EAEFED]"
               }`}
             >
               تسجيل الدخول
@@ -121,10 +140,10 @@ export default function LoginPage() {
                 setFormError(null);
                 setInfoMsg(null);
               }}
-              className={`rounded-lg py-2 text-sm font-semibold transition ${
+              className={`rounded-full py-2 text-[13px] font-bold transition ${
                 mode === "signup"
-                  ? "bg-[#06B6D4] text-[#0B1120]"
-                  : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                  ? "bg-[#76A87E] text-[#0F1714]"
+                  : "text-[#8F9FA3] hover:text-[#EAEFED]"
               }`}
             >
               حساب جديد
@@ -136,12 +155,12 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="university-email"
-                className="mb-1.5 block text-xs font-medium text-[#94A3B8]"
+                className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]"
               >
                 البريد الإلكتروني الجامعي الرسمي
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 text-[#94A3B8]" />
+                <Mail className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 text-[#8F9FA3]" />
                 <input
                   id="university-email"
                   type="email"
@@ -153,24 +172,24 @@ export default function LoginPage() {
                     setFormError(null);
                   }}
                   placeholder="amir.lebbaz@etu.lagh-univ.dz"
-                  className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] py-2.5 pl-4 pr-10 text-left text-sm text-[#F1F5F9] placeholder:text-slate-600 focus:border-[#06B6D4] focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] py-2.5 pl-4 pr-10 text-left text-[15px] text-[#EAEFED] placeholder:text-[#8F9FA3]/50 focus:border-[#76A87E] focus:outline-none"
                 />
               </div>
 
               {/* Live Domain & Identity Preview */}
               {parsedPreview && parsedPreview.valid && (
-                <div className="mt-2 flex items-center justify-between rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs">
-                  <div className="flex items-center gap-2 text-emerald-300">
+                <div className="mt-2 flex items-center justify-between rounded-xl border border-[rgba(118,168,126,0.25)] bg-[#212E33] px-3 py-2 text-[13px]">
+                  <div className="flex items-center gap-2 text-[#76A87E]">
                     <UserCheck className="h-4 w-4 shrink-0" />
-                    <span dir="ltr" className="font-semibold">
+                    <span dir="ltr" className="font-semibold text-[#EAEFED]">
                       {parsedPreview.fullName}
                     </span>
                   </div>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                    className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
                       parsedPreview.role === "professor"
-                        ? "bg-emerald-500/20 text-emerald-300"
-                        : "bg-[#06B6D4]/20 text-[#06B6D4]"
+                        ? "bg-[#76A87E] text-[#0F1714]"
+                        : "bg-[#8FB2C4]/20 text-[#8FB2C4]"
                     }`}
                   >
                     {parsedPreview.role === "professor"
@@ -181,7 +200,7 @@ export default function LoginPage() {
               )}
 
               {parsedPreview && !parsedPreview.valid && (
-                <div className="mt-2 flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-400">
+                <div className="mt-2 flex items-start gap-2 rounded-xl border border-[rgba(212,122,122,0.3)] bg-[#D47A7A]/10 px-3 py-2 text-[13px] text-[#D47A7A]">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{parsedPreview.error}</span>
                 </div>
@@ -192,12 +211,12 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="university-password"
-                className="mb-1.5 block text-xs font-medium text-[#94A3B8]"
+                className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]"
               >
                 كلمة المرور
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 text-[#94A3B8]" />
+                <Lock className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 text-[#8F9FA3]" />
                 <input
                   id="university-password"
                   type="password"
@@ -206,21 +225,21 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] py-2.5 pl-4 pr-10 text-left text-sm text-[#F1F5F9] placeholder:text-slate-600 focus:border-[#06B6D4] focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] py-2.5 pl-4 pr-10 text-left text-[15px] text-[#EAEFED] placeholder:text-[#8F9FA3]/50 focus:border-[#76A87E] focus:outline-none"
                 />
               </div>
             </div>
 
             {formError && (
-              <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+              <div className="flex items-start gap-2 rounded-xl border border-[rgba(212,122,122,0.3)] bg-[#D47A7A]/10 px-3.5 py-2.5 text-[13px] text-[#D47A7A]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{formError}</span>
               </div>
             )}
 
             {infoMsg && (
-              <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-300">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+              <div className="flex items-start gap-2 rounded-xl border border-[rgba(214,180,126,0.3)] bg-[#D6B47E]/10 px-3.5 py-2.5 text-[13px] text-[#D6B47E]">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{infoMsg}</span>
               </div>
             )}
@@ -228,68 +247,71 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#06B6D4] px-4 py-3 text-sm font-bold text-[#0B1120] transition hover:bg-cyan-400 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#76A87E] px-5 py-3 text-[15px] font-bold text-[#0F1714] transition hover:bg-[#88B890] disabled:opacity-60"
             >
               {submitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
                   جاري التحقق...
                 </>
-              ) : mode === "signin" ? (
-                "دخول إلى المنصة"
               ) : (
-                "إنشاء الحساب الجامعي"
+                <>
+                  <span>
+                    {mode === "signin" ? "دخول إلى المنصة" : "إنشاء الحساب الجامعي"}
+                  </span>
+                  <ArrowUpLeft className="h-4 w-4" />
+                </>
               )}
             </button>
           </form>
 
-          {/* Allowed Domains Note */}
-          <div className="mt-5 rounded-xl border border-[#1E293B] bg-[#0B1120]/70 p-3 text-xs text-[#94A3B8]">
-            <p className="mb-1.5 flex items-center gap-1.5 font-semibold text-[#F1F5F9]">
-              <ShieldCheck className="h-4 w-4 text-[#06B6D4]" />
-              النطاقات الجامعية المعتمدة
-            </p>
-            <div className="flex flex-wrap gap-2" dir="ltr">
-              <span className="rounded-md border border-[#1E293B] bg-[#111827] px-2 py-0.5 text-[11px] text-[#06B6D4]">
-                @etu.lagh-univ.dz (طالب)
+          {/* Allowed Domains & Quick-Fill Demo */}
+          <div className="mt-6 space-y-4 border-t border-[rgba(234,239,237,0.08)] pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#8F9FA3]">
+              <span className="flex items-center gap-1.5 font-medium text-[#EAEFED]">
+                <ShieldCheck className="h-4 w-4 text-[#76A87E]" />
+                النطاقات المعتمدة
               </span>
-              <span className="rounded-md border border-[#1E293B] bg-[#111827] px-2 py-0.5 text-[11px] text-emerald-400">
-                @lagh-univ.dz (أستاذ)
-              </span>
+              <div className="flex flex-wrap gap-1.5" dir="ltr">
+                <span className="rounded-full bg-[#212E33] px-2.5 py-0.5 text-[13px] text-[#8FB2C4]">
+                  @etu.lagh-univ.dz
+                </span>
+                <span className="rounded-full bg-[#212E33] px-2.5 py-0.5 text-[13px] text-[#76A87E]">
+                  @lagh-univ.dz
+                </span>
+              </div>
             </div>
-          </div>
 
-          {/* Quick-fill Demo Accounts */}
-          <div className="mt-4 border-t border-[#1E293B] pt-4">
-            <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-[#94A3B8]">
-              <Sparkles className="h-3.5 w-3.5 text-[#06B6D4]" />
-              حسابات العرض التجريبية السريعة (Demo)
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => fillDemo("amir.lebbaz@etu.lagh-univ.dz")}
-                className="rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2 text-right transition hover:border-[#06B6D4]/50"
-              >
-                <div className="text-xs font-bold text-[#F1F5F9]">
-                  حساب طالب (فوج 2)
-                </div>
-                <div dir="ltr" className="truncate text-[10px] text-[#06B6D4]">
-                  amir.lebbaz@etu...
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo("k.benali@lagh-univ.dz")}
-                className="rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2 text-right transition hover:border-emerald-500/50"
-              >
-                <div className="text-xs font-bold text-[#F1F5F9]">
-                  حساب أستاذ مقياس ✓
-                </div>
-                <div dir="ltr" className="truncate text-[10px] text-emerald-400">
-                  k.benali@lagh-univ.dz
-                </div>
-              </button>
+            <div>
+              <p className="mb-2 text-[13px] font-medium text-[#8F9FA3]">
+                حسابات العرض التجريبية (Demo)
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => fillDemo("amir.lebbaz@etu.lagh-univ.dz")}
+                  className="rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-right transition hover:border-[rgba(234,239,237,0.16)]"
+                >
+                  <div className="text-[13px] font-bold text-[#EAEFED]">
+                    حساب طالب (فوج 2)
+                  </div>
+                  <div dir="ltr" className="truncate text-[13px] text-[#8FB2C4]">
+                    amir.lebbaz@etu...
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fillDemo("k.benali@lagh-univ.dz")}
+                  className="rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-right transition hover:border-[rgba(118,168,126,0.35)]"
+                >
+                  <div className="text-[13px] font-bold text-[#EAEFED]">
+                    حساب أستاذ مقياس ✓
+                  </div>
+                  <div dir="ltr" className="truncate text-[13px] text-[#76A87E]">
+                    k.benali@lagh-univ.dz
+                  </div>
+                </button>
+              </div>
             </div>
           </div>
         </div>

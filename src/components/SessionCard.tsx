@@ -3,12 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import {
+  AlertOctagon,
+  ArrowUpLeft,
   Clock,
   MapPin,
-  User,
-  AlertOctagon,
   RefreshCw,
-  Navigation,
+  User,
 } from "lucide-react";
 import type { TimetableSession } from "@/types/unify";
 
@@ -17,28 +17,28 @@ export function SessionCard({ session }: { session: TimetableSession }) {
   const isRescheduled = session.status === "RESCHEDULED";
 
   const cardStyle = isCancelled
-    ? "border-rose-500/40 bg-rose-950/20"
+    ? "border-[rgba(212,122,122,0.3)] bg-[#1A2428]"
     : isRescheduled
-      ? "border-amber-500/40 bg-amber-950/15"
-      : "border-[#1E293B] bg-[#111827]";
+      ? "border-[rgba(214,180,126,0.3)] bg-[#1A2428]"
+      : "border-[rgba(234,239,237,0.08)] bg-[#1A2428] hover:border-[rgba(234,239,237,0.16)]";
 
   const typeBadge =
     session.session_type === "Cours"
-      ? "bg-[#06B6D4]/15 text-[#06B6D4] border-[#06B6D4]/30"
+      ? "bg-[#8FB2C4]/15 text-[#8FB2C4] border-[rgba(143,178,196,0.28)]"
       : session.session_type === "TD"
-        ? "bg-violet-500/15 text-violet-300 border-violet-500/30"
-        : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+        ? "bg-[#D6B47E]/15 text-[#D6B47E] border-[rgba(214,180,126,0.28)]"
+        : "bg-[#76A87E]/15 text-[#76A87E] border-[rgba(118,168,126,0.28)]";
 
   return (
-    <div className={`rounded-2xl border p-4 transition ${cardStyle}`}>
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+    <div className={`flex flex-col rounded-2xl border p-4 transition ${cardStyle}`}>
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`rounded-lg border px-2.5 py-0.5 text-xs font-bold ${typeBadge}`}
+            className={`rounded-full border px-2.5 py-0.5 text-[13px] font-bold ${typeBadge}`}
           >
             {session.session_type}
           </span>
-          <span className="rounded-lg border border-[#1E293B] bg-[#0B1120] px-2.5 py-0.5 text-xs text-[#94A3B8]">
+          <span className="rounded-full border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-2.5 py-0.5 text-[13px] text-[#8F9FA3]">
             {session.group_number === "ALL"
               ? "الجميع"
               : `Groupe ${session.group_number}`}
@@ -46,14 +46,14 @@ export function SessionCard({ session }: { session: TimetableSession }) {
         </div>
 
         {isCancelled && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-xs font-bold text-rose-300">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(212,122,122,0.35)] bg-[#D47A7A]/15 px-2.5 py-0.5 text-[13px] font-bold text-[#D47A7A]">
             <AlertOctagon className="h-3.5 w-3.5" />
             حصة ملغاة
           </span>
         )}
 
         {isRescheduled && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-300">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(214,180,126,0.35)] bg-[#D6B47E]/15 px-2.5 py-0.5 text-[13px] font-bold text-[#D6B47E]">
             <RefreshCw className="h-3.5 w-3.5" />
             تم التعديل
           </span>
@@ -61,38 +61,38 @@ export function SessionCard({ session }: { session: TimetableSession }) {
       </div>
 
       <h3
-        className={`text-base font-bold ${
+        className={`text-[16px] font-bold leading-snug ${
           isCancelled
-            ? "text-rose-200/75 line-through decoration-rose-400/70"
-            : "text-[#F1F5F9]"
+            ? "text-[#8F9FA3] line-through decoration-[#D47A7A]"
+            : "text-[#EAEFED]"
         }`}
       >
         {session.subject}
       </h3>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#94A3B8]">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-[#8F9FA3]">
         <span className="inline-flex items-center gap-1.5">
-          <Clock className="h-3.5 w-3.5 text-[#06B6D4]" />
-          <span dir="ltr">
+          <Clock className="h-3.5 w-3.5 text-[#8FB2C4]" />
+          <span dir="ltr" className="tabular-nums text-[#EAEFED]">
             {session.start_time} - {session.end_time}
           </span>
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <MapPin className="h-3.5 w-3.5 text-[#06B6D4]" />
-          {session.room}
+          <MapPin className="h-3.5 w-3.5 text-[#76A87E]" />
+          <span>{session.room}</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <User className="h-3.5 w-3.5 text-[#06B6D4]" />
-          {session.professor}
+          <User className="h-3.5 w-3.5 text-[#8F9FA3]" />
+          <span>{session.professor}</span>
         </span>
       </div>
 
       {session.status_note && (isCancelled || isRescheduled) && (
         <div
-          className={`mt-3 rounded-xl border px-3 py-2 text-xs ${
+          className={`mt-3 rounded-xl border px-3 py-2 text-[13px] ${
             isCancelled
-              ? "border-rose-500/30 bg-rose-500/10 text-rose-200"
-              : "border-amber-500/30 bg-amber-500/10 text-amber-200"
+              ? "border-[rgba(212,122,122,0.28)] bg-[#D47A7A]/10 text-[#EAEFED]"
+              : "border-[rgba(214,180,126,0.28)] bg-[#D6B47E]/10 text-[#EAEFED]"
           }`}
         >
           {session.status_note}
@@ -100,14 +100,16 @@ export function SessionCard({ session }: { session: TimetableSession }) {
       )}
 
       {!isCancelled && (
-        <div className="mt-3 flex justify-end border-t border-[#1E293B]/70 pt-2.5">
-          <Link
-            href={`/map?room=${encodeURIComponent(session.room)}`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#06B6D4]/30 bg-[#06B6D4]/10 px-3 py-1.5 text-xs font-semibold text-[#06B6D4] transition hover:bg-[#06B6D4]/20"
-          >
-            <Navigation className="h-3.5 w-3.5" />
-            أرشدني إلى القاعة
-          </Link>
+        <div className="mt-auto pt-3.5">
+          <div className="flex justify-end border-t border-[rgba(234,239,237,0.08)] pt-2.5">
+            <Link
+              href={`/map?room=${encodeURIComponent(session.room)}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-3.5 py-1.5 text-[13px] font-semibold text-[#76A87E] transition hover:border-[#76A87E] hover:bg-[#76A87E] hover:text-[#0F1714]"
+            >
+              <span>أرشدني إلى القاعة</span>
+              <ArrowUpLeft className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
       )}
     </div>

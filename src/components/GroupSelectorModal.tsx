@@ -26,17 +26,17 @@ export function GroupSelectorModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1120]/85 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border border-[#1E293B] bg-[#111827] p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#131B1E]/85 p-4 backdrop-blur-md">
+      <div className="w-full max-w-md rounded-2xl border border-[rgba(234,239,237,0.12)] bg-[#1A2428] p-6">
         <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#06B6D4]/15 text-[#06B6D4]">
-            <Users className="h-6 w-6" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#212E33] text-[#76A87E]">
+            <Users className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[#F1F5F9]">
-              مرحباً {profile.full_name}
+            <h2 className="text-lg font-bold text-[#EAEFED]">
+              مرحباً <span dir="ltr">{profile.full_name}</span>
             </h2>
-            <p className="text-xs text-[#94A3B8]">
+            <p className="text-[13px] text-[#8F9FA3]">
               اختر فوجك الدراسي لـ L2 - Semester 3 لتخصيص جدولك وإشعاراتك
             </p>
           </div>
@@ -50,16 +50,18 @@ export function GroupSelectorModal() {
                 key={grp}
                 type="button"
                 onClick={() => setSelected(grp)}
-                className={`flex flex-col items-center justify-center gap-2 rounded-xl border p-4 transition-all ${
+                className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border p-4 transition ${
                   active
-                    ? "border-[#06B6D4] bg-[#06B6D4]/10 text-[#F1F5F9] shadow-[0_0_20px_rgba(6,182,212,0.15)]"
-                    : "border-[#1E293B] bg-[#0B1120] text-[#94A3B8] hover:border-slate-600"
+                    ? "border-[#76A87E] bg-[#212E33] text-[#EAEFED]"
+                    : "border-[rgba(234,239,237,0.08)] bg-[#131B1E] text-[#8F9FA3] hover:border-[rgba(234,239,237,0.16)]"
                 }`}
               >
-                <span className="text-lg font-bold">فوج {grp}</span>
-                <span className="text-xs opacity-80">Groupe {grp}</span>
+                <span className="tabular-nums text-lg font-bold">
+                  فوج {grp}
+                </span>
+                <span className="text-[13px] opacity-80">Groupe {grp}</span>
                 {active && (
-                  <CheckCircle2 className="h-4 w-4 text-[#06B6D4]" />
+                  <CheckCircle2 className="mt-1 h-4 w-4 text-[#76A87E]" />
                 )}
               </button>
             );
@@ -67,7 +69,7 @@ export function GroupSelectorModal() {
         </div>
 
         {error && (
-          <p className="mb-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-400">
+          <p className="mb-3 rounded-xl border border-[rgba(212,122,122,0.35)] bg-[#D47A7A]/10 px-3 py-2 text-[13px] text-[#D47A7A]">
             {error}
           </p>
         )}
@@ -76,7 +78,7 @@ export function GroupSelectorModal() {
           type="button"
           onClick={handleConfirm}
           disabled={saving}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#06B6D4] px-4 py-3 text-sm font-bold text-[#0B1120] transition hover:bg-cyan-400 disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#76A87E] px-4 py-3 text-[14px] font-bold text-[#0F1714] transition hover:bg-[#88B890] disabled:opacity-60"
         >
           {saving ? (
             <>

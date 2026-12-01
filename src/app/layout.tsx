@@ -11,7 +11,7 @@ const ibmPlexArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#06B6D4",
+  themeColor: "#76A87E",
   width: "device-width",
   initialScale: 1,
 };
@@ -26,7 +26,9 @@ export const metadata: Metadata = {
       { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
       { url: "/icons/icon.svg", type: "image/svg+xml" },
     ],
-    apple: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
   },
   appleWebApp: {
     capable: true,
@@ -43,7 +45,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className="dark">
       <body
-        className={`${ibmPlexArabic.className} min-h-screen bg-[#0B1120] text-[#F1F5F9] antialiased`}
+        className={`${ibmPlexArabic.className} min-h-screen bg-[#131B1E] text-[#EAEFED] antialiased`}
       >
         <AuthProvider>
           <AppShell>{children}</AppShell>

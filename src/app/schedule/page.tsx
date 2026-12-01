@@ -58,21 +58,21 @@ export default function SchedulePage() {
 
   return (
     <div className="space-y-6">
-      {/* Header & Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1E293B] bg-[#111827] p-4">
+      {/* Header & Group Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
         <div>
-          <h1 className="flex items-center gap-2 text-lg font-bold text-[#F1F5F9]">
-            <CalendarClock className="h-5 w-5 text-[#06B6D4]" />
+          <h1 className="flex items-center gap-2 text-xl font-bold text-[#EAEFED]">
+            <CalendarClock className="h-5 w-5 text-[#76A87E]" />
             التوقيت الأسبوعي والإشعارات المباشرة
           </h1>
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#94A3B8]">
-            <Radio className="h-3 w-3 text-emerald-400" />
-            يتم تحديث الحصص الملغاة والمعدلة فورياً من لوحة الأساتذة
+          <p className="mt-1 flex items-center gap-2 text-[14px] text-[#8F9FA3]">
+            <Radio className="h-3.5 w-3.5 text-[#76A87E]" />
+            <span>يتم تحديث الحصص الملغاة والمعدلة فورياً من لوحة الأساتذة</span>
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Filter className="h-4 w-4 text-[#94A3B8]" />
+          <Filter className="h-4 w-4 text-[#8F9FA3]" />
           {(["MY", "ALL", "1", "2"] as const).map((g) => {
             if (g === "MY" && !profile?.group_number) return null;
             const label =
@@ -86,10 +86,10 @@ export default function SchedulePage() {
                 key={g}
                 type="button"
                 onClick={() => setGroupFilter(g)}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition ${
                   groupFilter === g
-                    ? "border-[#06B6D4] bg-[#06B6D4]/15 text-[#06B6D4]"
-                    : "border-[#1E293B] bg-[#0B1120] text-[#94A3B8] hover:text-[#F1F5F9]"
+                    ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
+                    : "border-[rgba(234,239,237,0.08)] bg-[#212E33] text-[#8F9FA3] hover:text-[#EAEFED]"
                 }`}
               >
                 {label}
@@ -104,10 +104,10 @@ export default function SchedulePage() {
         <button
           type="button"
           onClick={() => setSelectedDay("ALL")}
-          className={`shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+          className={`shrink-0 rounded-full border px-4 py-2 text-[13px] font-semibold transition ${
             selectedDay === "ALL"
-              ? "border-[#06B6D4] bg-[#06B6D4] text-[#0B1120]"
-              : "border-[#1E293B] bg-[#111827] text-[#94A3B8]"
+              ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
+              : "border-[rgba(234,239,237,0.08)] bg-[#1A2428] text-[#8F9FA3] hover:text-[#EAEFED]"
           }`}
         >
           كل الأسبوع
@@ -117,10 +117,10 @@ export default function SchedulePage() {
             key={d.key}
             type="button"
             onClick={() => setSelectedDay(d.key)}
-            className={`shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+            className={`shrink-0 rounded-full border px-4 py-2 text-[13px] font-semibold transition ${
               selectedDay === d.key
-                ? "border-[#06B6D4] bg-[#06B6D4] text-[#0B1120]"
-                : "border-[#1E293B] bg-[#111827] text-[#94A3B8]"
+                ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
+                : "border-[rgba(234,239,237,0.08)] bg-[#1A2428] text-[#8F9FA3] hover:text-[#EAEFED]"
             }`}
           >
             {d.label}
@@ -130,11 +130,11 @@ export default function SchedulePage() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Timetable */}
-        <section className="space-y-5 lg:col-span-7">
+        <section className="space-y-6 lg:col-span-7">
           {loading ? (
-            <div className="h-48 animate-pulse rounded-2xl border border-[#1E293B] bg-[#111827]" />
+            <div className="h-48 animate-pulse rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428]" />
           ) : groupedByDay.size === 0 ? (
-            <div className="rounded-2xl border border-[#1E293B] bg-[#111827] p-8 text-center text-sm text-[#94A3B8]">
+            <div className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-8 text-center text-[15px] text-[#8F9FA3]">
               لا توجد حصص مطابقة للتصفية المحددة.
             </div>
           ) : (
@@ -142,11 +142,11 @@ export default function SchedulePage() {
               const dayLabel =
                 DAYS.find((d) => d.key === dayKey)?.label ?? dayKey;
               return (
-                <div key={dayKey} className="space-y-2.5">
-                  <h2 className="text-sm font-bold text-[#06B6D4]">
+                <div key={dayKey} className="space-y-3">
+                  <h2 className="border-b border-[rgba(234,239,237,0.08)] pb-2 text-[15px] font-bold text-[#D6B47E]">
                     {dayLabel}
                   </h2>
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {sessions.map((session) => (
                       <SessionCard key={session.id} session={session} />
                     ))}
@@ -159,14 +159,16 @@ export default function SchedulePage() {
 
         {/* Live Notifications Feed */}
         <section className="space-y-3 lg:col-span-5">
-          <h2 className="flex items-center gap-2 text-sm font-bold text-[#F1F5F9]">
-            <Bell className="h-4 w-4 text-[#06B6D4]" />
-            سجل الإشعارات ({filteredNotifications.length})
+          <h2 className="flex items-center gap-2 text-[15px] font-bold text-[#EAEFED]">
+            <Bell className="h-4 w-4 text-[#76A87E]" />
+            <span className="tabular-nums">
+              سجل الإشعارات ({filteredNotifications.length})
+            </span>
           </h2>
           {loading ? (
-            <div className="h-48 animate-pulse rounded-2xl border border-[#1E293B] bg-[#111827]" />
+            <div className="h-48 animate-pulse rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428]" />
           ) : filteredNotifications.length === 0 ? (
-            <div className="rounded-2xl border border-[#1E293B] bg-[#111827] p-8 text-center text-sm text-[#94A3B8]">
+            <div className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-8 text-center text-[15px] text-[#8F9FA3]">
               لا توجد إشعارات مطابقة.
             </div>
           ) : (

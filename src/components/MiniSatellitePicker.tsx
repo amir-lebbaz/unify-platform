@@ -51,7 +51,6 @@ export default function MiniSatellitePicker({
 
     mapRef.current = map;
 
-    // Safeguard 1: invalidateSize after modal mount + ResizeObserver
     const timer = setTimeout(() => {
       map.invalidateSize();
     }, 120);
@@ -69,7 +68,6 @@ export default function MiniSatellitePicker({
     };
   }, []);
 
-  // Sync external pin updates (quick-pick chip or GPS capture) & flyTo
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -85,10 +83,10 @@ export default function MiniSatellitePicker({
       className: "unify-lost-pin",
       html: `
         <div style="transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;">
-          <div style="background:#06B6D4;color:#0B1120;padding:2px 8px;border-radius:9999px;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,0.6);">
+          <div style="background:#76A87E;color:#0F1714;padding:2px 8px;border-radius:9999px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,0.45);">
             موقع الغرض
           </div>
-          <div style="width:12px;height:12px;border-radius:9999px;background:#06B6D4;border:2px solid #F1F5F9;margin-top:2px;"></div>
+          <div style="width:12px;height:12px;border-radius:9999px;background:#76A87E;border:2px solid #EAEFED;margin-top:2px;"></div>
         </div>
       `,
       iconSize: [0, 0],
@@ -103,7 +101,7 @@ export default function MiniSatellitePicker({
   }, [value]);
 
   return (
-    <div className="relative isolate z-0 h-48 w-full overflow-hidden rounded-xl border border-[#1E293B] bg-[#0B1120]">
+    <div className="relative isolate z-0 h-48 w-full overflow-hidden rounded-xl border border-[rgba(234,239,237,0.1)] bg-[#131B1E]">
       <div ref={containerRef} className="h-full w-full" />
     </div>
   );

@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
-  <rect width="1280" height="720" fill="#0B1120"/>
-  <rect x="48" y="40" width="1184" height="640" rx="24" fill="#111827" stroke="#1E293B" stroke-width="2"/>
-  <text x="90" y="96" fill="#F1F5F9" font-family="sans-serif" font-size="26" font-weight="700">DzExam — Laghouat CS Archive (L1 - M2)</text>
-  <rect x="90" y="128" width="1100" height="56" rx="14" fill="#0B1120" stroke="#06B6D4"/>
-  <text x="120" y="163" fill="#94A3B8" font-family="sans-serif" font-size="18">Search: "OOP Java", "Algorithms", "2025 Exam"...</text>
-  <rect x="90" y="216" width="535" height="190" rx="16" fill="#0F172A" stroke="#1E293B"/>
-  <text x="120" y="258" fill="#06B6D4" font-family="sans-serif" font-size="14" font-weight="700">L2 · S3 · EXAMEN FINAL</text>
-  <text x="120" y="298" fill="#F1F5F9" font-family="sans-serif" font-size="22" font-weight="700">Algorithms &amp; Data Structures</text>
-  <text x="120" y="336" fill="#94A3B8" font-family="sans-serif" font-size="16">Includes Official Correction PDF (2025)</text>
-  <rect x="120" y="356" width="140" height="32" rx="8" fill="#10B981" fill-opacity="0.18"/>
-  <text x="138" y="378" fill="#10B981" font-family="sans-serif" font-size="14" font-weight="700">✓ Verified Solution</text>
-  <rect x="655" y="216" width="535" height="190" rx="16" fill="#0F172A" stroke="#1E293B"/>
-  <text x="685" y="258" fill="#F59E0B" font-family="sans-serif" font-size="14" font-weight="700">M1 GL · SOFTWARE ENG</text>
-  <text x="685" y="298" fill="#F1F5F9" font-family="sans-serif" font-size="22" font-weight="700">Design Patterns &amp; UML</text>
-  <text x="685" y="336" fill="#94A3B8" font-family="sans-serif" font-size="16">TD Series 1-4 + Midterm Solutions</text>
-  <rect x="90" y="432" width="1100" height="200" rx="16" fill="#0B1120" stroke="#1E293B"/>
-  <text x="124" y="486" fill="#F1F5F9" font-family="sans-serif" font-size="22" font-weight="700">1,420+ Past Papers · 100% Free &amp; Open Source</text>
-  <text x="124" y="530" fill="#94A3B8" font-family="sans-serif" font-size="18">Indexed by module, semester, and professor at Amar Telidji University</text>
+  <rect width="1280" height="720" fill="#131B1E"/>
+  <rect x="48" y="40" width="1184" height="640" rx="24" fill="#1A2428" stroke="#2B3B40" stroke-width="2"/>
+  <text x="90" y="96" fill="#EAEFED" font-family="sans-serif" font-size="26" font-weight="700">DzExam — Laghouat CS Archive (L1 - M2)</text>
+  <rect x="90" y="128" width="1100" height="56" rx="14" fill="#131B1E" stroke="#76A87E"/>
+  <text x="120" y="163" fill="#8F9FA3" font-family="sans-serif" font-size="18">Search: "OOP Java", "Algorithms", "2025 Exam"...</text>
+  <rect x="90" y="216" width="535" height="190" rx="16" fill="#212E33" stroke="#2B3B40"/>
+  <text x="120" y="258" fill="#76A87E" font-family="sans-serif" font-size="14" font-weight="700">L2 · S3 · EXAMEN FINAL</text>
+  <text x="120" y="298" fill="#EAEFED" font-family="sans-serif" font-size="22" font-weight="700">Algorithms &amp; Data Structures</text>
+  <text x="120" y="336" fill="#8F9FA3" font-family="sans-serif" font-size="16">Includes Official Correction PDF (2025)</text>
+  <rect x="120" y="356" width="140" height="32" rx="8" fill="#76A87E" fill-opacity="0.18"/>
+  <text x="138" y="378" fill="#76A87E" font-family="sans-serif" font-size="14" font-weight="700">✓ Verified Solution</text>
+  <rect x="655" y="216" width="535" height="190" rx="16" fill="#212E33" stroke="#2B3B40"/>
+  <text x="685" y="258" fill="#D6B47E" font-family="sans-serif" font-size="14" font-weight="700">M1 GL · SOFTWARE ENG</text>
+  <text x="685" y="298" fill="#EAEFED" font-family="sans-serif" font-size="22" font-weight="700">Design Patterns &amp; UML</text>
+  <text x="685" y="336" fill="#8F9FA3" font-family="sans-serif" font-size="16">TD Series 1-4 + Midterm Solutions</text>
+  <rect x="90" y="432" width="1100" height="200" rx="16" fill="#131B1E" stroke="#2B3B40"/>
+  <text x="124" y="486" fill="#EAEFED" font-family="sans-serif" font-size="22" font-weight="700">1,420+ Past Papers · 100% Free &amp; Open Source</text>
+  <text x="124" y="530" fill="#8F9FA3" font-family="sans-serif" font-size="18">Indexed by module, semester, and professor at Amar Telidji University</text>
 </svg>

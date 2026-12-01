@@ -2,11 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import {
+  ArrowUpLeft,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
   Code2,
-  ExternalLink,
   Maximize2,
   Sparkles,
   Users,
@@ -36,7 +36,6 @@ export function ProjectDetailModal({
     setLightboxOpen(false);
   }, [project?.id]);
 
-  // Safeguard 4: Escape key closes lightbox first, then modal
   useEffect(() => {
     if (!project) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -73,23 +72,22 @@ export function ProjectDetailModal({
     <>
       <div
         onClick={onClose}
-        className="fixed inset-0 z-40 flex items-center justify-center bg-[#0B1120]/85 p-3 backdrop-blur-sm sm:p-6"
+        className="fixed inset-0 z-40 flex items-center justify-center bg-[#131B1E]/85 p-3 backdrop-blur-md sm:p-6"
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#1E293B] bg-[#111827] shadow-2xl"
+          className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[rgba(234,239,237,0.12)] bg-[#1A2428]"
         >
-          {/* Top Bar */}
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#1E293B] bg-[#111827]/95 px-5 py-3.5 backdrop-blur-md">
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[rgba(234,239,237,0.08)] bg-[#1A2428]/95 px-5 py-3.5 backdrop-blur-md">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md border border-[#06B6D4]/30 bg-[#06B6D4]/10 px-2.5 py-0.5 text-xs font-semibold text-[#06B6D4]">
+              <span className="rounded-full bg-[#212E33] px-3 py-0.5 text-[13px] font-semibold text-[#8FB2C4]">
                 {project.department}
               </span>
-              <span className="rounded-md border border-[#1E293B] bg-[#0B1120] px-2.5 py-0.5 text-xs text-[#94A3B8]">
+              <span className="tabular-nums rounded-full border border-[rgba(234,239,237,0.08)] bg-[#131B1E] px-2.5 py-0.5 text-[13px] text-[#8F9FA3]">
                 {project.academic_year}
               </span>
               {project.featured && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#D6B47E] px-2.5 py-0.5 text-[13px] font-bold text-[#0F1714]">
                   <Sparkles className="h-3 w-3" />
                   مشروع مميز
                 </span>
@@ -100,16 +98,15 @@ export function ProjectDetailModal({
               type="button"
               onClick={onClose}
               aria-label="إغلاق"
-              className="rounded-xl border border-[#1E293B] bg-[#0B1120] p-2 text-[#94A3B8] hover:text-[#F1F5F9]"
+              className="rounded-full border border-[rgba(234,239,237,0.1)] bg-[#212E33] p-2 text-[#8F9FA3] hover:text-[#EAEFED]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
           <div className="space-y-5 p-5">
-            {/* Interactive 16:9 Carousel */}
             <div className="space-y-2.5">
-              <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[#1E293B] bg-[#0B1120]">
+              <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#131B1E]">
                 <img
                   src={currentSrc}
                   alt={`${project.title} - ${activeIndex + 1}`}
@@ -122,7 +119,7 @@ export function ProjectDetailModal({
                       type="button"
                       onClick={prevSlide}
                       aria-label="الصورة السابقة"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-[#1E293B] bg-[#0B1120]/80 p-2 text-[#F1F5F9] backdrop-blur-md transition hover:border-[#06B6D4]"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-[rgba(234,239,237,0.15)] bg-[#1A2428]/85 p-2 text-[#EAEFED] backdrop-blur-md transition hover:border-[#76A87E]"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
@@ -130,7 +127,7 @@ export function ProjectDetailModal({
                       type="button"
                       onClick={nextSlide}
                       aria-label="الصورة التالية"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-[#1E293B] bg-[#0B1120]/80 p-2 text-[#F1F5F9] backdrop-blur-md transition hover:border-[#06B6D4]"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-[rgba(234,239,237,0.15)] bg-[#1A2428]/85 p-2 text-[#EAEFED] backdrop-blur-md transition hover:border-[#76A87E]"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
@@ -140,14 +137,13 @@ export function ProjectDetailModal({
                 <button
                   type="button"
                   onClick={() => setLightboxOpen(true)}
-                  className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-xl border border-[#1E293B] bg-[#0B1120]/85 px-3 py-1.5 text-xs font-semibold text-[#F1F5F9] backdrop-blur-md transition hover:border-[#06B6D4]"
+                  className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[rgba(234,239,237,0.15)] bg-[#1A2428]/90 px-3.5 py-1.5 text-[13px] font-semibold text-[#EAEFED] backdrop-blur-md transition hover:border-[#76A87E]"
                 >
-                  <Maximize2 className="h-3.5 w-3.5 text-[#06B6D4]" />
+                  <Maximize2 className="h-3.5 w-3.5 text-[#76A87E]" />
                   تكبير الصورة
                 </button>
               </div>
 
-              {/* Thumbnail Strip */}
               {images.length > 1 && (
                 <div className="flex gap-2 overflow-x-auto pb-1">
                   {images.map((src, idx) => (
@@ -157,8 +153,8 @@ export function ProjectDetailModal({
                       onClick={() => setActiveIndex(idx)}
                       className={`relative aspect-video w-24 shrink-0 overflow-hidden rounded-xl border transition ${
                         idx === activeIndex
-                          ? "border-[#06B6D4] ring-2 ring-[#06B6D4]/30"
-                          : "border-[#1E293B] opacity-65 hover:opacity-100"
+                          ? "border-[#76A87E] ring-2 ring-[#76A87E]/30"
+                          : "border-[rgba(234,239,237,0.08)] opacity-65 hover:opacity-100"
                       }`}
                     >
                       <img
@@ -172,13 +168,12 @@ export function ProjectDetailModal({
               )}
             </div>
 
-            {/* Title, Upvote & CTAs */}
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-bold text-[#F1F5F9]">
+                <h2 className="text-xl font-bold text-[#EAEFED]">
                   {project.title}
                 </h2>
-                <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#94A3B8]">
+                <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-[#8F9FA3]">
                   {project.description}
                 </p>
               </div>
@@ -186,10 +181,10 @@ export function ProjectDetailModal({
               <button
                 type="button"
                 onClick={() => onToggleUpvote(project.id)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition ${
+                className={`tabular-nums inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-[14px] font-bold transition ${
                   hasUpvoted
-                    ? "border-[#06B6D4] bg-[#06B6D4]/20 text-[#06B6D4]"
-                    : "border-[#1E293B] bg-[#0B1120] text-[#F1F5F9] hover:border-[#06B6D4]/60"
+                    ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
+                    : "border-[rgba(234,239,237,0.12)] bg-[#212E33] text-[#EAEFED] hover:border-[#76A87E]/60"
                 }`}
               >
                 <ChevronUp className="h-4 w-4" />
@@ -197,10 +192,9 @@ export function ProjectDetailModal({
               </button>
             </div>
 
-            {/* Tech Stack & Team */}
-            <div className="grid gap-4 rounded-xl border border-[#1E293B] bg-[#0B1120] p-4 sm:grid-cols-2">
+            <div className="grid gap-4 rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#212E33]/50 p-4 sm:grid-cols-2">
               <div>
-                <h3 className="mb-2 text-xs font-bold text-[#94A3B8]">
+                <h3 className="mb-2 text-[13px] font-bold text-[#8F9FA3]">
                   التقنيات المستخدمة
                 </h3>
                 <div className="flex flex-wrap gap-1.5">
@@ -208,7 +202,7 @@ export function ProjectDetailModal({
                     <span
                       key={tech}
                       dir="ltr"
-                      className="rounded-lg border border-[#1E293B] bg-[#111827] px-2.5 py-1 text-xs font-medium text-[#06B6D4]"
+                      className="rounded-full border border-[rgba(234,239,237,0.08)] bg-[#1A2428] px-3 py-1 text-[13px] font-medium text-[#8FB2C4]"
                     >
                       {tech}
                     </span>
@@ -217,15 +211,15 @@ export function ProjectDetailModal({
               </div>
 
               <div>
-                <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#94A3B8]">
-                  <Users className="h-3.5 w-3.5 text-[#06B6D4]" />
+                <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-[#8F9FA3]">
+                  <Users className="h-3.5 w-3.5 text-[#76A87E]" />
                   فريق العمل
                 </h3>
                 <div className="flex flex-wrap gap-1.5">
                   {project.team_members.map((member) => (
                     <span
                       key={member}
-                      className="rounded-lg border border-[#1E293B] bg-[#111827] px-2.5 py-1 text-xs text-[#F1F5F9]"
+                      className="rounded-full border border-[rgba(234,239,237,0.08)] bg-[#1A2428] px-3 py-1 text-[13px] text-[#EAEFED]"
                     >
                       {member}
                     </span>
@@ -234,17 +228,16 @@ export function ProjectDetailModal({
               </div>
             </div>
 
-            {/* External CTAs */}
             <div className="flex flex-wrap items-center gap-3">
               {safeDemoUrl && (
                 <a
                   href={safeDemoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#06B6D4] px-4 py-3 text-sm font-bold text-[#0B1120] transition hover:bg-cyan-400"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#76A87E] px-5 py-3 text-[14px] font-bold text-[#0F1714] transition hover:bg-[#88B890]"
                 >
-                  <ExternalLink className="h-4 w-4" />
-                  معاينة المشروع (Live Demo)
+                  <span>معاينة المشروع (Live Demo)</span>
+                  <ArrowUpLeft className="h-4 w-4" />
                 </a>
               )}
 
@@ -253,10 +246,10 @@ export function ProjectDetailModal({
                   href={safeRepoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#1E293B] bg-[#0B1120] px-4 py-3 text-sm font-bold text-[#F1F5F9] transition hover:border-[#06B6D4]/60"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[rgba(234,239,237,0.12)] bg-[#212E33] px-5 py-3 text-[14px] font-bold text-[#EAEFED] transition hover:border-[#76A87E]"
                 >
-                  <Code2 className="h-4 w-4 text-[#06B6D4]" />
-                  عرض الكود (GitHub)
+                  <Code2 className="h-4 w-4 text-[#76A87E]" />
+                  <span>عرض الكود (GitHub)</span>
                 </a>
               )}
             </div>
@@ -264,17 +257,16 @@ export function ProjectDetailModal({
         </div>
       </div>
 
-      {/* Fullscreen Lightbox (Escape + Click-outside dismissal) */}
       {lightboxOpen && (
         <div
           onClick={() => setLightboxOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#131B1E]/95 p-4 backdrop-blur-md"
         >
           <button
             type="button"
             onClick={() => setLightboxOpen(false)}
             aria-label="إغلاق التكبير"
-            className="absolute left-4 top-4 rounded-xl border border-[#1E293B] bg-[#111827] p-2.5 text-[#F1F5F9] hover:border-[#06B6D4]"
+            className="absolute left-4 top-4 rounded-full border border-[rgba(234,239,237,0.15)] bg-[#1A2428] p-2.5 text-[#EAEFED] hover:border-[#76A87E]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -283,7 +275,7 @@ export function ProjectDetailModal({
             src={currentSrc}
             alt={project.title}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] max-w-[95vw] rounded-xl border border-[#1E293B] object-contain shadow-2xl"
+            className="max-h-[90vh] max-w-[95vw] rounded-2xl border border-[rgba(234,239,237,0.12)] object-contain"
           />
         </div>
       )}

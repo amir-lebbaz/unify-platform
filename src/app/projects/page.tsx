@@ -1,13 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  ArrowUpDown,
-  FolderKanban,
-  Plus,
-  Search,
-  Sparkles,
-} from "lucide-react";
+import { ArrowUpDown, FolderKanban, Plus, Search } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { ProjectCard } from "@/components/ProjectCard";
@@ -110,7 +104,6 @@ export default function ProjectsPage() {
     const currentlyUpvoted = upvotedIds.has(projectId);
     const delta = currentlyUpvoted ? -1 : 1;
 
-    // Optimistic update
     setUpvotedIds((prev) => {
       const next = new Set(prev);
       if (currentlyUpvoted) next.delete(projectId);
@@ -144,7 +137,6 @@ export default function ProjectsPage() {
         });
 
     if (error) {
-      // Revert on failure
       await fetchData();
     }
   };
@@ -157,17 +149,16 @@ export default function ProjectsPage() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#1E293B] bg-gradient-to-l from-[#111827] via-[#111827] to-[#06B6D4]/10 p-5">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
         <div>
-          <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-[#06B6D4]/30 bg-[#06B6D4]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#06B6D4]">
-            <Sparkles className="h-3 w-3" />
+          <span className="mb-2 inline-block rounded-full bg-[#212E33] px-3 py-0.5 text-[13px] font-semibold text-[#D6B47E]">
             معرض ابتكارات قسم الإعلام الآلي
-          </div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-[#F1F5F9]">
-            <FolderKanban className="h-5 w-5 text-[#06B6D4]" />
+          </span>
+          <h1 className="flex items-center gap-2 text-xl font-bold text-[#EAEFED]">
+            <FolderKanban className="h-5 w-5 text-[#76A87E]" />
             مشاريع الطلبة
           </h1>
-          <p className="mt-0.5 text-xs text-[#94A3B8]">
+          <p className="mt-1 text-[14px] text-[#8F9FA3]">
             استكشف مشاريع زملائك، جرّب المعاينات الحية، وصوّت لأفضل الأعمال
           </p>
         </div>
@@ -175,7 +166,7 @@ export default function ProjectsPage() {
         <button
           type="button"
           onClick={() => setSubmitOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#06B6D4] px-4 py-2.5 text-xs font-bold text-[#0B1120] shadow-lg transition hover:bg-cyan-400"
+          className="inline-flex items-center gap-2 rounded-full bg-[#76A87E] px-5 py-2.5 text-[13px] font-bold text-[#0F1714] transition hover:bg-[#88B890]"
         >
           <Plus className="h-4 w-4" />
           نشر مشروع جديد
@@ -183,23 +174,23 @@ export default function ProjectsPage() {
       </section>
 
       {/* Search, Filters & Sort */}
-      <section className="space-y-3 rounded-2xl border border-[#1E293B] bg-[#111827] p-4">
+      <section className="space-y-3 rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative min-w-[220px] flex-1">
-            <Search className="pointer-events-none absolute right-3.5 top-2.5 h-4 w-4 text-[#94A3B8]" />
+            <Search className="pointer-events-none absolute right-3.5 top-2.5 h-4 w-4 text-[#8F9FA3]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث بالعنوان، التقنية (Next.js, Flutter...)، أو اسم الطالب..."
-              className="w-full rounded-xl border border-[#1E293B] bg-[#0B1120] py-2 pl-3 pr-10 text-xs text-[#F1F5F9] placeholder:text-[#94A3B8] focus:border-[#06B6D4] focus:outline-none"
+              className="w-full rounded-full border border-[rgba(234,239,237,0.08)] bg-[#212E33] py-2 pl-4 pr-10 text-[13px] text-[#EAEFED] placeholder:text-[#8F9FA3] focus:border-[#76A87E] focus:outline-none"
             />
           </div>
 
           <select
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value)}
-            className="rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2 text-xs text-[#F1F5F9] focus:border-[#06B6D4] focus:outline-none"
+            className="rounded-full border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3.5 py-2 text-[13px] text-[#EAEFED] focus:border-[#76A87E] focus:outline-none"
           >
             <option value="ALL">كل التخصصات</option>
             {departments.map((d) => (
@@ -209,15 +200,15 @@ export default function ProjectsPage() {
             ))}
           </select>
 
-          <div className="flex items-center gap-1 rounded-xl border border-[#1E293B] bg-[#0B1120] p-1">
-            <ArrowUpDown className="mx-1.5 h-3.5 w-3.5 text-[#06B6D4]" />
+          <div className="flex items-center gap-1 rounded-full border border-[rgba(234,239,237,0.08)] bg-[#212E33] p-1">
+            <ArrowUpDown className="mx-1.5 h-3.5 w-3.5 text-[#76A87E]" />
             <button
               type="button"
               onClick={() => setSortBy("upvotes")}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              className={`rounded-full px-3 py-1 text-[13px] font-semibold transition ${
                 sortBy === "upvotes"
-                  ? "bg-[#06B6D4] text-[#0B1120]"
-                  : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                  ? "bg-[#76A87E] text-[#0F1714]"
+                  : "text-[#8F9FA3] hover:text-[#EAEFED]"
               }`}
             >
               الأعلى تصويتاً
@@ -225,10 +216,10 @@ export default function ProjectsPage() {
             <button
               type="button"
               onClick={() => setSortBy("newest")}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              className={`rounded-full px-3 py-1 text-[13px] font-semibold transition ${
                 sortBy === "newest"
-                  ? "bg-[#06B6D4] text-[#0B1120]"
-                  : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                  ? "bg-[#76A87E] text-[#0F1714]"
+                  : "text-[#8F9FA3] hover:text-[#EAEFED]"
               }`}
             >
               الأحدث
@@ -236,17 +227,16 @@ export default function ProjectsPage() {
           </div>
         </div>
 
-        {/* Academic Year Chips */}
         <div className="flex flex-wrap gap-2">
           {YEAR_CHIPS.map((chip) => (
             <button
               key={chip}
               type="button"
               onClick={() => setYearFilter(chip)}
-              className={`rounded-full border px-3.5 py-1 text-xs font-semibold transition ${
+              className={`rounded-full border px-3.5 py-1 text-[13px] font-semibold transition ${
                 yearFilter === chip
-                  ? "border-[#06B6D4] bg-[#06B6D4]/15 text-[#06B6D4]"
-                  : "border-[#1E293B] bg-[#0B1120] text-[#94A3B8] hover:text-[#F1F5F9]"
+                  ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
+                  : "border-[rgba(234,239,237,0.08)] bg-[#212E33] text-[#8F9FA3] hover:text-[#EAEFED]"
               }`}
             >
               {chip}
@@ -261,12 +251,12 @@ export default function ProjectsPage() {
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-80 animate-pulse rounded-2xl border border-[#1E293B] bg-[#111827]"
+              className="h-80 animate-pulse rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428]"
             />
           ))}
         </div>
       ) : filteredProjects.length === 0 ? (
-        <div className="rounded-2xl border border-[#1E293B] bg-[#111827] p-10 text-center text-sm text-[#94A3B8]">
+        <div className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-10 text-center text-[15px] text-[#8F9FA3]">
           لا توجد مشاريع مطابقة لخيارات البحث الحالية.
         </div>
       ) : (
@@ -283,7 +273,6 @@ export default function ProjectsPage() {
         </div>
       )}
 
-      {/* Modals */}
       <ProjectDetailModal
         project={selectedProject}
         hasUpvoted={

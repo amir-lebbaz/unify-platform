@@ -1,12 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #0b1120;
-  --bg-card: #111827;
-  --border-subtle: #1e293b;
-  --accent-cyan: #06b6d4;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
+  --bg-canvas: #131b1e;
+  --bg-surface: #1a2428;
+  --bg-recessed: #212e33;
+  --border-hairline: rgba(234, 239, 237, 0.08);
+  --border-hover: rgba(234, 239, 237, 0.16);
+  --accent-sage: #76a87e;
+  --accent-sage-ink: #0f1714;
+  --accent-ochre: #d6b47e;
+  --accent-mist: #8fb2c4;
+  --alert-terracotta: #d47a7a;
+  --text-primary: #eaefed;
+  --text-secondary: #8f9fa3;
 }
 
 body {
@@ -15,26 +21,36 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Custom thin scrollbar for dark slate UI */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Thin editorial scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b1120;
+  background: #131b1e;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #212e33;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #304249;
 }
 
 /* Dark-mode OSM tiles without API-key watermarks */
 .unify-dark-tiles {
-  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%);
 }

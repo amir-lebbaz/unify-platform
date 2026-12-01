@@ -2,8 +2,8 @@
 
 import React from "react";
 import {
+  ArrowUpLeft,
   ChevronUp,
-  ExternalLink,
   Images,
   Sparkles,
   Users,
@@ -57,21 +57,19 @@ export function ProjectCard({
           onOpenDetail(project);
         }
       }}
-      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#1E293B] bg-[#111827] transition hover:border-[#06B6D4]/50 hover:shadow-[0_0_25px_rgba(6,182,212,0.08)]"
+      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] transition hover:border-[rgba(234,239,237,0.18)]"
     >
-      {/* 16:9 Cover Screenshot (Safeguard 2: standard <img>) */}
-      <div className="relative aspect-video w-full overflow-hidden bg-[#0B1120]">
+      <div className="relative aspect-video w-full overflow-hidden bg-[#131B1E]">
         <img
           src={coverImage}
           alt={project.title}
-          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+          className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111827]/80 via-transparent to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1A2428]/70 via-transparent to-transparent" />
 
-        {/* Badges Overlay */}
         <div className="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
           {project.featured ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-[#0B1120]/85 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 backdrop-blur-md">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#D6B47E] px-2.5 py-0.5 text-[13px] font-bold text-[#0F1714]">
               <Sparkles className="h-3 w-3" />
               مشروع مميز
             </span>
@@ -80,82 +78,81 @@ export function ProjectCard({
           )}
 
           {screenshotsCount > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#1E293B] bg-[#0B1120]/85 px-2.5 py-0.5 text-[11px] font-semibold text-[#F1F5F9] backdrop-blur-md">
-              <Images className="h-3 w-3 text-[#06B6D4]" />
+            <span className="tabular-nums inline-flex items-center gap-1 rounded-full border border-[rgba(234,239,237,0.12)] bg-[#131B1E]/85 px-2.5 py-0.5 text-[13px] font-medium text-[#EAEFED] backdrop-blur-md">
+              <Images className="h-3.5 w-3.5 text-[#8FB2C4]" />
               {screenshotsCount} صور
             </span>
           )}
         </div>
       </div>
 
-      {/* Body */}
-      <div className="flex flex-1 flex-col p-4">
-        <div className="mb-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-          <span className="rounded-md border border-[#06B6D4]/30 bg-[#06B6D4]/10 px-2 py-0.5 font-semibold text-[#06B6D4]">
+      <div className="flex flex-1 flex-col p-5">
+        <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[13px]">
+          <span className="rounded-full bg-[#212E33] px-2.5 py-0.5 font-semibold text-[#8FB2C4]">
             {project.department}
           </span>
-          <span className="rounded-md border border-[#1E293B] bg-[#0B1120] px-2 py-0.5 text-[#94A3B8]">
+          <span className="tabular-nums rounded-full border border-[rgba(234,239,237,0.08)] bg-[#131B1E] px-2.5 py-0.5 text-[#8F9FA3]">
             {project.academic_year}
           </span>
         </div>
 
-        <h3 className="text-base font-bold leading-snug text-[#F1F5F9] transition group-hover:text-[#06B6D4]">
+        <h3 className="text-[16px] font-bold leading-snug text-[#EAEFED] transition group-hover:text-[#76A87E]">
           {project.title}
         </h3>
-        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#94A3B8]">
+        <p className="mt-1.5 line-clamp-2 text-[14px] leading-relaxed text-[#8F9FA3]">
           {project.description}
         </p>
 
-        {/* Tech Stack Chips */}
         <div className="mt-3 flex flex-wrap gap-1.5">
           {project.tech_stack.slice(0, 4).map((tech) => (
             <span
               key={tech}
               dir="ltr"
-              className="rounded-lg border border-[#1E293B] bg-[#0B1120] px-2 py-0.5 text-[10px] font-medium text-[#94A3B8]"
+              className="rounded-full border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-2.5 py-0.5 text-[13px] font-medium text-[#8F9FA3]"
             >
               {tech}
             </span>
           ))}
         </div>
 
-        {/* Footer: Team + Actions (Safeguard 3: stopPropagation) */}
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#1E293B]/80 pt-3.5 mt-4">
-          <div className="flex items-center gap-1.5 text-xs text-[#94A3B8]">
-            <Users className="h-3.5 w-3.5 text-[#06B6D4]" />
-            <span>{project.team_members.length} أعضاء</span>
-          </div>
+        <div className="mt-auto pt-4">
+          <div className="flex items-center justify-between gap-2 border-t border-[rgba(234,239,237,0.08)] pt-3.5">
+            <div className="tabular-nums flex items-center gap-1.5 text-[13px] text-[#8F9FA3]">
+              <Users className="h-3.5 w-3.5 text-[#76A87E]" />
+              <span>{project.team_members.length} أعضاء</span>
+            </div>
 
-          <div className="flex items-center gap-2">
-            {safeDemoUrl && (
-              <a
-                href={safeDemoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1 rounded-xl border border-[#1E293B] bg-[#0B1120] px-2.5 py-1.5 text-[11px] font-semibold text-[#F1F5F9] transition hover:border-[#06B6D4] hover:text-[#06B6D4]"
+            <div className="flex items-center gap-2">
+              {safeDemoUrl && (
+                <a
+                  href={safeDemoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1 rounded-full border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-3 py-1.5 text-[13px] font-semibold text-[#EAEFED] transition hover:border-[#76A87E] hover:text-[#76A87E]"
+                >
+                  <span>معاينة حية</span>
+                  <ArrowUpLeft className="h-3.5 w-3.5" />
+                </a>
+              )}
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleUpvote(project.id);
+                }}
+                aria-label="تصويت للمشروع"
+                className={`tabular-nums inline-flex items-center gap-1 rounded-full border px-3.5 py-1.5 text-[13px] font-bold transition ${
+                  hasUpvoted
+                    ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
+                    : "border-[rgba(234,239,237,0.1)] bg-[#212E33] text-[#EAEFED] hover:border-[#76A87E]/60"
+                }`}
               >
-                <ExternalLink className="h-3 w-3" />
-                معاينة حية
-              </a>
-            )}
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleUpvote(project.id);
-              }}
-              aria-label="تصويت للمشروع"
-              className={`inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
-                hasUpvoted
-                  ? "border-[#06B6D4] bg-[#06B6D4]/20 text-[#06B6D4]"
-                  : "border-[#1E293B] bg-[#0B1120] text-[#F1F5F9] hover:border-[#06B6D4]/50"
-              }`}
-            >
-              <ChevronUp className="h-3.5 w-3.5" />
-              <span>{project.upvotes_count}</span>
-            </button>
+                <ChevronUp className="h-3.5 w-3.5" />
+                <span>{project.upvotes_count}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

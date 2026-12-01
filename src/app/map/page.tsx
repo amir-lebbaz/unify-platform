@@ -10,10 +10,10 @@ import React, {
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import {
+  ArrowUpLeft,
   CheckCircle2,
   Compass,
   Crosshair,
-  ExternalLink,
   Footprints,
   Layers,
   Loader2,
@@ -42,15 +42,14 @@ const CampusSatelliteMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full w-full items-center justify-center bg-[#0B1120] text-[#94A3B8]">
-        <Loader2 className="h-7 w-7 animate-spin text-[#06B6D4]" />
+      <div className="flex h-full w-full items-center justify-center bg-[#131B1E] text-[#8F9FA3]">
+        <Loader2 className="h-7 w-7 animate-spin text-[#76A87E]" />
       </div>
     ),
   }
 );
 
-const DEFAULT_CAPTURE_PIN =
-  process.env.NEXT_PUBLIC_CAPTURE_PIN ?? "2026";
+const DEFAULT_CAPTURE_PIN = process.env.NEXT_PUBLIC_CAPTURE_PIN ?? "2026";
 
 type FilterGroup = "ALL" | "AMPHI" | "TD_TP" | "LIB_ADMIN" | "SERVICES";
 
@@ -91,7 +90,6 @@ function CampusMapContent() {
   const [activeFilter, setActiveFilter] = useState<FilterGroup>("ALL");
   const [tileStyle, setTileStyle] = useState<MapTileStyle>("satellite");
 
-  // GPS & Simulator state
   const [realGps, setRealGps] = useState<{
     lat: number;
     lng: number;
@@ -104,7 +102,6 @@ function CampusMapContent() {
   }>(SIMULATED_CAMPUS_START);
   const [recenterSignal, setRecenterSignal] = useState(0);
 
-  // Field Capture Mode state
   const [captureUnlocked, setCaptureUnlocked] = useState(false);
   const [showPinPrompt, setShowPinPrompt] = useState(false);
   const [pinInput, setPinInput] = useState("");
@@ -138,7 +135,6 @@ function CampusMapContent() {
     fetchLocations();
   }, [fetchLocations]);
 
-  // Deep-link ?room=... auto-selection
   useEffect(() => {
     if (!roomParam || locations.length === 0) return;
     const matched = matchCampusLocation(roomParam, locations);
@@ -147,7 +143,6 @@ function CampusMapContent() {
     }
   }, [roomParam, locations]);
 
-  // Deep-link ?lat=&lng=&label= coordinate pin (Safeguard 2)
   useEffect(() => {
     if (!latParam || !lngParam) return;
     const lat = Number(latParam);
@@ -168,7 +163,6 @@ function CampusMapContent() {
     }
   }, [latParam, lngParam, labelParam]);
 
-  // Continuous real GPS watchPosition
   useEffect(() => {
     if (typeof navigator === "undefined" || !navigator.geolocation) return;
     const watchId = navigator.geolocation.watchPosition(
@@ -179,9 +173,7 @@ function CampusMapContent() {
           accuracy: pos.coords.accuracy,
         });
       },
-      () => {
-        // Silently ignore permission denial; simulator remains available
-      },
+      () => {},
       { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 }
     );
     return () => navigator.geolocation.clearWatch(watchId);
@@ -351,8 +343,8 @@ function CampusMapContent() {
   };
 
   return (
-    <div className="relative flex h-[calc(100vh-8.5rem)] min-h-[540px] flex-col overflow-hidden rounded-2xl border border-[#1E293B] bg-[#111827] md:h-[calc(100vh-6.5rem)]">
-      {/* Safeguard 3: isolate z-0 wrapper keeps Leaflet panes below floating UI */}
+    <div className="relative flex h-[calc(100vh-11.5rem)] min-h-[500px] flex-col overflow-hidden rounded-2xl border border-[rgba(234,239,237,0.1)] bg-[#1A2428] md:h-[calc(100vh-8.5rem)]">
+      {/* isolate z-0 keeps Leaflet panes below floating overlays and mobile dock */}
       <div className="relative isolate z-0 h-full w-full flex-1">
         {!loading && (
           <CampusSatelliteMap
@@ -372,23 +364,22 @@ function CampusMapContent() {
         )}
       </div>
 
-      {/* Top Floating Search & Category Chips (z-20) */}
+      {/* Top Floating Search & Category Chips */}
       <div className="pointer-events-none absolute left-3 right-3 top-3 z-20 flex flex-col gap-2">
         <div className="pointer-events-auto flex flex-wrap items-center gap-2">
           <div className="relative min-w-[200px] flex-1">
-            <Search className="pointer-events-none absolute right-3 top-2.5 h-4 w-4 text-[#94A3B8]" />
+            <Search className="pointer-events-none absolute right-3.5 top-2.5 h-4 w-4 text-[#8F9FA3]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث عن مدرج أو قاعة (Amphi A, Labo Info...)"
-              className="w-full rounded-xl border border-[#1E293B] bg-[#111827]/95 py-2 pl-3 pr-9 text-xs text-[#F1F5F9] placeholder:text-[#94A3B8] shadow-lg backdrop-blur-md focus:border-[#06B6D4] focus:outline-none"
+              className="w-full rounded-full border border-[rgba(234,239,237,0.12)] bg-[#1A2428]/90 py-2 pl-4 pr-10 text-[13px] text-[#EAEFED] placeholder:text-[#8F9FA3] backdrop-blur-md focus:border-[#76A87E] focus:outline-none"
             />
           </div>
 
-          {/* Tile Layer Switcher */}
-          <div className="flex items-center gap-1 rounded-xl border border-[#1E293B] bg-[#111827]/95 p-1 shadow-lg backdrop-blur-md">
-            <Layers className="mx-1 h-3.5 w-3.5 text-[#06B6D4]" />
+          <div className="flex items-center gap-1 rounded-full border border-[rgba(234,239,237,0.12)] bg-[#1A2428]/90 p-1 backdrop-blur-md">
+            <Layers className="mx-1.5 h-3.5 w-3.5 text-[#76A87E]" />
             {(
               [
                 { id: "satellite", label: "قمر صناعي" },
@@ -400,10 +391,10 @@ function CampusMapContent() {
                 key={t.id}
                 type="button"
                 onClick={() => setTileStyle(t.id)}
-                className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+                className={`rounded-full px-2.5 py-1 text-[13px] font-semibold transition ${
                   tileStyle === t.id
-                    ? "bg-[#06B6D4] text-[#0B1120]"
-                    : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                    ? "bg-[#76A87E] text-[#0F1714]"
+                    : "text-[#8F9FA3] hover:text-[#EAEFED]"
                 }`}
               >
                 {t.label}
@@ -411,7 +402,6 @@ function CampusMapContent() {
             ))}
           </div>
 
-          {/* Field Capture Lock Toggle */}
           <button
             type="button"
             onClick={() => {
@@ -422,10 +412,10 @@ function CampusMapContent() {
                 setShowPinPrompt((v) => !v);
               }
             }}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold shadow-lg backdrop-blur-md transition ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[13px] font-semibold backdrop-blur-md transition ${
               captureUnlocked
-                ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-300"
-                : "border-[#1E293B] bg-[#111827]/95 text-[#94A3B8] hover:text-[#F1F5F9]"
+                ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
+                : "border-[rgba(234,239,237,0.12)] bg-[#1A2428]/90 text-[#EAEFED] hover:border-[rgba(234,239,237,0.24)]"
             }`}
           >
             {captureUnlocked ? (
@@ -442,17 +432,16 @@ function CampusMapContent() {
           </button>
         </div>
 
-        {/* Category Filter Chips */}
         <div className="pointer-events-auto flex gap-1.5 overflow-x-auto pb-1">
           {FILTER_CHIPS.map((chip) => (
             <button
               key={chip.id}
               type="button"
               onClick={() => setActiveFilter(chip.id)}
-              className={`shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold shadow backdrop-blur-md transition ${
+              className={`shrink-0 rounded-full border px-3.5 py-1 text-[13px] font-semibold backdrop-blur-md transition ${
                 activeFilter === chip.id
-                  ? "border-[#06B6D4] bg-[#06B6D4] text-[#0B1120]"
-                  : "border-[#1E293B] bg-[#111827]/90 text-[#94A3B8] hover:text-[#F1F5F9]"
+                  ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
+                  : "border-[rgba(234,239,237,0.1)] bg-[#1A2428]/90 text-[#8F9FA3] hover:text-[#EAEFED]"
               }`}
             >
               {chip.label}
@@ -460,16 +449,15 @@ function CampusMapContent() {
           ))}
         </div>
 
-        {/* Safeguard 2: Active Mode Banner for Field Capture */}
         {captureUnlocked && (
-          <div className="pointer-events-auto flex items-center justify-between gap-2 rounded-xl border border-emerald-500/40 bg-emerald-950/90 px-3 py-2 text-xs text-emerald-200 shadow-lg backdrop-blur-md">
-            <span className="font-semibold">
+          <div className="pointer-events-auto flex items-center justify-between gap-2 rounded-2xl border border-[rgba(118,168,126,0.4)] bg-[#1A2428]/95 px-3.5 py-2 text-[13px] text-[#EAEFED] backdrop-blur-md">
+            <span className="font-semibold text-[#76A87E]">
               وضع الالتقاط الميداني نشط — انقر على الخريطة لتحديد موقع المبنى
             </span>
             <button
               type="button"
               onClick={handleCaptureCurrentGps}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-[#0B1120]"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#76A87E] px-3 py-1 text-[13px] font-bold text-[#0F1714]"
             >
               <Crosshair className="h-3.5 w-3.5" />
               التقاط GPS الحالي
@@ -478,15 +466,15 @@ function CampusMapContent() {
         )}
       </div>
 
-      {/* Floating GPS & Simulator Controls (z-20) */}
-      <div className="pointer-events-auto absolute bottom-4 right-3 z-20 flex flex-col gap-2">
+      {/* Floating GPS & Simulator Controls */}
+      <div className="pointer-events-auto absolute bottom-3 right-3 z-20 flex flex-col gap-2">
         <button
           type="button"
           onClick={() => setSimulateGps((v) => !v)}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold shadow-lg backdrop-blur-md transition ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[13px] font-semibold backdrop-blur-md transition ${
             simulateGps
-              ? "border-[#06B6D4] bg-[#06B6D4]/20 text-[#06B6D4]"
-              : "border-[#1E293B] bg-[#111827]/95 text-[#94A3B8] hover:text-[#F1F5F9]"
+              ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
+              : "border-[rgba(234,239,237,0.12)] bg-[#1A2428]/90 text-[#EAEFED] hover:border-[rgba(234,239,237,0.24)]"
           }`}
         >
           <Compass className="h-4 w-4" />
@@ -496,33 +484,33 @@ function CampusMapContent() {
         <button
           type="button"
           onClick={() => setRecenterSignal((s) => s + 1)}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#1E293B] bg-[#111827]/95 px-3 py-2 text-xs font-semibold text-[#F1F5F9] shadow-lg backdrop-blur-md transition hover:border-[#06B6D4]"
+          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[rgba(234,239,237,0.12)] bg-[#1A2428]/90 px-3.5 py-2 text-[13px] font-semibold text-[#EAEFED] backdrop-blur-md transition hover:border-[#76A87E]"
         >
-          <Navigation className="h-4 w-4 text-[#06B6D4]" />
+          <Navigation className="h-4 w-4 text-[#76A87E]" />
           موقعي الحالي
         </button>
       </div>
 
       {/* PIN Unlock Modal */}
       {showPinPrompt && !captureUnlocked && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0B1120]/75 p-4 backdrop-blur-sm">
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#131B1E]/80 p-4 backdrop-blur-sm">
           <form
             onSubmit={handleUnlockPin}
-            className="w-full max-w-xs rounded-2xl border border-[#1E293B] bg-[#111827] p-5 shadow-2xl"
+            className="w-full max-w-xs rounded-2xl border border-[rgba(234,239,237,0.12)] bg-[#1A2428] p-5"
           >
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#F1F5F9]">
+              <h3 className="text-[15px] font-bold text-[#EAEFED]">
                 فتح وضع الالتقاط الميداني
               </h3>
               <button
                 type="button"
                 onClick={() => setShowPinPrompt(false)}
-                className="text-[#94A3B8] hover:text-[#F1F5F9]"
+                className="text-[#8F9FA3] hover:text-[#EAEFED]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="mb-3 text-xs text-[#94A3B8]">
+            <p className="mb-3 text-[13px] text-[#8F9FA3]">
               أدخل رمز الفريق الميداني لتوثيق إحداثيات المباني الحقيقية.
             </p>
             <input
@@ -532,14 +520,14 @@ function CampusMapContent() {
               onChange={(e) => setPinInput(e.target.value)}
               placeholder="PIN"
               autoFocus
-              className="mb-3 w-full rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2 text-center text-sm text-[#F1F5F9] focus:border-[#06B6D4] focus:outline-none"
+              className="mb-3 w-full rounded-xl border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-3 py-2 text-center text-[14px] text-[#EAEFED] focus:border-[#76A87E] focus:outline-none"
             />
             {pinError && (
-              <p className="mb-2 text-xs text-rose-400">{pinError}</p>
+              <p className="mb-2 text-[13px] text-[#D47A7A]">{pinError}</p>
             )}
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#06B6D4] py-2 text-xs font-bold text-[#0B1120]"
+              className="w-full rounded-full bg-[#76A87E] py-2 text-[13px] font-bold text-[#0F1714]"
             >
               تأكيد الرمز
             </button>
@@ -549,22 +537,22 @@ function CampusMapContent() {
 
       {/* Field Capture Drawer */}
       {captureUnlocked && (
-        <div className="absolute bottom-3 left-3 right-3 z-20 max-h-[55%] overflow-y-auto rounded-2xl border border-emerald-500/40 bg-[#111827]/95 p-4 shadow-2xl backdrop-blur-md md:left-auto md:top-28 md:w-80 md:max-h-[calc(100%-8rem)]">
-          <h3 className="mb-2 text-sm font-bold text-emerald-300">
+        <div className="absolute bottom-3 left-3 right-3 z-20 max-h-[55%] overflow-y-auto rounded-2xl border border-[rgba(118,168,126,0.35)] bg-[#1A2428]/95 p-4 backdrop-blur-md md:left-auto md:top-28 md:w-80 md:max-h-[calc(100%-8rem)]">
+          <h3 className="mb-2 text-[14px] font-bold text-[#76A87E]">
             حفظ إحداثيات مبنى (GPS)
           </h3>
           {captureToast && (
-            <div className="mb-2 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] text-emerald-200">
+            <div className="mb-2 rounded-xl border border-[rgba(118,168,126,0.3)] bg-[#76A87E]/15 px-3 py-1.5 text-[13px] text-[#76A87E]">
               {captureToast}
             </div>
           )}
-          <form onSubmit={handleSaveCapture} className="space-y-2.5 text-xs">
+          <form onSubmit={handleSaveCapture} className="space-y-2.5 text-[13px]">
             <div>
-              <label className="mb-1 block text-[#94A3B8]">الموقع المستهدف</label>
+              <label className="mb-1 block text-[#8F9FA3]">الموقع المستهدف</label>
               <select
                 value={captureModeTargetId}
                 onChange={(e) => handleSelectCaptureTarget(e.target.value)}
-                className="w-full rounded-lg border border-[#1E293B] bg-[#0B1120] px-2.5 py-2 text-[#F1F5F9]"
+                className="w-full rounded-xl border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-2.5 py-2 text-[#EAEFED]"
               >
                 <option value="NEW">+ إضافة موقع جديد</option>
                 {locations.map((l) => (
@@ -580,7 +568,7 @@ function CampusMapContent() {
               value={capName}
               onChange={(e) => setCapName(e.target.value)}
               placeholder="اسم المبنى / المدرج"
-              className="w-full rounded-lg border border-[#1E293B] bg-[#0B1120] px-2.5 py-2 text-[#F1F5F9]"
+              className="w-full rounded-xl border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-2.5 py-2 text-[#EAEFED]"
             />
             <div className="grid grid-cols-2 gap-2">
               <input
@@ -589,14 +577,14 @@ function CampusMapContent() {
                 value={capRoomCode}
                 onChange={(e) => setCapRoomCode(e.target.value)}
                 placeholder="room_code (Amphi A)"
-                className="w-full rounded-lg border border-[#1E293B] bg-[#0B1120] px-2.5 py-2 text-[#F1F5F9]"
+                className="w-full rounded-xl border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-2.5 py-2 text-[#EAEFED]"
               />
               <select
                 value={capCategory}
                 onChange={(e) =>
                   setCapCategory(e.target.value as LocationCategory)
                 }
-                className="w-full rounded-lg border border-[#1E293B] bg-[#0B1120] px-2.5 py-2 text-[#F1F5F9]"
+                className="w-full rounded-xl border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-2.5 py-2 text-[#EAEFED]"
               >
                 <option value="AMPHI">AMPHI</option>
                 <option value="TD_TP">TD_TP</option>
@@ -610,11 +598,11 @@ function CampusMapContent() {
               value={capFloor}
               onChange={(e) => setCapFloor(e.target.value)}
               placeholder="المنطقة / الطابق"
-              className="w-full rounded-lg border border-[#1E293B] bg-[#0B1120] px-2.5 py-2 text-[#F1F5F9]"
+              className="w-full rounded-xl border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-2.5 py-2 text-[#EAEFED]"
             />
             <div
               dir="ltr"
-              className="rounded-lg border border-[#1E293B] bg-[#0B1120] px-2.5 py-1.5 text-[11px] text-[#06B6D4]"
+              className="tabular-nums rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#131B1E] px-2.5 py-1.5 text-[13px] text-[#8FB2C4]"
             >
               {captureDraftPin
                 ? `${captureDraftPin.lat.toFixed(6)}, ${captureDraftPin.lng.toFixed(6)}`
@@ -623,7 +611,7 @@ function CampusMapContent() {
             <button
               type="submit"
               disabled={!captureDraftPin || savingCapture}
-              className="w-full rounded-xl bg-emerald-500 py-2 text-xs font-bold text-[#0B1120] disabled:opacity-50"
+              className="w-full rounded-full bg-[#76A87E] py-2 text-[13px] font-bold text-[#0F1714] disabled:opacity-50"
             >
               {savingCapture ? "جاري الحفظ..." : "حفظ وتوثيق الموقع ✓"}
             </button>
@@ -633,23 +621,23 @@ function CampusMapContent() {
 
       {/* Location Detail Sheet (Bottom Sheet on 375px, Side Panel on 1440px) */}
       {selectedLocation && !captureUnlocked && (
-        <div className="absolute bottom-3 left-3 right-3 z-20 rounded-2xl border border-[#1E293B] bg-[#111827]/95 p-4 shadow-2xl backdrop-blur-md md:bottom-auto md:left-3 md:right-auto md:top-28 md:w-80">
+        <div className="absolute bottom-3 left-3 right-3 z-20 rounded-2xl border border-[rgba(234,239,237,0.12)] bg-[#1A2428]/95 p-4 backdrop-blur-md md:bottom-auto md:left-3 md:right-auto md:top-28 md:w-80">
           <div className="mb-2 flex items-start justify-between gap-2">
             <div>
-              <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                <span className="rounded-full border border-[#06B6D4]/30 bg-[#06B6D4]/15 px-2 py-0.5 text-[10px] font-bold text-[#06B6D4]">
+              <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                <span className="rounded-full bg-[#212E33] px-2.5 py-0.5 text-[13px] font-semibold text-[#8FB2C4]">
                   {CATEGORY_LABELS[selectedLocation.category]}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
                     selectedLocation.verified_gps
-                      ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
-                      : "border-amber-500/30 bg-amber-500/15 text-amber-300"
+                      ? "bg-[#76A87E]/20 text-[#76A87E]"
+                      : "bg-[#D6B47E]/20 text-[#D6B47E]"
                   }`}
                 >
                   {selectedLocation.verified_gps ? (
                     <>
-                      <CheckCircle2 className="h-3 w-3" />
+                      <CheckCircle2 className="h-3.5 w-3.5" />
                       إحداثيات موثقة ميدانياً
                     </>
                   ) : (
@@ -657,7 +645,7 @@ function CampusMapContent() {
                   )}
                 </span>
               </div>
-              <h2 className="text-base font-bold text-[#F1F5F9]">
+              <h2 className="text-[16px] font-bold text-[#EAEFED]">
                 {selectedLocation.name}
               </h2>
             </div>
@@ -665,39 +653,38 @@ function CampusMapContent() {
             <button
               type="button"
               onClick={() => setSelectedLocation(null)}
-              className="rounded-lg border border-[#1E293B] bg-[#0B1120] p-1.5 text-[#94A3B8] hover:text-[#F1F5F9]"
+              className="rounded-full border border-[rgba(234,239,237,0.1)] bg-[#212E33] p-1.5 text-[#8F9FA3] hover:text-[#EAEFED]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <p className="mb-2 flex items-center gap-1.5 text-xs text-[#06B6D4]">
+          <p className="mb-2 flex items-center gap-1.5 text-[13px] text-[#76A87E]">
             <MapPin className="h-3.5 w-3.5 shrink-0" />
             {selectedLocation.floor_or_zone}
           </p>
-          <p className="text-xs leading-relaxed text-[#94A3B8]">
+          <p className="text-[14px] leading-relaxed text-[#8F9FA3]">
             {selectedLocation.description}
           </p>
 
-          {/* Live Walking Distance & ETA */}
-          <div className="mt-3 rounded-xl border border-[#1E293B] bg-[#0B1120] p-3">
+          <div className="mt-3 rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] p-3">
             {distanceInfo ? (
-              <div className="flex items-center justify-between text-xs">
-                <span className="flex items-center gap-1.5 font-bold text-[#06B6D4]">
+              <div className="flex items-center justify-between text-[13px]">
+                <span className="tabular-nums flex items-center gap-1.5 font-bold text-[#76A87E]">
                   <Footprints className="h-4 w-4" />
                   {distanceInfo.label}
                 </span>
-                <span className="text-[10px] text-[#94A3B8]">
+                <span className="text-[13px] text-[#8F9FA3]">
                   {simulateGps ? "محاكاة" : "GPS مباشر"}
                 </span>
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-2 text-[11px] text-[#94A3B8]">
-                <span>فعّل GPS أو وضع التجربة لحساب المسافة</span>
+              <div className="flex items-center justify-between gap-2 text-[13px] text-[#8F9FA3]">
+                <span>فعّل GPS أو وضع التجربة</span>
                 <button
                   type="button"
                   onClick={() => setSimulateGps(true)}
-                  className="shrink-0 font-bold text-[#06B6D4] hover:underline"
+                  className="shrink-0 font-bold text-[#76A87E] hover:underline"
                 >
                   تفعيل المحاكاة
                 </button>
@@ -705,17 +692,16 @@ function CampusMapContent() {
             )}
           </div>
 
-          {/* Safeguard 4: Google Maps Walking Handoff */}
           {selectedLocation.latitude != null &&
             selectedLocation.longitude != null && (
               <a
                 href={`https://www.google.com/maps/dir/?api=1&destination=${selectedLocation.latitude},${selectedLocation.longitude}&travelmode=walking`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2 text-xs font-semibold text-[#F1F5F9] transition hover:border-[#06B6D4]/50 hover:text-[#06B6D4]"
+                className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[rgba(234,239,237,0.12)] bg-[#212E33] px-3 py-2 text-[13px] font-semibold text-[#EAEFED] transition hover:border-[#76A87E] hover:text-[#76A87E]"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
-                فتح في Google Maps
+                <span>فتح في Google Maps</span>
+                <ArrowUpLeft className="h-3.5 w-3.5" />
               </a>
             )}
         </div>
@@ -723,13 +709,13 @@ function CampusMapContent() {
 
       {/* Coordinate Deep-Link Banner (?lat=&lng=&label=) */}
       {customPin && !selectedLocation && !captureUnlocked && (
-        <div className="absolute bottom-3 left-3 right-3 z-20 rounded-2xl border border-rose-500/40 bg-[#111827]/95 p-4 shadow-2xl backdrop-blur-md md:bottom-auto md:left-3 md:right-auto md:top-28 md:w-80">
+        <div className="absolute bottom-3 left-3 right-3 z-20 rounded-2xl border border-[rgba(212,122,122,0.35)] bg-[#1A2428]/95 p-4 backdrop-blur-md md:bottom-auto md:left-3 md:right-auto md:top-28 md:w-80">
           <div className="mb-2 flex items-start justify-between gap-2">
             <div>
-              <span className="mb-1 inline-block rounded-full border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold text-rose-300">
+              <span className="mb-1 inline-block rounded-full bg-[#D47A7A]/15 px-2.5 py-0.5 text-[13px] font-bold text-[#D47A7A]">
                 موقع مفقود / موجود
               </span>
-              <h2 className="text-sm font-bold text-[#F1F5F9]">
+              <h2 className="text-[15px] font-bold text-[#EAEFED]">
                 {customPin.label}
               </h2>
             </div>
@@ -737,15 +723,15 @@ function CampusMapContent() {
               type="button"
               onClick={() => setCustomPin(null)}
               aria-label="إغلاق الدبوس"
-              className="rounded-lg border border-[#1E293B] bg-[#0B1120] p-1.5 text-[#94A3B8] hover:text-[#F1F5F9]"
+              className="rounded-full border border-[rgba(234,239,237,0.1)] bg-[#212E33] p-1.5 text-[#8F9FA3] hover:text-[#EAEFED]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="mt-2 rounded-xl border border-[#1E293B] bg-[#0B1120] p-2.5 text-xs">
+          <div className="mt-2 rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] p-2.5 text-[13px]">
             {activeUserPos ? (
-              <span className="flex items-center gap-1.5 font-bold text-[#06B6D4]">
+              <span className="tabular-nums flex items-center gap-1.5 font-bold text-[#76A87E]">
                 <Footprints className="h-4 w-4" />
                 {formatWalkingEta(
                   haversineMeters(
@@ -757,12 +743,12 @@ function CampusMapContent() {
                 )}
               </span>
             ) : (
-              <div className="flex items-center justify-between gap-2 text-[11px] text-[#94A3B8]">
-                <span>فعّل GPS أو المحاكاة لحساب المسافة</span>
+              <div className="flex items-center justify-between gap-2 text-[13px] text-[#8F9FA3]">
+                <span>فعّل GPS أو المحاكاة للمسافة</span>
                 <button
                   type="button"
                   onClick={() => setSimulateGps(true)}
-                  className="font-bold text-[#06B6D4] hover:underline"
+                  className="font-bold text-[#76A87E] hover:underline"
                 >
                   تفعيل
                 </button>
@@ -774,10 +760,10 @@ function CampusMapContent() {
             href={`https://www.google.com/maps/dir/?api=1&destination=${customPin.lat},${customPin.lng}&travelmode=walking`}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#1E293B] bg-[#0B1120] px-3 py-2 text-xs font-semibold text-[#F1F5F9] transition hover:border-[#06B6D4]/50 hover:text-[#06B6D4]"
+            className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[rgba(234,239,237,0.12)] bg-[#212E33] px-3 py-2 text-[13px] font-semibold text-[#EAEFED] transition hover:border-[#76A87E] hover:text-[#76A87E]"
           >
-            <ExternalLink className="h-3.5 w-3.5" />
-            فتح في Google Maps
+            <span>فتح في Google Maps</span>
+            <ArrowUpLeft className="h-3.5 w-3.5" />
           </a>
         </div>
       )}
@@ -789,8 +775,8 @@ export default function MapPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[60vh] items-center justify-center text-[#94A3B8]">
-          <Loader2 className="h-7 w-7 animate-spin text-[#06B6D4]" />
+        <div className="flex min-h-[60vh] items-center justify-center text-[#8F9FA3]">
+          <Loader2 className="h-7 w-7 animate-spin text-[#76A87E]" />
         </div>
       }
     >
