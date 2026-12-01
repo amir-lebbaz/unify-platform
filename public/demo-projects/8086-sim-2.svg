@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <rect width="1280" height="720" fill="#0B1120"/>
+  <rect x="48" y="40" width="1184" height="640" rx="24" fill="#111827" stroke="#1E293B" stroke-width="2"/>
+  <text x="88" y="98" fill="#F1F5F9" font-family="monospace" font-size="24" font-weight="700">8086 MEMORY &amp; STACK INSPECTOR</text>
+  <rect x="88" y="136" width="1104" height="496" rx="16" fill="#0B1120" stroke="#1E293B"/>
+  <text x="128" y="196" fill="#06B6D4" font-family="monospace" font-size="20">0700:0000  B8 A2 04 BB 1F 00 03 C3 50 B4 4C CD 21 00 00 00</text>
+  <text x="128" y="246" fill="#94A3B8" font-family="monospace" font-size="20">0700:0010  48 65 6C 6C 6F 20 4C 32 20 53 33 20 55 6E 69 66</text>
+  <text x="128" y="296" fill="#10B981" font-family="monospace" font-size="20">STACK [SS:SP = 0710:FFFC] -> 04C1h (PUSH AX)</text>
+  <rect x="128" y="346" width="1024" height="230" rx="16" fill="#111827" stroke="#06B6D4" stroke-opacity="0.5"/>
+  <text x="164" y="402" fill="#F1F5F9" font-family="sans-serif" font-size="22" font-weight="700">Interactive Pipeline &amp; Addressing Modes</text>
+  <text x="164" y="452" fill="#94A3B8" font-family="sans-serif" font-size="18">• Direct, Register Indirect [BX], Based-Indexed [BX+SI]</text>
+  <text x="164" y="492" fill="#94A3B8" font-family="sans-serif" font-size="18">• Real-time ALU Carry / Overflow visualization for L2 Students</text>
+</svg>
