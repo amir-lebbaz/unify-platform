@@ -3,7 +3,12 @@
 import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { CAMPUS_CENTER } from "@/lib/campusGeo";
+import {
+  CAMPUS_CENTER,
+  isWithinPole2Bounds,
+  POLE2_CAMPUS_BOUNDS,
+  POLE2_CAMPUS_POLYGON,
+} from "@/lib/campusGeo";
 import type {
   CampusLocation,
   LocationCategory,
@@ -28,6 +33,7 @@ interface CampusSatelliteMapProps {
   captureDraftPin: { lat: number; lng: number } | null;
   onCapturePick: (lat: number, lng: number) => void;
   recenterSignal: number;
+  fitCampusSignal?: number;
   customPin?: { lat: number; lng: number; label: string } | null;
 }
 
@@ -59,6 +65,7 @@ export default function CampusSatelliteMap({
   captureDraftPin,
   onCapturePick,
   recenterSignal,
+  fitCampusSignal = 0,
   customPin,
 }: CampusSatelliteMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -86,15 +93,52 @@ export default function CampusSatelliteMap({
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
+    const campusBounds = L.latLngBounds(
+      [POLE2_CAMPUS_BOUNDS.south, POLE2_CAMPUS_BOUNDS.west],
+      [POLE2_CAMPUS_BOUNDS.north, POLE2_CAMPUS_BOUNDS.east]
+    );
+
     const map = L.map(containerRef.current, {
       center: [CAMPUS_CENTER.lat, CAMPUS_CENTER.lng],
-      zoom: 17,
-      minZoom: 14,
+      zoom: 16,
+      minZoom: 15,
       maxZoom: 20,
+      maxBounds: campusBounds,
+      maxBoundsViscosity: 1.0,
+      worldCopyJump: false,
       zoomControl: false,
     });
 
     L.control.zoom({ position: "bottomleft" }).addTo(map);
+
+    // Bespoke Diagonal Campus Isolation Mask: dark matte outside Pole 2, 1.5px Sage border hugging campus walls
+    L.polygon(
+      [
+        [
+          [-85, -180],
+          [-85, 180],
+          [85, 180],
+          [85, -180],
+        ],
+        POLE2_CAMPUS_POLYGON,
+      ],
+      {
+        interactive: false,
+        stroke: false,
+        fillColor: "#131B1E",
+        fillOpacity: 0.88,
+      }
+    ).addTo(map);
+
+    L.polygon(POLE2_CAMPUS_POLYGON, {
+      interactive: false,
+      color: "#76A87E",
+      weight: 1.5,
+      fill: false,
+      opacity: 0.9,
+    }).addTo(map);
+
+    map.fitBounds(POLE2_CAMPUS_POLYGON, { padding: [20, 20] });
 
     tileGroupRef.current = L.layerGroup().addTo(map);
     markersGroupRef.current = L.layerGroup().addTo(map);
@@ -124,11 +168,18 @@ export default function CampusSatelliteMap({
     if (!group) return;
     group.clearLayers();
 
+    const campusBounds = L.latLngBounds(
+      [POLE2_CAMPUS_BOUNDS.south, POLE2_CAMPUS_BOUNDS.west],
+      [POLE2_CAMPUS_BOUNDS.north, POLE2_CAMPUS_BOUNDS.east]
+    );
+
     if (tileStyle === "dark") {
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap contributors",
         maxNativeZoom: 19,
         maxZoom: 20,
+        noWrap: true,
+        bounds: campusBounds,
         className: "unify-dark-tiles",
       }).addTo(group);
       return;
@@ -140,6 +191,8 @@ export default function CampusSatelliteMap({
         attribution: "Tiles &copy; Esri",
         maxNativeZoom: 18,
         maxZoom: 20,
+        noWrap: true,
+        bounds: campusBounds,
       }
     ).addTo(group);
 
@@ -149,6 +202,8 @@ export default function CampusSatelliteMap({
         {
           maxNativeZoom: 18,
           maxZoom: 20,
+          noWrap: true,
+          bounds: campusBounds,
         }
       ).addTo(group);
     }
@@ -160,7 +215,8 @@ export default function CampusSatelliteMap({
     group.clearLayers();
 
     locations.forEach((loc) => {
-      if (loc.latitude == null || loc.longitude == null) return;
+      if (!loc.verified_gps || loc.latitude == null || loc.longitude == null)
+        return;
       const color = CATEGORY_COLORS[loc.category] ?? "#76A87E";
       const isSelected = selectedLocation?.id === loc.id;
       const shortName = loc.room_code || loc.name.split("—")[0].trim();
@@ -214,6 +270,7 @@ export default function CampusSatelliteMap({
     if (
       !map ||
       !selectedLocation ||
+      !selectedLocation.verified_gps ||
       selectedLocation.latitude == null ||
       selectedLocation.longitude == null
     ) {
@@ -261,6 +318,7 @@ export default function CampusSatelliteMap({
 
     if (
       selectedLocation &&
+      selectedLocation.verified_gps &&
       selectedLocation.latitude != null &&
       selectedLocation.longitude != null
     ) {
@@ -361,12 +419,18 @@ export default function CampusSatelliteMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || recenterSignal === 0) return;
-    if (userPos) {
+    if (userPos && isWithinPole2Bounds(userPos.lat, userPos.lng)) {
       map.flyTo([userPos.lat, userPos.lng], 18, { duration: 0.6 });
     } else {
-      map.flyTo([CAMPUS_CENTER.lat, CAMPUS_CENTER.lng], 17, { duration: 0.6 });
+      map.fitBounds(POLE2_CAMPUS_POLYGON, { padding: [20, 20] });
     }
   }, [recenterSignal, userPos]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || fitCampusSignal === 0) return;
+    map.fitBounds(POLE2_CAMPUS_POLYGON, { padding: [20, 20] });
+  }, [fitCampusSignal]);
 
   return (
     <div

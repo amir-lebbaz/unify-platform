@@ -1,0 +1,472 @@
+"use client";
+
+import React, { use, useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  ArrowRight,
+  ArrowUpLeft,
+  BookOpen,
+  CheckCircle2,
+  Circle,
+  Clock,
+  MapPin,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { useLiveAcademicData } from "@/hooks/useLiveAcademicData";
+import { supabase } from "@/lib/supabase";
+import {
+  inferModuleCode,
+  MODULE_MAP,
+  type ModuleCode,
+  type VaultTab,
+} from "@/lib/l2ddModules";
+import { L2DD_DAYS } from "@/lib/roomRadar";
+import type { VaultResource } from "@/types/unify";
+
+export default function VaultModulePage({
+  params,
+}: {
+  params: Promise<{ module: string }>;
+}) {
+  const { module: rawModule } = use(params);
+  const searchParams = useSearchParams();
+  const initialTabParam = searchParams.get("tab") as VaultTab | null;
+
+  const modCode: ModuleCode =
+    rawModule in MODULE_MAP ? (rawModule as ModuleCode) : "algo";
+  const mod = MODULE_MAP[modCode];
+
+  const { user, profile } = useAuth();
+  const { timetables } = useLiveAcademicData();
+
+  const [activeTab, setActiveTab] = useState<VaultTab>(
+    initialTabParam && (["Cours", "TD", "TP"] as VaultTab[]).includes(initialTabParam)
+      ? initialTabParam
+      : "Cours"
+  );
+
+  const [checkedChapters, setCheckedChapters] = useState<string[]>([]);
+  const [personalNotes, setPersonalNotes] = useState("");
+  const [resources, setResources] = useState<VaultResource[]>([]);
+  const [loadingRes, setLoadingRes] = useState(true);
+
+  const [resTitle, setResTitle] = useState("");
+  const [resUrl, setResUrl] = useState("");
+  const [resNotes, setResNotes] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  // Safeguard 2: Read localStorage strictly inside useEffect
+  useEffect(() => {
+    try {
+      const rawChecks = localStorage.getItem(
+        `unify_vault_check_${modCode}_${activeTab}`
+      );
+      setCheckedChapters(rawChecks ? (JSON.parse(rawChecks) as string[]) : []);
+    } catch {
+      setCheckedChapters([]);
+    }
+
+    try {
+      const rawNotes = localStorage.getItem(
+        `unify_vault_notes_${modCode}_${activeTab}`
+      );
+      setPersonalNotes(rawNotes ?? "");
+    } catch {
+      setPersonalNotes("");
+    }
+  }, [modCode, activeTab]);
+
+  const fetchResources = useCallback(async () => {
+    setLoadingRes(true);
+    const { data, error } = await supabase
+      .from("vault_resources")
+      .select("*")
+      .eq("module_code", modCode)
+      .order("is_official", { ascending: false })
+      .order("created_at", { ascending: false });
+
+    if (!error && data) {
+      setResources(data as VaultResource[]);
+    }
+    setLoadingRes(false);
+  }, [modCode]);
+
+  useEffect(() => {
+    fetchResources();
+  }, [fetchResources]);
+
+  const moduleSessions = useMemo(() => {
+    const grp = profile?.group_number ?? "1";
+    return timetables.filter((s) => {
+      const code = inferModuleCode(s.module_code, s.subject);
+      if (code !== modCode) return false;
+      if (profile?.role === "professor") return true;
+      return s.group_number === "ALL" || s.group_number === grp;
+    });
+  }, [timetables, modCode, profile]);
+
+  const hasComponent = mod.components.includes(activeTab);
+  const chapters = mod.chapters[activeTab] ?? [];
+  const tabProgress =
+    chapters.length > 0
+      ? Math.round((checkedChapters.length / chapters.length) * 100)
+      : 0;
+
+  const filteredResources = useMemo(
+    () =>
+      resources.filter(
+        (r) =>
+          r.component_type === activeTab ||
+          (activeTab === "Cours" && r.component_type === "Exam")
+      ),
+    [resources, activeTab]
+  );
+
+  const toggleChapter = (chapter: string) => {
+    const next = checkedChapters.includes(chapter)
+      ? checkedChapters.filter((c) => c !== chapter)
+      : [...checkedChapters, chapter];
+    setCheckedChapters(next);
+    try {
+      localStorage.setItem(
+        `unify_vault_check_${modCode}_${activeTab}`,
+        JSON.stringify(next)
+      );
+    } catch {}
+  };
+
+  const handleNotesChange = (val: string) => {
+    setPersonalNotes(val);
+    try {
+      localStorage.setItem(`unify_vault_notes_${modCode}_${activeTab}`, val);
+    } catch {}
+  };
+
+  const handleAddResource = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !resTitle.trim()) return;
+    setSubmitting(true);
+
+    const { data, error } = await supabase
+      .from("vault_resources")
+      .insert({
+        module_code: modCode,
+        component_type: activeTab,
+        title: resTitle.trim(),
+        resource_url: resUrl.trim() || null,
+        notes: resNotes.trim() || null,
+        author_id: user.id,
+        author_name: profile?.full_name ?? "طالب جامعي",
+        is_official: false,
+      })
+      .select("*")
+      .single();
+
+    setSubmitting(false);
+    if (!error && data) {
+      setResources((prev) => [data as VaultResource, ...prev]);
+      setResTitle("");
+      setResUrl("");
+      setResNotes("");
+    }
+  };
+
+  const handleDeleteResource = async (id: string) => {
+    const { error } = await supabase
+      .from("vault_resources")
+      .delete()
+      .eq("id", id);
+    if (!error) {
+      setResources((prev) => prev.filter((r) => r.id !== id));
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/vault"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(234,239,237,0.1)] bg-[#1A2428] px-4 py-1.5 text-[13px] font-semibold text-[#EAEFED] hover:border-[#76A87E]"
+        >
+          <ArrowRight className="h-4 w-4 text-[#76A87E]" />
+          كل المواد (Vault)
+        </Link>
+      </div>
+
+      {/* Module Header */}
+      <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="mb-2 flex flex-wrap gap-1.5">
+              {mod.components.map((c) => (
+                <span
+                  key={c}
+                  className="rounded-full bg-[#212E33] px-2.5 py-0.5 text-[13px] font-semibold text-[#8FB2C4]"
+                >
+                  {c}
+                </span>
+              ))}
+            </div>
+            <h1 className="text-2xl font-bold text-[#EAEFED]">{mod.name}</h1>
+            <p className="mt-1 text-[15px] text-[#8F9FA3]">{mod.arabicName}</p>
+          </div>
+        </div>
+
+        {/* Weekly Sessions Strip for Student's Group */}
+        {moduleSessions.length > 0 && (
+          <div className="mt-5 grid gap-2.5 border-t border-[rgba(234,239,237,0.08)] pt-4 sm:grid-cols-2 lg:grid-cols-3">
+            {moduleSessions.map((s) => {
+              const dayLabel =
+                L2DD_DAYS.find((d) => d.key === s.day_of_week)?.label ??
+                s.day_of_week;
+              return (
+                <div
+                  key={s.id}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33]/60 px-3.5 py-2.5 text-[13px]"
+                >
+                  <div>
+                    <div className="font-bold text-[#EAEFED]">
+                      {s.session_type} · {dayLabel}
+                    </div>
+                    <div className="tabular-nums mt-0.5 flex items-center gap-2 text-[#8F9FA3]">
+                      <Clock className="h-3.5 w-3.5 text-[#8FB2C4]" />
+                      <span dir="ltr">{s.start_time}</span>
+                      <span>·</span>
+                      <MapPin className="h-3.5 w-3.5 text-[#76A87E]" />
+                      <span>{s.room}</span>
+                    </div>
+                  </div>
+                  <Link
+                    href={`/map?room=${encodeURIComponent(s.room)}`}
+                    className="rounded-full bg-[#1A2428] p-2 text-[#76A87E] hover:bg-[#76A87E] hover:text-[#0F1714]"
+                    title="أرشدني للقاعة"
+                  >
+                    <ArrowUpLeft className="h-4 w-4" />
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Cours / TD / TP Tabs */}
+      <div className="flex gap-2">
+        {(["Cours", "TD", "TP"] as VaultTab[]).map((tab) => {
+          const supported = mod.components.includes(tab);
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`rounded-full border px-5 py-2 text-[14px] font-bold transition ${
+                activeTab === tab
+                  ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
+                  : supported
+                    ? "border-[rgba(234,239,237,0.08)] bg-[#1A2428] text-[#EAEFED] hover:border-[#76A87E]"
+                    : "border-[rgba(234,239,237,0.06)] bg-[#1A2428]/50 text-[#8F9FA3]"
+              }`}
+            >
+              {tab}
+            </button>
+          );
+        })}
+      </div>
+
+      {!hasComponent ? (
+        <div className="rounded-2xl border border-[rgba(214,180,126,0.3)] bg-[#1A2428] p-8 text-center">
+          <p className="text-[16px] font-bold text-[#D6B47E]">
+            لا توجد حصص {activeTab} مبرمجة لمقياس {mod.name}
+          </p>
+          <p className="mt-1 text-[14px] text-[#8F9FA3]">
+            المكونات الرسمية لهذا المقياس هي: {mod.components.join(" + ")}
+          </p>
+        </div>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Left: Official Chapters Checklist + Personal Notes */}
+          <div className="space-y-6 lg:col-span-6">
+            <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-[16px] font-bold text-[#EAEFED]">
+                  برنامج {activeTab} الرسمي
+                </h2>
+                <span className="tabular-nums text-[13px] font-bold text-[#76A87E]">
+                  {tabProgress}%
+                </span>
+              </div>
+
+              <div className="mb-4 h-1.5 w-full overflow-hidden rounded-full bg-[#212E33]">
+                <div
+                  className="h-full rounded-full bg-[#76A87E] transition-all"
+                  style={{ width: `${tabProgress}%` }}
+                />
+              </div>
+
+              <div className="divide-y divide-[rgba(234,239,237,0.08)]">
+                {chapters.map((ch) => {
+                  const done = checkedChapters.includes(ch);
+                  return (
+                    <button
+                      key={ch}
+                      type="button"
+                      onClick={() => toggleChapter(ch)}
+                      className="flex w-full items-center gap-3 py-3 text-right transition hover:bg-[#212E33]/40"
+                    >
+                      {done ? (
+                        <CheckCircle2 className="h-5 w-5 shrink-0 text-[#76A87E]" />
+                      ) : (
+                        <Circle className="h-5 w-5 shrink-0 text-[#8F9FA3]" />
+                      )}
+                      <span
+                        className={`text-[14px] ${
+                          done
+                            ? "text-[#8F9FA3] line-through"
+                            : "font-medium text-[#EAEFED]"
+                        }`}
+                      >
+                        {ch}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Personal Auto-Saving Notes */}
+            <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
+              <h2 className="mb-2 text-[16px] font-bold text-[#EAEFED]">
+                ملاحظاتي الخاصة ({activeTab})
+              </h2>
+              <p className="mb-3 text-[13px] text-[#8F9FA3]">
+                تُحفظ تلقائياً في متصفحك للمراجعة السريعة
+              </p>
+              <textarea
+                rows={4}
+                value={personalNotes}
+                onChange={(e) => handleNotesChange(e.target.value)}
+                placeholder="اكتب تلخيصاً أو نقاطاً مهمة للامتحان..."
+                className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] p-3 text-[14px] text-[#EAEFED] placeholder:text-[#8F9FA3]/50 focus:border-[#76A87E] focus:outline-none"
+              />
+            </section>
+          </div>
+
+          {/* Right: Vault Resources + Inline Add Form */}
+          <div className="space-y-6 lg:col-span-6">
+            <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
+              <h2 className="mb-4 flex items-center gap-2 text-[16px] font-bold text-[#EAEFED]">
+                <BookOpen className="h-4 w-4 text-[#76A87E]" />
+                ملفات ومراجع {activeTab}
+              </h2>
+
+              {loadingRes ? (
+                <div className="h-28 animate-pulse rounded-xl bg-[#212E33]" />
+              ) : filteredResources.length === 0 ? (
+                <p className="rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33]/50 p-5 text-center text-[14px] text-[#8F9FA3]">
+                  لا توجد روابط مضافة لهذا القسم بعد. كن أول من يشارك ملخصاً!
+                </p>
+              ) : (
+                <div className="divide-y divide-[rgba(234,239,237,0.08)] rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33]/40">
+                  {filteredResources.map((r) => (
+                    <div
+                      key={r.id}
+                      className="flex items-start justify-between gap-3 p-3.5"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {r.is_official && (
+                            <span className="rounded-full bg-[#76A87E] px-2.5 py-0.5 text-[11px] font-bold text-[#0F1714]">
+                              أستاذ مقياس ✓
+                            </span>
+                          )}
+                          <span className="text-[13px] text-[#8F9FA3]">
+                            {r.author_name || "مساهمة"}
+                          </span>
+                        </div>
+                        <h3 className="mt-1 text-[15px] font-bold text-[#EAEFED]">
+                          {r.title}
+                        </h3>
+                        {r.notes && (
+                          <p className="mt-0.5 text-[13px] text-[#8F9FA3]">
+                            {r.notes}
+                          </p>
+                        )}
+                        {r.resource_url && /^https?:\/\//i.test(r.resource_url) && (
+                          <a
+                            href={r.resource_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-[#8FB2C4] hover:underline"
+                          >
+                            <span>فتح الملف / الرابط</span>
+                            <ArrowUpLeft className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                      </div>
+
+                      {(user?.id === r.author_id ||
+                        profile?.role === "professor") && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteResource(r.id)}
+                          aria-label="حذف"
+                          className="rounded-full p-1.5 text-[#8F9FA3] hover:text-[#D47A7A]"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Inline Add Resource Form */}
+              <form
+                onSubmit={handleAddResource}
+                className="mt-5 space-y-3 border-t border-[rgba(234,239,237,0.08)] pt-4"
+              >
+                <h3 className="text-[14px] font-bold text-[#D6B47E]">
+                  + إضافة رابط أو ملخص
+                </h3>
+                <input
+                  type="text"
+                  required
+                  value={resTitle}
+                  onChange={(e) => setResTitle(e.target.value)}
+                  placeholder={`عنوان الملف (مثال: ملخص ${activeTab} الشامل)`}
+                  className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2 text-[14px] text-[#EAEFED]"
+                />
+                <input
+                  type="url"
+                  dir="ltr"
+                  value={resUrl}
+                  onChange={(e) => setResUrl(e.target.value)}
+                  placeholder="https://drive.google.com/..."
+                  className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2 text-[14px] text-[#EAEFED]"
+                />
+                <input
+                  type="text"
+                  value={resNotes}
+                  onChange={(e) => setResNotes(e.target.value)}
+                  placeholder="ملاحظة قصيرة (اختياري)"
+                  className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2 text-[14px] text-[#EAEFED]"
+                />
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#76A87E] px-4 py-2 text-[13px] font-bold text-[#0F1714] transition hover:bg-[#88B890] disabled:opacity-60"
+                >
+                  <Plus className="h-4 w-4" />
+                  {submitting ? "جاري الإضافة..." : "إضافة للخزنة"}
+                </button>
+              </form>
+            </section>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

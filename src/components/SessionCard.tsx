@@ -5,11 +5,13 @@ import Link from "next/link";
 import {
   AlertOctagon,
   ArrowUpLeft,
+  BookOpen,
   Clock,
   MapPin,
   RefreshCw,
   User,
 } from "lucide-react";
+import { inferModuleCode } from "@/lib/l2ddModules";
 import type { TimetableSession } from "@/types/unify";
 
 export function SessionCard({ session }: { session: TimetableSession }) {
@@ -25,9 +27,13 @@ export function SessionCard({ session }: { session: TimetableSession }) {
   const typeBadge =
     session.session_type === "Cours"
       ? "bg-[#8FB2C4]/15 text-[#8FB2C4] border-[rgba(143,178,196,0.28)]"
-      : session.session_type === "TD"
+      : session.session_type === "TD" || session.session_type === "Rattrapage"
         ? "bg-[#D6B47E]/15 text-[#D6B47E] border-[rgba(214,180,126,0.28)]"
         : "bg-[#76A87E]/15 text-[#76A87E] border-[rgba(118,168,126,0.28)]";
+
+  const modCode = inferModuleCode(session.module_code, session.subject);
+  const vaultTab =
+    session.session_type === "Rattrapage" ? "Cours" : session.session_type;
 
   return (
     <div className={`flex flex-col rounded-2xl border p-4 transition ${cardStyle}`}>
@@ -38,10 +44,10 @@ export function SessionCard({ session }: { session: TimetableSession }) {
           >
             {session.session_type}
           </span>
-          <span className="rounded-full border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-2.5 py-0.5 text-[13px] text-[#8F9FA3]">
+          <span className="tabular-nums rounded-full border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-2.5 py-0.5 text-[13px] text-[#8F9FA3]">
             {session.group_number === "ALL"
               ? "الجميع"
-              : `Groupe ${session.group_number}`}
+              : `فوج ${session.group_number}`}
           </span>
         </div>
 
@@ -60,15 +66,16 @@ export function SessionCard({ session }: { session: TimetableSession }) {
         )}
       </div>
 
-      <h3
-        className={`text-[16px] font-bold leading-snug ${
+      <Link
+        href={`/vault/${modCode}?tab=${encodeURIComponent(vaultTab)}`}
+        className={`text-[16px] font-bold leading-snug transition hover:text-[#76A87E] ${
           isCancelled
             ? "text-[#8F9FA3] line-through decoration-[#D47A7A]"
             : "text-[#EAEFED]"
         }`}
       >
         {session.subject}
-      </h3>
+      </Link>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-[#8F9FA3]">
         <span className="inline-flex items-center gap-1.5">
@@ -100,13 +107,21 @@ export function SessionCard({ session }: { session: TimetableSession }) {
       )}
 
       {!isCancelled && (
-        <div className="mt-auto pt-3.5">
-          <div className="flex justify-end border-t border-[rgba(234,239,237,0.08)] pt-2.5">
+        <div className="mt-auto pt-3.5 print:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(234,239,237,0.08)] pt-2.5">
+            <Link
+              href={`/vault/${modCode}?tab=${encodeURIComponent(vaultTab)}`}
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#8FB2C4] hover:underline"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>خزنة المادة</span>
+            </Link>
+
             <Link
               href={`/map?room=${encodeURIComponent(session.room)}`}
               className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-3.5 py-1.5 text-[13px] font-semibold text-[#76A87E] transition hover:border-[#76A87E] hover:bg-[#76A87E] hover:text-[#0F1714]"
             >
-              <span>أرشدني إلى القاعة</span>
+              <span>أرشدني للقاعة</span>
               <ArrowUpLeft className="h-3.5 w-3.5" />
             </Link>
           </div>

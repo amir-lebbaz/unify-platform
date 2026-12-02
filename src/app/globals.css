@@ -54,3 +54,10 @@ h3 {
 .unify-dark-tiles {
   filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%);
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+}

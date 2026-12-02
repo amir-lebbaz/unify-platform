@@ -3,7 +3,11 @@
 import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { CAMPUS_CENTER } from "@/lib/campusGeo";
+import {
+  CAMPUS_CENTER,
+  POLE2_CAMPUS_BOUNDS,
+  POLE2_CAMPUS_POLYGON,
+} from "@/lib/campusGeo";
 
 interface MiniSatellitePickerProps {
   value: { lat: number; lng: number } | null;
@@ -28,11 +32,19 @@ export default function MiniSatellitePicker({
       ? [value.lat, value.lng]
       : [CAMPUS_CENTER.lat, CAMPUS_CENTER.lng];
 
+    const campusBounds = L.latLngBounds(
+      [POLE2_CAMPUS_BOUNDS.south, POLE2_CAMPUS_BOUNDS.west],
+      [POLE2_CAMPUS_BOUNDS.north, POLE2_CAMPUS_BOUNDS.east]
+    );
+
     const map = L.map(el, {
       center: initialCenter,
-      zoom: value ? 18 : 17,
+      zoom: value ? 18 : 16,
       minZoom: 15,
       maxZoom: 20,
+      maxBounds: campusBounds,
+      maxBoundsViscosity: 1.0,
+      worldCopyJump: false,
       zoomControl: true,
     });
 
@@ -42,8 +54,40 @@ export default function MiniSatellitePicker({
         attribution: "Tiles &copy; Esri",
         maxNativeZoom: 18,
         maxZoom: 20,
+        noWrap: true,
+        bounds: campusBounds,
       }
     ).addTo(map);
+
+    L.polygon(
+      [
+        [
+          [-85, -180],
+          [-85, 180],
+          [85, 180],
+          [85, -180],
+        ],
+        POLE2_CAMPUS_POLYGON,
+      ],
+      {
+        interactive: false,
+        stroke: false,
+        fillColor: "#131B1E",
+        fillOpacity: 0.88,
+      }
+    ).addTo(map);
+
+    L.polygon(POLE2_CAMPUS_POLYGON, {
+      interactive: false,
+      color: "#76A87E",
+      weight: 1.5,
+      fill: false,
+      opacity: 0.9,
+    }).addTo(map);
+
+    if (!value) {
+      map.fitBounds(POLE2_CAMPUS_POLYGON, { padding: [16, 16] });
+    }
 
     map.on("click", (e: L.LeafletMouseEvent) => {
       onChangeRef.current({ lat: e.latlng.lat, lng: e.latlng.lng });

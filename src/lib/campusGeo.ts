@@ -1,14 +1,91 @@
 import type { CampusLocation } from "@/types/unify";
 
-export const CAMPUS_CENTER = {
-  lat: 33.7968,
-  lng: 2.8515,
+const DEFAULT_POLE2_CENTER = {
+  lat: 33.7769,
+  lng: 2.8253,
 };
 
+function parseCampusCenter(): { lat: number; lng: number } {
+  const raw = process.env.NEXT_PUBLIC_CAMPUS_CENTER;
+  if (!raw) return DEFAULT_POLE2_CENTER;
+  const parts = raw.split(",").map((part) => Number(part.trim()));
+  if (
+    parts.length === 2 &&
+    Number.isFinite(parts[0]) &&
+    Number.isFinite(parts[1]) &&
+    parts[0] >= -90 &&
+    parts[0] <= 90 &&
+    parts[1] >= -180 &&
+    parts[1] <= 180
+  ) {
+    return { lat: parts[0], lng: parts[1] };
+  }
+  return DEFAULT_POLE2_CENTER;
+}
+
+export const POLE2_CAMPUS_CENTER = parseCampusCenter();
+
+export const CAMPUS_CENTER = POLE2_CAMPUS_CENTER;
+
 export const SIMULATED_CAMPUS_START = {
-  lat: 33.79595,
-  lng: 2.85055,
+  lat: POLE2_CAMPUS_CENTER.lat - 0.0004,
+  lng: POLE2_CAMPUS_CENTER.lng - 0.0005,
 };
+
+export const POLE2_CAMPUS_POLYGON: [number, number][] = [
+  [33.7810, 2.8252], // North apex
+  [33.7790, 2.8278], // North-East wall
+  [33.7771, 2.8303], // East apex
+  [33.7746, 2.8280], // South-East main avenue
+  [33.7728, 2.8258], // South apex
+  [33.7752, 2.8220], // South-West wall
+  [33.7769, 2.8202], // West apex
+  [33.7790, 2.8226], // North-West wall
+];
+
+export interface CampusBoundsBox {
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+}
+
+function parseCampusBounds(): CampusBoundsBox {
+  const defaultBox: CampusBoundsBox = {
+    south: 33.7716,
+    west: 2.8188,
+    north: 33.7822,
+    east: 2.8317,
+  };
+  const raw = process.env.NEXT_PUBLIC_CAMPUS_BOUNDS;
+  if (!raw) return defaultBox;
+  const parts = raw.split(",").map((p) => Number(p.trim()));
+  if (
+    parts.length === 4 &&
+    parts.every((n) => Number.isFinite(n)) &&
+    parts[0] < parts[2] &&
+    parts[1] < parts[3]
+  ) {
+    return {
+      south: parts[0],
+      west: parts[1],
+      north: parts[2],
+      east: parts[3],
+    };
+  }
+  return defaultBox;
+}
+
+export const POLE2_CAMPUS_BOUNDS = parseCampusBounds();
+
+export function isWithinPole2Bounds(lat: number, lng: number): boolean {
+  return (
+    lat >= POLE2_CAMPUS_BOUNDS.south &&
+    lat <= POLE2_CAMPUS_BOUNDS.north &&
+    lng >= POLE2_CAMPUS_BOUNDS.west &&
+    lng <= POLE2_CAMPUS_BOUNDS.east
+  );
+}
 
 export function haversineMeters(
   lat1: number,

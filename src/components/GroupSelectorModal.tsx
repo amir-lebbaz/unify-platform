@@ -37,20 +37,20 @@ export function GroupSelectorModal() {
               مرحباً <span dir="ltr">{profile.full_name}</span>
             </h2>
             <p className="text-[13px] text-[#8F9FA3]">
-              اختر فوجك الدراسي لـ L2 - Semester 3 لتخصيص جدولك وإشعاراتك
+              اختر فوجك الدراسي (L2DD) لتخصيص جدولك وخزنة المواد
             </p>
           </div>
         </div>
 
         <div className="my-5 grid grid-cols-2 gap-3">
-          {(["1", "2"] as GroupNumber[]).map((grp) => {
+          {(["1", "2", "3", "4"] as GroupNumber[]).map((grp) => {
             const active = selected === grp;
             return (
               <button
                 key={grp}
                 type="button"
                 onClick={() => setSelected(grp)}
-                className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border p-4 transition ${
+                className={`flex flex-col items-center justify-center gap-1 rounded-xl border p-4 transition ${
                   active
                     ? "border-[#76A87E] bg-[#212E33] text-[#EAEFED]"
                     : "border-[rgba(234,239,237,0.08)] bg-[#131B1E] text-[#8F9FA3] hover:border-[rgba(234,239,237,0.16)]"

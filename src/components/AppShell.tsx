@@ -62,7 +62,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const handleToggleGroup = async () => {
     if (!profile || profile.role !== "student") return;
-    const nextGroup: GroupNumber = profile.group_number === "1" ? "2" : "1";
+    const order: GroupNumber[] = ["1", "2", "3", "4"];
+    const idx = order.indexOf(profile.group_number ?? "1");
+    const nextGroup = order[(idx + 1) % order.length];
     await updateGroup(nextGroup);
   };
 
@@ -71,7 +73,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <GroupSelectorModal />
 
       {/* Desktop Floating Pill Top Navigation (1440px) */}
-      <header className="pointer-events-none fixed left-0 right-0 top-4 z-30 hidden justify-center px-6 md:flex">
+      <header className="pointer-events-none fixed left-0 right-0 top-4 z-30 hidden justify-center px-6 md:flex print:hidden">
         <div className="pointer-events-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-[rgba(234,239,237,0.1)] bg-[#1A2428]/85 px-4 py-2 backdrop-blur-md">
           {/* Brand */}
           <Link href="/" className="flex items-center gap-2.5 pr-1">
@@ -163,7 +165,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Mobile Compact Top Header (375px) */}
-      <header className="sticky top-0 z-30 border-b border-[rgba(234,239,237,0.08)] bg-[#131B1E]/90 px-4 py-3 backdrop-blur-md md:hidden">
+      <header className="sticky top-0 z-30 border-b border-[rgba(234,239,237,0.08)] bg-[#131B1E]/90 px-4 py-3 backdrop-blur-md md:hidden print:hidden">
         <div className="flex items-center justify-between gap-2">
           <Link href="/" className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1A2428] border border-[rgba(234,239,237,0.08)] text-[#76A87E]">
@@ -226,7 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Floating Bottom Dock — strictly 5 core tabs with whitespace-nowrap (Safeguard 1) */}
       <nav
         aria-label="التنقل الرئيسي"
-        className="fixed bottom-3 left-3 right-3 z-30 rounded-2xl border border-[rgba(234,239,237,0.1)] bg-[#1A2428]/90 px-2 py-2 backdrop-blur-md md:hidden"
+        className="fixed bottom-3 left-3 right-3 z-30 rounded-2xl border border-[rgba(234,239,237,0.1)] bg-[#1A2428]/90 px-2 py-2 backdrop-blur-md md:hidden print:hidden"
       >
         <div className="grid grid-cols-5 gap-1">
           {CORE_TABS.map((item) => {

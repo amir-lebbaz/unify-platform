@@ -1,17 +1,18 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowUpDown, FolderKanban, Plus, Search } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { ProjectCard } from "@/components/ProjectCard";
-import { ProjectDetailModal } from "@/components/ProjectDetailModal";
 import { SubmitProjectModal } from "@/components/SubmitProjectModal";
 import type { UnifyProject } from "@/types/unify";
 
 const YEAR_CHIPS = ["الكل", "L2", "L3", "M1", "M2"] as const;
 
 export default function ProjectsPage() {
+  const router = useRouter();
   const { user } = useAuth();
 
   const [projects, setProjects] = useState<UnifyProject[]>([]);
@@ -22,10 +23,6 @@ export default function ProjectsPage() {
   const [yearFilter, setYearFilter] = useState<string>("الكل");
   const [deptFilter, setDeptFilter] = useState<string>("ALL");
   const [sortBy, setSortBy] = useState<"upvotes" | "newest">("upvotes");
-
-  const [selectedProject, setSelectedProject] = useState<UnifyProject | null>(
-    null
-  );
   const [submitOpen, setSubmitOpen] = useState(false);
 
   const fetchData = useCallback(async () => {
@@ -117,12 +114,6 @@ export default function ProjectsPage() {
           ? { ...p, upvotes_count: Math.max(0, p.upvotes_count + delta) }
           : p
       )
-    );
-
-    setSelectedProject((prev) =>
-      prev && prev.id === projectId
-        ? { ...prev, upvotes_count: Math.max(0, prev.upvotes_count + delta) }
-        : prev
     );
 
     const { error } = currentlyUpvoted
@@ -267,20 +258,11 @@ export default function ProjectsPage() {
               project={project}
               hasUpvoted={upvotedIds.has(project.id)}
               onToggleUpvote={handleToggleUpvote}
-              onOpenDetail={setSelectedProject}
+              onOpenDetail={(p) => router.push(`/projects/${p.id}`)}
             />
           ))}
         </div>
       )}
-
-      <ProjectDetailModal
-        project={selectedProject}
-        hasUpvoted={
-          selectedProject ? upvotedIds.has(selectedProject.id) : false
-        }
-        onToggleUpvote={handleToggleUpvote}
-        onClose={() => setSelectedProject(null)}
-      />
 
       <SubmitProjectModal
         open={submitOpen}

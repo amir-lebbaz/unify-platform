@@ -10,8 +10,10 @@ import {
   MapPin,
   Phone,
   Send,
+  Sparkles,
   User,
 } from "lucide-react";
+import type { LostFoundMatch } from "@/lib/lostFoundMatcher";
 import type { LostItem, LostItemCategory } from "@/types/unify";
 
 export const LOST_CATEGORY_LABELS: Record<LostItemCategory, string> = {
@@ -62,12 +64,16 @@ interface LostItemCardProps {
   item: LostItem;
   canResolve: boolean;
   onResolve: (id: string) => void;
+  matches?: LostFoundMatch[];
+  onInspectMatches?: (item: LostItem, matches: LostFoundMatch[]) => void;
 }
 
 export function LostItemCard({
   item,
   canResolve,
   onResolve,
+  matches = [],
+  onInspectMatches,
 }: LostItemCardProps) {
   const [copied, setCopied] = useState(false);
 
@@ -155,9 +161,22 @@ export function LostItemCard({
           {item.description}
         </p>
 
-        <div className="mt-3 flex items-center gap-1.5 text-[13px] font-medium text-[#D6B47E]">
-          <MapPin className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{item.location}</span>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-[#D6B47E]">
+            <MapPin className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{item.location}</span>
+          </div>
+
+          {matches.length > 0 && onInspectMatches && (
+            <button
+              type="button"
+              onClick={() => onInspectMatches(item, matches)}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[rgba(214,180,126,0.45)] bg-[#D6B47E]/15 px-2.5 py-0.5 text-[12px] font-bold text-[#D6B47E] transition hover:bg-[#D6B47E] hover:text-[#0F1714]"
+            >
+              <Sparkles className="h-3 w-3" />
+              تطابق محتمل ({matches.length})
+            </button>
+          )}
         </div>
 
         <div className="mt-auto pt-4">

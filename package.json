@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --experimental-strip-types --test src/lib/__tests__/universityAuth.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/__tests__/universityAuth.test.ts src/lib/__tests__/roomRadar.test.ts src/lib/__tests__/lostFoundMatcher.test.ts src/lib/__tests__/csvTimetable.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",

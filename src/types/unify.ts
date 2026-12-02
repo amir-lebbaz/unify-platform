@@ -1,10 +1,11 @@
 export type UserRole = "student" | "professor";
-export type GroupNumber = "1" | "2";
-export type TargetGroup = "1" | "2" | "ALL";
+export type GroupNumber = "1" | "2" | "3" | "4";
+export type TargetGroup = "1" | "2" | "3" | "4" | "ALL";
 
-export type SessionType = "Cours" | "TD" | "TP";
+export type SessionType = "Cours" | "TD" | "TP" | "Rattrapage";
 export type SessionStatus = "ACTIVE" | "CANCELLED" | "RESCHEDULED";
 export type DayOfWeek =
+  | "Saturday"
   | "Sunday"
   | "Monday"
   | "Tuesday"
@@ -49,6 +50,7 @@ export interface UnifyProfile {
 
 export interface TimetableSession {
   id: string;
+  module_code?: string | null;
   subject: string;
   session_type: SessionType;
   group_number: TargetGroup;
@@ -121,4 +123,29 @@ export interface LostItem {
   category: LostItemCategory;
   resolved_at: string | null;
   created_at: string;
+}
+
+export type VaultComponentType = "Cours" | "TD" | "TP" | "Exam";
+
+export interface VaultResource {
+  id: string;
+  module_code: string;
+  component_type: VaultComponentType;
+  title: string;
+  resource_url: string | null;
+  notes: string | null;
+  author_id: string | null;
+  author_name: string | null;
+  is_official: boolean;
+  created_at: string;
+}
+
+export interface RoomPulse {
+  id: string;
+  room_code: string;
+  status: "FREE" | "OCCUPIED";
+  reporter_id: string | null;
+  reporter_name: string | null;
+  created_at: string;
+  expires_at: string;
 }
