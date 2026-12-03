@@ -235,13 +235,13 @@ export default function LostFoundPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto pb-1">
           {CATEGORY_CHIPS.map((chip) => (
             <button
               key={chip.id}
               type="button"
               onClick={() => setCategoryFilter(chip.id)}
-              className={`rounded-full border px-3 py-1 text-[13px] font-semibold transition ${
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-[13px] font-semibold transition active:scale-[0.985] ${
                 categoryFilter === chip.id
                   ? "border-[var(--primary)] bg-[var(--primary)] text-white"
                   : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"

@@ -3,6 +3,7 @@ import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { AppShell } from "@/components/AppShell";
+import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 
 const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
@@ -43,11 +44,14 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body
-        className={`${ibmPlexArabic.className} min-h-screen bg-[var(--background)] text-[var(--text-primary)] antialiased`}
+        className={`${ibmPlexArabic.className} relative min-h-screen bg-[var(--background)] text-[var(--text-primary)] antialiased`}
       >
-        <AuthProvider>
-          <AppShell>{children}</AppShell>
-        </AuthProvider>
+        <AmbientBackdrop />
+        <div className="relative z-10">
+          <AuthProvider>
+            <AppShell>{children}</AppShell>
+          </AuthProvider>
+        </div>
       </body>
     </html>
   );

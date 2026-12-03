@@ -117,7 +117,7 @@ export default function ScheduleAlertsPage() {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--border)] pt-4">
+        <div className="no-scrollbar mt-4 flex flex-nowrap gap-2 overflow-x-auto border-t border-[var(--border)] pt-4 pb-1">
           {(
             [
               { id: "ALL", label: "الكل" },
@@ -130,7 +130,7 @@ export default function ScheduleAlertsPage() {
               key={c.id}
               type="button"
               onClick={() => setCatFilter(c.id)}
-              className={`rounded-[24px] border px-3.5 py-1 text-[13px] font-semibold transition ${
+              className={`shrink-0 whitespace-nowrap rounded-[24px] border px-3.5 py-1 text-[13px] font-semibold transition active:scale-[0.985] ${
                 catFilter === c.id
                   ? "border-[var(--primary)] bg-[var(--primary)] text-white"
                   : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)]"

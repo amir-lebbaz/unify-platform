@@ -173,7 +173,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Desktop Floating Pill Top Navigation (1440px) */}
       <header className="pointer-events-none fixed left-0 right-0 top-4 z-30 hidden justify-center px-6 md:flex print:hidden">
-        <div className="pointer-events-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-[var(--border)] bg-[var(--surface)]/95 px-4 py-2 shadow-[var(--card-shadow)] backdrop-blur-md">
+        <div className="glass-surface pointer-events-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-[var(--border)] px-4 py-2 backdrop-blur-xl">
           {/* Brand */}
           <Link href={isProfessor ? "/professor/alerts" : "/"} className="flex items-center gap-2.5 pr-1">
             <UnexusLogo size="sm" />
@@ -286,22 +286,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {/* Mobile Compact Top Header (375px) */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]/95 px-3.5 py-2.5 backdrop-blur-md md:hidden print:hidden">
-        <div className="flex items-center justify-between gap-2">
+      {/* Mobile Compact Top Header (375px) — locked 60px height, 2-anchor symmetry */}
+      <header className="glass-surface sticky top-0 z-30 flex h-[60px] items-center border-b border-[var(--border)] px-3.5 backdrop-blur-xl md:hidden print:hidden">
+        <div className="flex w-full items-center justify-between gap-2">
           <Link
             href={isProfessor ? "/professor/alerts" : "/"}
-            className="flex items-center gap-2"
+            className="flex shrink-0 items-center gap-2"
           >
             <UnexusLogo size="sm" />
           </Link>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--primary-light)]/75 p-1">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن"}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-primary)]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface)] text-[var(--text-primary)] transition active:scale-[0.95]"
             >
               {theme === "dark" ? (
                 <Sun className="h-4 w-4 text-[var(--warning)]" />
@@ -314,7 +314,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 href="/schedule/alerts"
                 aria-label="سجل الإشعارات"
-                className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-primary)]"
+                className="relative inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface)] text-[var(--text-primary)] transition active:scale-[0.95]"
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
@@ -326,13 +326,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
 
             {isAdmin && (
-              <span className="rounded-full border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-2 py-1 text-[11px] font-bold text-[var(--danger)]">
+              <span className="whitespace-nowrap rounded-full bg-[var(--danger-soft)] px-2 py-1 text-[11px] font-bold text-[var(--danger)]">
                 إدارة
               </span>
             )}
 
             {isProfessor ? (
-              <span className="rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-primary)]">
+              <span className="whitespace-nowrap rounded-full bg-[var(--surface)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-primary)]">
                 فضاء الأستاذ
               </span>
             ) : (
@@ -340,7 +340,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={handleToggleGroup}
-                  className="tabular-nums rounded-full border border-[var(--border)] bg-[var(--warning-soft)] px-2.5 py-1 text-[12px] font-semibold text-[var(--warning)]"
+                  className="tabular-nums whitespace-nowrap rounded-full bg-[var(--warning-soft)] px-2.5 py-1 text-[12px] font-semibold text-[var(--warning)] active:scale-[0.96]"
                 >
                   فوج {profile.group_number ?? "1"}
                 </button>
@@ -351,7 +351,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={handleSignOut}
               aria-label="تسجيل الخروج"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface)] text-[var(--text-secondary)] transition active:scale-[0.95]"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
@@ -367,7 +367,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Floating Bottom Dock — strictly 5 core tabs with whitespace-nowrap */}
       <nav
         aria-label="التنقل الرئيسي"
-        className="fixed bottom-3 left-3 right-3 z-30 rounded-[20px] border border-[var(--border)] bg-[var(--surface)]/95 px-2 py-2 shadow-[var(--card-shadow)] backdrop-blur-md md:hidden print:hidden"
+        className="glass-surface fixed bottom-3 left-3 right-3 z-30 rounded-[20px] border border-[var(--border)] px-2 py-2 backdrop-blur-xl md:hidden print:hidden"
       >
         <div className="grid grid-cols-5 gap-1">
           {navTabs.map((item) => {

@@ -228,7 +228,7 @@ export default function SchedulePage() {
 
         {/* Session Type & Day Filters */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4 print:hidden">
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
+          <div className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => setSelectedDay("ALL")}
@@ -256,7 +256,7 @@ export default function SchedulePage() {
             ))}
           </div>
 
-          <div className="flex gap-1.5">
+          <div className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto">
             {(["ALL", "Cours", "TD", "TP"] as const).map((t) => (
               <button
                 key={t}

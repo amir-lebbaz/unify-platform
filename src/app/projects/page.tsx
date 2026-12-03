@@ -224,13 +224,13 @@ export default function ProjectsPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1">
           {YEAR_CHIPS.map((chip) => (
             <button
               key={chip}
               type="button"
               onClick={() => setYearFilter(chip)}
-              className={`rounded-full border px-3.5 py-1 text-[13px] font-semibold transition ${
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1 text-[13px] font-semibold transition active:scale-[0.985] ${
                 yearFilter === chip
                   ? "border-[var(--primary)] bg-[var(--primary)] text-white"
                   : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
