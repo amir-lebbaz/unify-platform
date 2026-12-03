@@ -83,27 +83,27 @@ export default function ProfessorVaultPage() {
       <ProfessorNav />
 
       {toast && (
-        <div className="rounded-2xl border border-[rgba(118,168,126,0.35)] bg-[#76A87E]/15 px-4 py-3 text-[14px] font-medium text-[#76A87E]">
+        <div className="rounded-2xl border border-[#BFDBFE] bg-[#DBEAFE] px-4 py-3 text-[14px] font-medium text-[#2563EB]">
           {toast}
         </div>
       )}
 
-      <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
-        <h2 className="mb-4 flex items-center gap-2 text-[17px] font-bold text-[#EAEFED]">
-          <BookOpen className="h-5 w-5 text-[#76A87E]" />
+      <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
+        <h2 className="mb-4 flex items-center gap-2 text-[17px] font-bold text-[#0F2342]">
+          <BookOpen className="h-5 w-5 text-[#2563EB]" />
           نشر مورد رسمي في خزنة المواد (أستاذ مقياس ✓)
         </h2>
 
         <form onSubmit={handlePublish} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
+              <label className="mb-1.5 block text-[13px] font-medium text-[#5B6E85]">
                 المقياس
               </label>
               <select
                 value={moduleCode}
                 onChange={(e) => setModuleCode(e.target.value as ModuleCode)}
-                className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
+                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
               >
                 {L2DD_MODULES.map((m) => (
                   <option key={m.code} value={m.code}>
@@ -114,7 +114,7 @@ export default function ProfessorVaultPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
+              <label className="mb-1.5 block text-[13px] font-medium text-[#5B6E85]">
                 القسم
               </label>
               <select
@@ -122,7 +122,7 @@ export default function ProfessorVaultPage() {
                 onChange={(e) =>
                   setComponentType(e.target.value as VaultComponentType)
                 }
-                className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
+                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
               >
                 <option value="Cours">Cours</option>
                 <option value="TD">TD</option>
@@ -138,7 +138,7 @@ export default function ProfessorVaultPage() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="عنوان الدرس / السلسلة (مثال: Chapitre 3 — Arbres Binaires PDF)"
-            className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
+            className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
           />
 
           <input
@@ -147,7 +147,7 @@ export default function ProfessorVaultPage() {
             value={resourceUrl}
             onChange={(e) => setResourceUrl(e.target.value)}
             placeholder="https://drive.google.com/..."
-            className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
+            className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
           />
 
           <input
@@ -155,13 +155,13 @@ export default function ProfessorVaultPage() {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="ملاحظات للطلبة (اختياري)"
-            className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
+            className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
           />
 
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 rounded-full bg-[#76A87E] px-5 py-3 text-[14px] font-bold text-[#0F1714] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-5 py-3 text-[14px] font-bold text-white disabled:opacity-60"
           >
             {submitting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -173,16 +173,16 @@ export default function ProfessorVaultPage() {
         </form>
       </section>
 
-      <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
-        <h3 className="tabular-nums mb-3 text-[16px] font-bold text-[#EAEFED]">
+      <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
+        <h3 className="tabular-nums mb-3 text-[16px] font-bold text-[#0F2342]">
           الموارد الرسمية المنشورة ({officialResources.length})
         </h3>
         {officialResources.length === 0 ? (
-          <p className="rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] p-4 text-center text-[13px] text-[#8F9FA3]">
+          <p className="rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] p-4 text-center text-[13px] text-[#5B6E85]">
             لا توجد موارد رسمية منشورة بعد.
           </p>
         ) : (
-          <div className="divide-y divide-[rgba(234,239,237,0.08)] rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33]/40">
+          <div className="divide-y divide-[#DCE6F2] rounded-xl border border-[#DCE6F2] bg-[#EBF1F8]/40">
             {officialResources.map((r) => (
               <div
                 key={r.id}
@@ -190,15 +190,15 @@ export default function ProfessorVaultPage() {
               >
                 <div>
                   <div className="flex items-center gap-2 text-[13px]">
-                    <span className="rounded-full bg-[#76A87E] px-2.5 py-0.5 font-bold text-[#0F1714]">
+                    <span className="rounded-full bg-[#2563EB] px-2.5 py-0.5 font-bold text-white">
                       {MODULE_MAP[r.module_code as ModuleCode]?.name ??
                         r.module_code}
                     </span>
-                    <span className="rounded-full bg-[#1A2428] px-2.5 py-0.5 text-[#8FB2C4]">
+                    <span className="rounded-full bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] px-2.5 py-0.5 text-[#2563EB]">
                       {r.component_type}
                     </span>
                   </div>
-                  <h4 className="mt-1.5 text-[15px] font-bold text-[#EAEFED]">
+                  <h4 className="mt-1.5 text-[15px] font-bold text-[#0F2342]">
                     {r.title}
                   </h4>
                   {r.resource_url && (
@@ -206,7 +206,7 @@ export default function ProfessorVaultPage() {
                       href={r.resource_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-1 inline-flex items-center gap-1 text-[13px] text-[#8FB2C4] hover:underline"
+                      className="mt-1 inline-flex items-center gap-1 text-[13px] text-[#2563EB] hover:underline"
                     >
                       <span>فتح الرابط</span>
                       <ArrowUpLeft className="h-3.5 w-3.5" />
@@ -217,7 +217,7 @@ export default function ProfessorVaultPage() {
                 <button
                   type="button"
                   onClick={() => handleDelete(r.id)}
-                  className="rounded-full border border-[rgba(234,239,237,0.1)] bg-[#1A2428] p-2 text-[#8F9FA3] hover:text-[#D47A7A]"
+                  className="rounded-full border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-2 text-[#5B6E85] hover:text-[#DC2626]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

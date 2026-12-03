@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowUpLeft,
-  GraduationCap,
   Loader2,
   Lock,
   Mail,
@@ -14,6 +13,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { parseUniversityEmail } from "@/lib/universityAuth";
+import { UnexusLogo } from "@/components/UnexusLogo";
 
 const DEMO_PASSWORD = "UnifyDemo2026!";
 
@@ -81,43 +81,38 @@ export default function LoginPage() {
 
   return (
     <div
-      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#131B1E] px-4 py-10"
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#F3F7FB] px-4 py-10"
       style={{
         backgroundImage:
-          "linear-gradient(180deg, #131B1E 0%, #172327 55%, rgba(143,178,196,0.09) 100%)",
+          "linear-gradient(180deg, #F3F7FB 0%, #EBF1F8 60%, #DBEAFE 100%)",
       }}
     >
-      {/* Safeguard 2: Oversized sculptural UNIFY background wordmark with overflow guard */}
+      {/* Subtle oversized UNEXUS watermark with overflow guard */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 flex select-none items-center justify-center overflow-hidden"
       >
-        <span
-          dir="ltr"
-          className="text-[22vw] font-bold leading-none tracking-[0.12em] text-[#EAEFED]/[0.03]"
-        >
-          UNIFY
-        </span>
+        <UnexusLogo variant="watermark" />
       </div>
 
       <div className="relative z-10 w-full max-w-md">
-        {/* Editorial Brand Header */}
-        <div className="mb-7 text-center">
-          <div className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[rgba(234,239,237,0.12)] bg-[#1A2428] text-[#76A87E]">
-            <GraduationCap className="h-6 w-6" />
+        {/* Brand Header */}
+        <div className="mb-7 flex flex-col items-center text-center">
+          <div className="mb-3 rounded-2xl border border-[#DCE6F2] bg-white px-5 py-3 shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)]">
+            <UnexusLogo size="lg" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#EAEFED]">
-            بوابة Unify الجامعية
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F2342]">
+            بوابة Unexus الجامعية
           </h1>
-          <p className="mt-1.5 text-[14px] text-[#8F9FA3]">
-            قسم الإعلام الآلي — جامعة عمار ثليجي بالأغواط (L2 · S3)
+          <p className="mt-1.5 text-[14px] text-[#5B6E85]">
+            القطب الجامعي الثاني — قسم الإعلام الآلي بالأغواط (L2 · S3)
           </p>
         </div>
 
-        {/* Frosted-Matte Login Card */}
-        <div className="rounded-2xl border border-[rgba(234,239,237,0.1)] bg-[#1A2428]/90 p-6 backdrop-blur-md">
+        {/* Crisp Light Academic Login Card */}
+        <div className="rounded-2xl border border-[#DCE6F2] bg-white p-6 shadow-[0_4px_20px_-4px_rgba(15,35,66,0.08)]">
           {/* Mode Switcher */}
-          <div className="mb-6 grid grid-cols-2 gap-1 rounded-full border border-[rgba(234,239,237,0.08)] bg-[#131B1E] p-1">
+          <div className="mb-6 grid grid-cols-2 gap-1 rounded-full border border-[#DCE6F2] bg-[#EBF1F8] p-1">
             <button
               type="button"
               onClick={() => {
@@ -127,8 +122,8 @@ export default function LoginPage() {
               }}
               className={`rounded-full py-2 text-[13px] font-bold transition ${
                 mode === "signin"
-                  ? "bg-[#76A87E] text-[#0F1714]"
-                  : "text-[#8F9FA3] hover:text-[#EAEFED]"
+                  ? "bg-[#2563EB] text-white shadow-sm"
+                  : "text-[#5B6E85] hover:text-[#0F2342]"
               }`}
             >
               تسجيل الدخول
@@ -142,8 +137,8 @@ export default function LoginPage() {
               }}
               className={`rounded-full py-2 text-[13px] font-bold transition ${
                 mode === "signup"
-                  ? "bg-[#76A87E] text-[#0F1714]"
-                  : "text-[#8F9FA3] hover:text-[#EAEFED]"
+                  ? "bg-[#2563EB] text-white shadow-sm"
+                  : "text-[#5B6E85] hover:text-[#0F2342]"
               }`}
             >
               حساب جديد
@@ -155,12 +150,12 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="university-email"
-                className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]"
+                className="mb-1.5 block text-[13px] font-medium text-[#5B6E85]"
               >
                 البريد الإلكتروني الجامعي الرسمي
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 text-[#8F9FA3]" />
+                <Mail className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 text-[#5B6E85]" />
                 <input
                   id="university-email"
                   type="email"
@@ -172,24 +167,24 @@ export default function LoginPage() {
                     setFormError(null);
                   }}
                   placeholder="amir.lebbaz@etu.lagh-univ.dz"
-                  className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] py-2.5 pl-4 pr-10 text-left text-[15px] text-[#EAEFED] placeholder:text-[#8F9FA3]/50 focus:border-[#76A87E] focus:outline-none"
+                  className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] py-2.5 pl-4 pr-10 text-left text-[15px] text-[#0F2342] placeholder:text-[#7A8999] focus:border-[#2563EB] focus:bg-white focus:outline-none"
                 />
               </div>
 
               {/* Live Domain & Identity Preview */}
               {parsedPreview && parsedPreview.valid && (
-                <div className="mt-2 flex items-center justify-between rounded-xl border border-[rgba(118,168,126,0.25)] bg-[#212E33] px-3 py-2 text-[13px]">
-                  <div className="flex items-center gap-2 text-[#76A87E]">
+                <div className="mt-2 flex items-center justify-between rounded-xl border border-[#BFDBFE] bg-[#DBEAFE]/50 px-3 py-2 text-[13px]">
+                  <div className="flex items-center gap-2 text-[#2563EB]">
                     <UserCheck className="h-4 w-4 shrink-0" />
-                    <span dir="ltr" className="font-semibold text-[#EAEFED]">
+                    <span dir="ltr" className="font-semibold text-[#0F2342]">
                       {parsedPreview.fullName}
                     </span>
                   </div>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
+                    className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
                       parsedPreview.role === "professor"
-                        ? "bg-[#76A87E] text-[#0F1714]"
-                        : "bg-[#8FB2C4]/20 text-[#8FB2C4]"
+                        ? "bg-[#DCFCE7] text-[#16A34A]"
+                        : "bg-[#DBEAFE] text-[#2563EB]"
                     }`}
                   >
                     {parsedPreview.role === "professor"
@@ -200,7 +195,7 @@ export default function LoginPage() {
               )}
 
               {parsedPreview && !parsedPreview.valid && (
-                <div className="mt-2 flex items-start gap-2 rounded-xl border border-[rgba(212,122,122,0.3)] bg-[#D47A7A]/10 px-3 py-2 text-[13px] text-[#D47A7A]">
+                <div className="mt-2 flex items-start gap-2 rounded-xl border border-[#FECACA] bg-[#FEE2E2] px-3 py-2 text-[13px] text-[#DC2626]">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{parsedPreview.error}</span>
                 </div>
@@ -211,12 +206,12 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="university-password"
-                className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]"
+                className="mb-1.5 block text-[13px] font-medium text-[#5B6E85]"
               >
                 كلمة المرور
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 text-[#8F9FA3]" />
+                <Lock className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 text-[#5B6E85]" />
                 <input
                   id="university-password"
                   type="password"
@@ -225,20 +220,20 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] py-2.5 pl-4 pr-10 text-left text-[15px] text-[#EAEFED] placeholder:text-[#8F9FA3]/50 focus:border-[#76A87E] focus:outline-none"
+                  className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] py-2.5 pl-4 pr-10 text-left text-[15px] text-[#0F2342] placeholder:text-[#7A8999] focus:border-[#2563EB] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
             {formError && (
-              <div className="flex items-start gap-2 rounded-xl border border-[rgba(212,122,122,0.3)] bg-[#D47A7A]/10 px-3.5 py-2.5 text-[13px] text-[#D47A7A]">
+              <div className="flex items-start gap-2 rounded-xl border border-[#FECACA] bg-[#FEE2E2] px-3.5 py-2.5 text-[13px] text-[#DC2626]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{formError}</span>
               </div>
             )}
 
             {infoMsg && (
-              <div className="flex items-start gap-2 rounded-xl border border-[rgba(214,180,126,0.3)] bg-[#D6B47E]/10 px-3.5 py-2.5 text-[13px] text-[#D6B47E]">
+              <div className="flex items-start gap-2 rounded-xl border border-[#FDE68A] bg-[#FEF3C7] px-3.5 py-2.5 text-[13px] text-[#D97706]">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{infoMsg}</span>
               </div>
@@ -247,7 +242,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#76A87E] px-5 py-3 text-[15px] font-bold text-[#0F1714] transition hover:bg-[#88B890] disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-5 py-3 text-[15px] font-bold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
             >
               {submitting ? (
                 <>
@@ -266,48 +261,48 @@ export default function LoginPage() {
           </form>
 
           {/* Allowed Domains & Quick-Fill Demo */}
-          <div className="mt-6 space-y-4 border-t border-[rgba(234,239,237,0.08)] pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#8F9FA3]">
-              <span className="flex items-center gap-1.5 font-medium text-[#EAEFED]">
-                <ShieldCheck className="h-4 w-4 text-[#76A87E]" />
+          <div className="mt-6 space-y-4 border-t border-[#DCE6F2] pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#5B6E85]">
+              <span className="flex items-center gap-1.5 font-medium text-[#0F2342]">
+                <ShieldCheck className="h-4 w-4 text-[#2563EB]" />
                 النطاقات المعتمدة
               </span>
               <div className="flex flex-wrap gap-1.5" dir="ltr">
-                <span className="rounded-full bg-[#212E33] px-2.5 py-0.5 text-[13px] text-[#8FB2C4]">
+                <span className="rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[12px] font-semibold text-[#2563EB]">
                   @etu.lagh-univ.dz
                 </span>
-                <span className="rounded-full bg-[#212E33] px-2.5 py-0.5 text-[13px] text-[#76A87E]">
+                <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-[12px] font-semibold text-[#16A34A]">
                   @lagh-univ.dz
                 </span>
               </div>
             </div>
 
             <div>
-              <p className="mb-2 text-[13px] font-medium text-[#8F9FA3]">
+              <p className="mb-2 text-[13px] font-medium text-[#5B6E85]">
                 حسابات العرض التجريبية (Demo)
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => fillDemo("amir.lebbaz@etu.lagh-univ.dz")}
-                  className="rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-right transition hover:border-[rgba(234,239,237,0.16)]"
+                  className="rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-right transition hover:border-[#2563EB]/40 hover:bg-[#DBEAFE]/40"
                 >
-                  <div className="text-[13px] font-bold text-[#EAEFED]">
+                  <div className="text-[13px] font-bold text-[#0F2342]">
                     حساب طالب (فوج 2)
                   </div>
-                  <div dir="ltr" className="truncate text-[13px] text-[#8FB2C4]">
+                  <div dir="ltr" className="truncate text-[12px] text-[#2563EB]">
                     amir.lebbaz@etu...
                   </div>
                 </button>
                 <button
                   type="button"
                   onClick={() => fillDemo("k.benali@lagh-univ.dz")}
-                  className="rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-right transition hover:border-[rgba(118,168,126,0.35)]"
+                  className="rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-right transition hover:border-[#16A34A]/40 hover:bg-[#DCFCE7]/40"
                 >
-                  <div className="text-[13px] font-bold text-[#EAEFED]">
+                  <div className="text-[13px] font-bold text-[#0F2342]">
                     حساب أستاذ مقياس ✓
                   </div>
-                  <div dir="ltr" className="truncate text-[13px] text-[#76A87E]">
+                  <div dir="ltr" className="truncate text-[12px] text-[#16A34A]">
                     k.benali@lagh-univ.dz
                   </div>
                 </button>

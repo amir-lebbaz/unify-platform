@@ -11,29 +11,19 @@ const ibmPlexArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#76A87E",
+  themeColor: "#F3F7FB",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  title: "Unify — بوابة قسم الإعلام الآلي | جامعة الأغواط",
+  title: "Unexus — القطب الجامعي الثاني بالأغواط",
   description:
-    "منصة Unify الجامعية لطلبة وأساتذة قسم الإعلام الآلي L2 - S3 بجامعة عمار ثليجي بالأغواط",
-  icons: {
-    icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-      { url: "/icons/icon.svg", type: "image/svg+xml" },
-    ],
-    apple: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-    ],
-  },
+    "منصة Unexus الجامعية لطلبة وأساتذة قسم الإعلام الآلي L2 - S3 بجامعة عمار ثليجي بالأغواط",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
-    title: "Unify",
+    statusBarStyle: "default",
+    title: "Unexus",
   },
 };
 
@@ -43,9 +33,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl" className="dark">
+    <html lang="ar" dir="rtl">
       <body
-        className={`${ibmPlexArabic.className} min-h-screen bg-[#131B1E] text-[#EAEFED] antialiased`}
+        className={`${ibmPlexArabic.className} min-h-screen bg-[#F3F7FB] text-[#0F2342] antialiased`}
       >
         <AuthProvider>
           <AppShell>{children}</AppShell>

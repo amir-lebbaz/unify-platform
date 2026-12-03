@@ -157,14 +157,14 @@ export default function LostFoundPage() {
   return (
     <div className="space-y-6">
       {/* Header & KPI Strip */}
-      <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
+      <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="flex items-center gap-2 text-xl font-bold text-[#EAEFED]">
-              <Search className="h-5 w-5 text-[#76A87E]" />
+            <h1 className="flex items-center gap-2 text-xl font-bold text-[#0F2342]">
+              <Search className="h-5 w-5 text-[#2563EB]" />
               المفقودات والموجودات
             </h1>
-            <p className="mt-1 text-[14px] text-[#8F9FA3]">
+            <p className="mt-1 text-[14px] text-[#5B6E85]">
               بلاغات محددة جغرافياً عبر القمر الصناعي داخل الحرم الجامعي
             </p>
           </div>
@@ -172,29 +172,29 @@ export default function LostFoundPage() {
           <button
             type="button"
             onClick={() => setReportOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full bg-[#76A87E] px-5 py-2.5 text-[13px] font-bold text-[#0F1714] transition hover:bg-[#88B890]"
+            className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#1D4ED8]"
           >
             <Plus className="h-4 w-4" />
             الإبلاغ عن مفقود / موجود
           </button>
         </div>
 
-        <div className="mt-5 grid grid-cols-3 divide-x divide-x-reverse divide-[rgba(234,239,237,0.08)] border-t border-[rgba(234,239,237,0.08)] pt-4">
+        <div className="mt-5 grid grid-cols-3 divide-x divide-x-reverse divide-[#DCE6F2] border-t border-[#DCE6F2] pt-4">
           <div className="pl-3">
-            <div className="text-[13px] text-[#8F9FA3]">مفقود حالياً</div>
-            <div className="tabular-nums mt-1 text-2xl font-bold text-[#D47A7A]">
+            <div className="text-[13px] text-[#5B6E85]">مفقود حالياً</div>
+            <div className="tabular-nums mt-1 text-2xl font-bold text-[#DC2626]">
               {kpis.lostActive}
             </div>
           </div>
           <div className="px-3">
-            <div className="text-[13px] text-[#8F9FA3]">تم العثور عليه</div>
-            <div className="tabular-nums mt-1 text-2xl font-bold text-[#76A87E]">
+            <div className="text-[13px] text-[#5B6E85]">تم العثور عليه</div>
+            <div className="tabular-nums mt-1 text-2xl font-bold text-[#2563EB]">
               {kpis.foundActive}
             </div>
           </div>
           <div className="pr-3">
-            <div className="text-[13px] text-[#8F9FA3]">تم استرجاعها</div>
-            <div className="tabular-nums mt-1 text-2xl font-bold text-[#D6B47E]">
+            <div className="text-[13px] text-[#5B6E85]">تم استرجاعها</div>
+            <div className="tabular-nums mt-1 text-2xl font-bold text-[#D97706]">
               {kpis.resolved}
             </div>
           </div>
@@ -202,16 +202,16 @@ export default function LostFoundPage() {
       </section>
 
       {/* Search & Filters */}
-      <section className="space-y-3 rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-4">
+      <section className="space-y-3 rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative min-w-[220px] flex-1">
-            <Search className="pointer-events-none absolute right-3.5 top-2.5 h-4 w-4 text-[#8F9FA3]" />
+            <Search className="pointer-events-none absolute right-3.5 top-2.5 h-4 w-4 text-[#5B6E85]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث باسم الغرض، الوصف، أو المكان (Amphi A, Labo...)"
-              className="w-full rounded-full border border-[rgba(234,239,237,0.08)] bg-[#212E33] py-2 pl-4 pr-10 text-[13px] text-[#EAEFED] placeholder:text-[#8F9FA3] focus:border-[#76A87E] focus:outline-none"
+              className="w-full rounded-full border border-[#DCE6F2] bg-[#EBF1F8] py-2 pl-4 pr-10 text-[13px] text-[#0F2342] placeholder:text-[#7A8999] focus:border-[#2563EB] focus:outline-none"
             />
           </div>
 
@@ -223,8 +223,8 @@ export default function LostFoundPage() {
                 onClick={() => setStatusTab(tab.id)}
                 className={`rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition ${
                   statusTab === tab.id
-                    ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
-                    : "border-[rgba(234,239,237,0.08)] bg-[#212E33] text-[#8F9FA3] hover:text-[#EAEFED]"
+                    ? "border-[#2563EB] bg-[#2563EB] text-white"
+                    : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85] hover:text-[#0F2342]"
                 }`}
               >
                 {tab.label}
@@ -241,8 +241,8 @@ export default function LostFoundPage() {
               onClick={() => setCategoryFilter(chip.id)}
               className={`rounded-full border px-3 py-1 text-[13px] font-semibold transition ${
                 categoryFilter === chip.id
-                  ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
-                  : "border-[rgba(234,239,237,0.08)] bg-[#212E33] text-[#8F9FA3] hover:text-[#EAEFED]"
+                  ? "border-[#2563EB] bg-[#2563EB] text-white"
+                  : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85] hover:text-[#0F2342]"
               }`}
             >
               {chip.label}
@@ -257,12 +257,12 @@ export default function LostFoundPage() {
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-80 animate-pulse rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428]"
+              className="h-80 animate-pulse rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)]"
             />
           ))}
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-10 text-center text-[15px] text-[#8F9FA3]">
+        <div className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-10 text-center text-[15px] text-[#5B6E85]">
           لا توجد بلاغات مطابقة لخيارات البحث الحالية.
         </div>
       ) : (
@@ -285,38 +285,38 @@ export default function LostFoundPage() {
       {inspectTarget && (
         <div
           onClick={() => setInspectTarget(null)}
-          className="fixed inset-0 z-40 flex items-center justify-center bg-[#131B1E]/85 p-3 backdrop-blur-md sm:p-6"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-[#0F2342]/45 p-3 backdrop-blur-md sm:p-6"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[rgba(214,180,126,0.35)] bg-[#1A2428] p-5"
+            className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#FDE68A] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5"
           >
-            <div className="mb-4 flex items-center justify-between border-b border-[rgba(234,239,237,0.08)] pb-3">
+            <div className="mb-4 flex items-center justify-between border-b border-[#DCE6F2] pb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-[#D6B47E]" />
-                <h2 className="text-[16px] font-bold text-[#EAEFED]">
+                <Sparkles className="h-5 w-5 text-[#D97706]" />
+                <h2 className="text-[16px] font-bold text-[#0F2342]">
                   تطابقات محتملة لـ «{inspectTarget.item.title}»
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setInspectTarget(null)}
-                className="rounded-full border border-[rgba(234,239,237,0.1)] bg-[#212E33] p-1.5 text-[#8F9FA3] hover:text-[#EAEFED]"
+                className="rounded-full border border-[#DCE6F2] bg-[#EBF1F8] p-1.5 text-[#5B6E85] hover:text-[#0F2342]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mb-4 rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] p-3.5 text-[13px]">
-              <span className="font-bold text-[#8FB2C4]">
+            <div className="mb-4 rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] p-3.5 text-[13px]">
+              <span className="font-bold text-[#2563EB]">
                 {inspectTarget.item.item_type === "LOST"
                   ? "البلاغ المفقود:"
                   : "البلاغ الموجود:"}
               </span>{" "}
-              <span className="font-semibold text-[#EAEFED]">
+              <span className="font-semibold text-[#0F2342]">
                 {inspectTarget.item.title}
               </span>{" "}
-              <span className="text-[#8F9FA3]">
+              <span className="text-[#5B6E85]">
                 · {inspectTarget.item.location}
               </span>
             </div>
@@ -325,40 +325,40 @@ export default function LostFoundPage() {
               {inspectTarget.matches.map((match) => (
                 <div
                   key={match.candidate.id}
-                  className="rounded-xl border border-[rgba(214,180,126,0.28)] bg-[#131B1E] p-4"
+                  className="rounded-xl border border-[rgba(214,180,126,0.28)] bg-[#F3F7FB] p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[12px] font-bold ${
                           match.candidate.item_type === "FOUND"
-                            ? "bg-[#76A87E] text-[#0F1714]"
-                            : "bg-[#D47A7A] text-[#0F1714]"
+                            ? "bg-[#2563EB] text-white"
+                            : "bg-[#DC2626] text-white"
                         }`}
                       >
                         {match.candidate.item_type === "FOUND"
                           ? "موجود"
                           : "مفقود"}
                       </span>
-                      <h3 className="text-[15px] font-bold text-[#EAEFED]">
+                      <h3 className="text-[15px] font-bold text-[#0F2342]">
                         {match.candidate.title}
                       </h3>
                     </div>
-                    <span className="rounded-full bg-[#D6B47E]/15 px-2.5 py-0.5 text-[12px] font-bold text-[#D6B47E]">
+                    <span className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[12px] font-bold text-[#D97706]">
                       {match.reason}
                     </span>
                   </div>
 
-                  <p className="mt-2 text-[13px] leading-relaxed text-[#8F9FA3]">
+                  <p className="mt-2 text-[13px] leading-relaxed text-[#5B6E85]">
                     {match.candidate.description}
                   </p>
 
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px]">
-                    <span className="flex items-center gap-1.5 text-[#D6B47E]">
+                    <span className="flex items-center gap-1.5 text-[#D97706]">
                       <MapPin className="h-3.5 w-3.5" />
                       {match.candidate.location}
                     </span>
-                    <span className="text-[#EAEFED]">
+                    <span className="text-[#0F2342]">
                       التواصل: {match.candidate.contact_info}
                     </span>
                   </div>
@@ -367,7 +367,7 @@ export default function LostFoundPage() {
                     match.candidate.longitude != null && (
                       <Link
                         href={`/map?lat=${match.candidate.latitude}&lng=${match.candidate.longitude}&label=${encodeURIComponent(match.candidate.title)}`}
-                        className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-3.5 py-1.5 text-[12px] font-bold text-[#EAEFED] hover:border-[#76A87E] hover:text-[#76A87E]"
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-3.5 py-1.5 text-[12px] font-bold text-[#0F2342] hover:border-[#2563EB] hover:text-[#2563EB]"
                       >
                         عرض موقع المرشح على الخريطة
                         <ArrowUpLeft className="h-3.5 w-3.5" />

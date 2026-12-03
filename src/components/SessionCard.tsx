@@ -19,17 +19,17 @@ export function SessionCard({ session }: { session: TimetableSession }) {
   const isRescheduled = session.status === "RESCHEDULED";
 
   const cardStyle = isCancelled
-    ? "border-[rgba(212,122,122,0.3)] bg-[#1A2428]"
+    ? "border-[#FECACA] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)]"
     : isRescheduled
-      ? "border-[rgba(214,180,126,0.3)] bg-[#1A2428]"
-      : "border-[rgba(234,239,237,0.08)] bg-[#1A2428] hover:border-[rgba(234,239,237,0.16)]";
+      ? "border-[#FDE68A] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)]"
+      : "border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] hover:border-[#DCE6F2]";
 
   const typeBadge =
     session.session_type === "Cours"
-      ? "bg-[#8FB2C4]/15 text-[#8FB2C4] border-[rgba(143,178,196,0.28)]"
+      ? "bg-[#DBEAFE] text-[#2563EB] border-[rgba(143,178,196,0.28)]"
       : session.session_type === "TD" || session.session_type === "Rattrapage"
-        ? "bg-[#D6B47E]/15 text-[#D6B47E] border-[rgba(214,180,126,0.28)]"
-        : "bg-[#76A87E]/15 text-[#76A87E] border-[rgba(118,168,126,0.28)]";
+        ? "bg-[#FEF3C7] text-[#D97706] border-[rgba(214,180,126,0.28)]"
+        : "bg-[#DBEAFE] text-[#2563EB] border-[rgba(118,168,126,0.28)]";
 
   const modCode = inferModuleCode(session.module_code, session.subject);
   const vaultTab =
@@ -44,7 +44,7 @@ export function SessionCard({ session }: { session: TimetableSession }) {
           >
             {session.session_type}
           </span>
-          <span className="tabular-nums rounded-full border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-2.5 py-0.5 text-[13px] text-[#8F9FA3]">
+          <span className="tabular-nums rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-2.5 py-0.5 text-[13px] text-[#5B6E85]">
             {session.group_number === "ALL"
               ? "الجميع"
               : `فوج ${session.group_number}`}
@@ -52,14 +52,14 @@ export function SessionCard({ session }: { session: TimetableSession }) {
         </div>
 
         {isCancelled && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(212,122,122,0.35)] bg-[#D47A7A]/15 px-2.5 py-0.5 text-[13px] font-bold text-[#D47A7A]">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#FECACA] bg-[#FEE2E2] px-2.5 py-0.5 text-[13px] font-bold text-[#DC2626]">
             <AlertOctagon className="h-3.5 w-3.5" />
             حصة ملغاة
           </span>
         )}
 
         {isRescheduled && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(214,180,126,0.35)] bg-[#D6B47E]/15 px-2.5 py-0.5 text-[13px] font-bold text-[#D6B47E]">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#FDE68A] bg-[#FEF3C7] px-2.5 py-0.5 text-[13px] font-bold text-[#D97706]">
             <RefreshCw className="h-3.5 w-3.5" />
             تم التعديل
           </span>
@@ -68,28 +68,28 @@ export function SessionCard({ session }: { session: TimetableSession }) {
 
       <Link
         href={`/vault/${modCode}?tab=${encodeURIComponent(vaultTab)}`}
-        className={`text-[16px] font-bold leading-snug transition hover:text-[#76A87E] ${
+        className={`text-[16px] font-bold leading-snug transition hover:text-[#2563EB] ${
           isCancelled
-            ? "text-[#8F9FA3] line-through decoration-[#D47A7A]"
-            : "text-[#EAEFED]"
+            ? "text-[#5B6E85] line-through decoration-[#DC2626]"
+            : "text-[#0F2342]"
         }`}
       >
         {session.subject}
       </Link>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-[#8F9FA3]">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-[#5B6E85]">
         <span className="inline-flex items-center gap-1.5">
-          <Clock className="h-3.5 w-3.5 text-[#8FB2C4]" />
-          <span dir="ltr" className="tabular-nums text-[#EAEFED]">
+          <Clock className="h-3.5 w-3.5 text-[#2563EB]" />
+          <span dir="ltr" className="tabular-nums text-[#0F2342]">
             {session.start_time} - {session.end_time}
           </span>
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <MapPin className="h-3.5 w-3.5 text-[#76A87E]" />
+          <MapPin className="h-3.5 w-3.5 text-[#2563EB]" />
           <span>{session.room}</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <User className="h-3.5 w-3.5 text-[#8F9FA3]" />
+          <User className="h-3.5 w-3.5 text-[#5B6E85]" />
           <span>{session.professor}</span>
         </span>
       </div>
@@ -98,8 +98,8 @@ export function SessionCard({ session }: { session: TimetableSession }) {
         <div
           className={`mt-3 rounded-xl border px-3 py-2 text-[13px] ${
             isCancelled
-              ? "border-[rgba(212,122,122,0.28)] bg-[#D47A7A]/10 text-[#EAEFED]"
-              : "border-[rgba(214,180,126,0.28)] bg-[#D6B47E]/10 text-[#EAEFED]"
+              ? "border-[rgba(212,122,122,0.28)] bg-[#FEE2E2]/70 text-[#0F2342]"
+              : "border-[rgba(214,180,126,0.28)] bg-[#FEF3C7]/70 text-[#0F2342]"
           }`}
         >
           {session.status_note}
@@ -108,10 +108,10 @@ export function SessionCard({ session }: { session: TimetableSession }) {
 
       {!isCancelled && (
         <div className="mt-auto pt-3.5 print:hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(234,239,237,0.08)] pt-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE6F2] pt-2.5">
             <Link
               href={`/vault/${modCode}?tab=${encodeURIComponent(vaultTab)}`}
-              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#8FB2C4] hover:underline"
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#2563EB] hover:underline"
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span>خزنة المادة</span>
@@ -119,7 +119,7 @@ export function SessionCard({ session }: { session: TimetableSession }) {
 
             <Link
               href={`/map?room=${encodeURIComponent(session.room)}`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-3.5 py-1.5 text-[13px] font-semibold text-[#76A87E] transition hover:border-[#76A87E] hover:bg-[#76A87E] hover:text-[#0F1714]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-3.5 py-1.5 text-[13px] font-semibold text-[#2563EB] transition hover:border-[#2563EB] hover:bg-[#2563EB] hover:text-white"
             >
               <span>أرشدني للقاعة</span>
               <ArrowUpLeft className="h-3.5 w-3.5" />

@@ -69,24 +69,24 @@ export default function SchedulePage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/schedule"
-            className="rounded-full bg-[#76A87E] px-4 py-1.5 text-[13px] font-bold text-[#0F1714]"
+            className="rounded-full bg-[#2563EB] px-4 py-1.5 text-[13px] font-bold text-white"
           >
             التوقيت الأسبوعي
           </Link>
           <Link
             href="/schedule/alerts"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(234,239,237,0.1)] bg-[#1A2428] px-4 py-1.5 text-[13px] font-semibold text-[#EAEFED] transition hover:border-[#76A87E]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] px-4 py-1.5 text-[13px] font-semibold text-[#0F2342] transition hover:border-[#2563EB]"
           >
-            <Bell className="h-3.5 w-3.5 text-[#D6B47E]" />
+            <Bell className="h-3.5 w-3.5 text-[#D97706]" />
             <span className="tabular-nums">
               الإشعارات الرسمية ({notifications.length})
             </span>
           </Link>
           <Link
             href="/vault"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(234,239,237,0.1)] bg-[#1A2428] px-4 py-1.5 text-[13px] font-semibold text-[#EAEFED] transition hover:border-[#8FB2C4]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] px-4 py-1.5 text-[13px] font-semibold text-[#0F2342] transition hover:border-[#2563EB]"
           >
-            <BookOpen className="h-3.5 w-3.5 text-[#8FB2C4]" />
+            <BookOpen className="h-3.5 w-3.5 text-[#2563EB]" />
             <span>خزنة المواد</span>
           </Link>
         </div>
@@ -94,23 +94,23 @@ export default function SchedulePage() {
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(234,239,237,0.12)] bg-[#1A2428] px-4 py-1.5 text-[13px] font-semibold text-[#EAEFED] transition hover:border-[#76A87E]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] px-4 py-1.5 text-[13px] font-semibold text-[#0F2342] transition hover:border-[#2563EB]"
         >
-          <Printer className="h-3.5 w-3.5 text-[#76A87E]" />
+          <Printer className="h-3.5 w-3.5 text-[#2563EB]" />
           طباعة / PDF
         </button>
       </div>
 
       {/* Header + Stats + Group Selector */}
-      <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
+      <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="flex items-center gap-2 text-xl font-bold text-[#EAEFED]">
-              <CalendarClock className="h-5 w-5 text-[#76A87E]" />
+            <h1 className="flex items-center gap-2 text-xl font-bold text-[#0F2342]">
+              <CalendarClock className="h-5 w-5 text-[#2563EB]" />
               الجدول الأسبوعي الرسمي — L2DD
             </h1>
-            <p className="mt-1 flex items-center gap-2 text-[14px] text-[#8F9FA3]">
-              <Radio className="h-3.5 w-3.5 text-[#76A87E] print:hidden" />
+            <p className="mt-1 flex items-center gap-2 text-[14px] text-[#5B6E85]">
+              <Radio className="h-3.5 w-3.5 text-[#2563EB] print:hidden" />
               <span className="tabular-nums">
                 {stats.total} حصة ({stats.cours} Cours · {stats.td} TD ·{" "}
                 {stats.tp} TP)
@@ -127,8 +127,8 @@ export default function SchedulePage() {
                 onClick={() => setGroupFilter(g)}
                 className={`tabular-nums rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition ${
                   groupFilter === g
-                    ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
-                    : "border-[rgba(234,239,237,0.08)] bg-[#212E33] text-[#8F9FA3] hover:text-[#EAEFED]"
+                    ? "border-[#2563EB] bg-[#2563EB] text-white"
+                    : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85] hover:text-[#0F2342]"
                 }`}
               >
                 {g === "ALL" ? "الجدول الكامل (ف1–ف4)" : `فوج ${g}`}
@@ -138,15 +138,15 @@ export default function SchedulePage() {
         </div>
 
         {/* Session Type & Day Filters */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(234,239,237,0.08)] pt-4 print:hidden">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE6F2] pt-4 print:hidden">
           <div className="flex gap-1.5 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => setSelectedDay("ALL")}
               className={`shrink-0 rounded-full border px-3.5 py-1 text-[13px] font-semibold transition ${
                 selectedDay === "ALL"
-                  ? "border-[#D6B47E] bg-[#D6B47E] text-[#0F1714]"
-                  : "border-[rgba(234,239,237,0.08)] bg-[#212E33] text-[#8F9FA3]"
+                  ? "border-[#D97706] bg-[#D97706] text-white"
+                  : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85]"
               }`}
             >
               كل الأسبوع
@@ -158,8 +158,8 @@ export default function SchedulePage() {
                 onClick={() => setSelectedDay(d.key)}
                 className={`shrink-0 rounded-full border px-3.5 py-1 text-[13px] font-semibold transition ${
                   selectedDay === d.key
-                    ? "border-[#D6B47E] bg-[#D6B47E] text-[#0F1714]"
-                    : "border-[rgba(234,239,237,0.08)] bg-[#212E33] text-[#8F9FA3]"
+                    ? "border-[#D97706] bg-[#D97706] text-white"
+                    : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85]"
                 }`}
               >
                 {d.label}
@@ -175,8 +175,8 @@ export default function SchedulePage() {
                 onClick={() => setTypeFilter(t)}
                 className={`rounded-full border px-3 py-1 text-[13px] font-semibold transition ${
                   typeFilter === t
-                    ? "border-[#8FB2C4] bg-[#8FB2C4] text-[#0F1714]"
-                    : "border-[rgba(234,239,237,0.08)] bg-[#212E33] text-[#8F9FA3]"
+                    ? "border-[#2563EB] bg-[#2563EB] text-white"
+                    : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85]"
                 }`}
               >
                 {t === "ALL" ? "الكل" : t}
@@ -188,9 +188,9 @@ export default function SchedulePage() {
 
       {/* Weekly Sessions */}
       {loading ? (
-        <div className="h-48 animate-pulse rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428]" />
+        <div className="h-48 animate-pulse rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)]" />
       ) : groupedByDay.size === 0 ? (
-        <div className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-8 text-center text-[15px] text-[#8F9FA3]">
+        <div className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-8 text-center text-[15px] text-[#5B6E85]">
           لا توجد حصص مطابقة للتصفية المحددة.
         </div>
       ) : (
@@ -200,7 +200,7 @@ export default function SchedulePage() {
               L2DD_DAYS.find((d) => d.key === dayKey)?.label ?? dayKey;
             return (
               <section key={dayKey} className="space-y-3">
-                <h2 className="border-b border-[rgba(234,239,237,0.08)] pb-2 text-[15px] font-bold text-[#D6B47E]">
+                <h2 className="border-b border-[#DCE6F2] pb-2 text-[15px] font-bold text-[#D97706]">
                   {dayLabel}
                 </h2>
                 <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">

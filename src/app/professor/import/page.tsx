@@ -102,24 +102,24 @@ export default function ProfessorImportPage() {
         <div
           className={`rounded-2xl border px-4 py-3 text-[14px] font-medium ${
             feedback.type === "success"
-              ? "border-[rgba(118,168,126,0.35)] bg-[#76A87E]/15 text-[#76A87E]"
-              : "border-[rgba(212,122,122,0.35)] bg-[#D47A7A]/15 text-[#D47A7A]"
+              ? "border-[#BFDBFE] bg-[#DBEAFE] text-[#2563EB]"
+              : "border-[#FECACA] bg-[#FEE2E2] text-[#DC2626]"
           }`}
         >
           {feedback.text}
         </div>
       )}
 
-      <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
+      <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 text-[17px] font-bold text-[#EAEFED]">
-              <FileSpreadsheet className="h-5 w-5 text-[#76A87E]" />
+            <h2 className="flex items-center gap-2 text-[17px] font-bold text-[#0F2342]">
+              <FileSpreadsheet className="h-5 w-5 text-[#2563EB]" />
               استيراد جدول التوقيت في 60 ثانية (CSV)
             </h2>
-            <p className="mt-1 text-[14px] text-[#8F9FA3]">
+            <p className="mt-1 text-[14px] text-[#5B6E85]">
               ارفع ملف CSV أو الصق الصفوف مباشرة. يدعم النظام العربية والفرنسية/الإنجليزية للأيام والأوقات بصيغة{" "}
-              <code dir="ltr" className="text-[#EAEFED]">
+              <code dir="ltr" className="text-[#0F2342]">
                 HH:MM
               </code>
               .
@@ -129,7 +129,7 @@ export default function ProfessorImportPage() {
           <button
             type="button"
             onClick={handleDownloadSample}
-            className="inline-flex items-center gap-2 rounded-full border border-[rgba(143,178,196,0.35)] bg-[#212E33] px-4 py-2 text-[13px] font-bold text-[#8FB2C4] transition hover:border-[#8FB2C4]"
+            className="inline-flex items-center gap-2 rounded-full border border-[#BFDBFE] bg-[#EBF1F8] px-4 py-2 text-[13px] font-bold text-[#2563EB] transition hover:border-[#2563EB]"
           >
             <Download className="h-4 w-4" />
             تحميل قالب CSV جاهز
@@ -137,12 +137,12 @@ export default function ProfessorImportPage() {
         </div>
 
         <div className="mt-5 grid gap-4 md:grid-cols-2">
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[rgba(234,239,237,0.18)] bg-[#212E33]/60 p-6 text-center transition hover:border-[#76A87E]">
-            <Upload className="mb-2 h-6 w-6 text-[#76A87E]" />
-            <span className="text-[14px] font-bold text-[#EAEFED]">
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#DCE6F2] bg-[#EBF1F8]/70 p-6 text-center transition hover:border-[#2563EB]">
+            <Upload className="mb-2 h-6 w-6 text-[#2563EB]" />
+            <span className="text-[14px] font-bold text-[#0F2342]">
               {fileName ? `الملف المختار: ${fileName}` : "اختر ملف CSV من جهازك"}
             </span>
-            <span className="mt-1 text-[12px] text-[#8F9FA3]">
+            <span className="mt-1 text-[12px] text-[#5B6E85]">
               يدعم UTF-8 مع BOM (متوافق مع Excel)
             </span>
             <input
@@ -154,7 +154,7 @@ export default function ProfessorImportPage() {
           </label>
 
           <div>
-            <label className="mb-1.5 block text-[13px] font-medium text-[#8F9FA3]">
+            <label className="mb-1.5 block text-[13px] font-medium text-[#5B6E85]">
               أو الصق محتوى CSV مباشرة هنا
             </label>
             <textarea
@@ -166,24 +166,24 @@ export default function ProfessorImportPage() {
                 setFeedback(null);
               }}
               placeholder="day_of_week,start_time,end_time,subject,module_code,session_type,group_number,room,professor_name&#10;Sunday,08:00,09:30,Algorithmique & Structures de Données 2,algo,Cours,ALL,Amphi A,د. منصوري"
-              className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#131B1E] p-3 font-mono text-[12px] text-[#EAEFED] placeholder:text-[#8F9FA3]/60 focus:border-[#76A87E] focus:outline-none"
+              className="w-full rounded-xl border border-[#DCE6F2] bg-[#F3F7FB] p-3 font-mono text-[12px] text-[#0F2342] placeholder:text-[#7A8999]/60 focus:border-[#2563EB] focus:outline-none"
             />
           </div>
         </div>
       </section>
 
       {parsedRows.length > 0 && (
-        <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
+        <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-[15px] font-bold text-[#EAEFED]">
+              <h3 className="text-[15px] font-bold text-[#0F2342]">
                 معاينة الصفوف ({parsedRows.length})
               </h3>
-              <span className="tabular-nums rounded-full bg-[#76A87E]/15 px-3 py-0.5 text-[12px] font-bold text-[#76A87E]">
+              <span className="tabular-nums rounded-full bg-[#DBEAFE] px-3 py-0.5 text-[12px] font-bold text-[#2563EB]">
                 صالح: {validRows.length}
               </span>
               {invalidCount > 0 && (
-                <span className="tabular-nums rounded-full bg-[#D47A7A]/15 px-3 py-0.5 text-[12px] font-bold text-[#D47A7A]">
+                <span className="tabular-nums rounded-full bg-[#FEE2E2] px-3 py-0.5 text-[12px] font-bold text-[#DC2626]">
                   أخطاء: {invalidCount}
                 </span>
               )}
@@ -193,7 +193,7 @@ export default function ProfessorImportPage() {
               type="button"
               disabled={validRows.length === 0 || importing}
               onClick={handleImportValid}
-              className="inline-flex items-center gap-2 rounded-full bg-[#76A87E] px-5 py-2.5 text-[13px] font-bold text-[#0F1714] transition hover:opacity-90 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2.5 text-[13px] font-bold text-white transition hover:opacity-90 disabled:opacity-50"
             >
               {importing ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -204,9 +204,9 @@ export default function ProfessorImportPage() {
             </button>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[rgba(234,239,237,0.08)]">
+          <div className="overflow-x-auto rounded-xl border border-[#DCE6F2]">
             <table className="w-full min-w-[680px] text-right text-[13px]">
-              <thead className="bg-[#212E33] text-[#8F9FA3]">
+              <thead className="bg-[#EBF1F8] text-[#5B6E85]">
                 <tr>
                   <th className="px-3 py-2.5 font-semibold">#</th>
                   <th className="px-3 py-2.5 font-semibold">الحالة</th>
@@ -216,20 +216,20 @@ export default function ProfessorImportPage() {
                   <th className="px-3 py-2.5 font-semibold">القاعة / الأستاذ</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(234,239,237,0.06)] bg-[#131B1E]">
+              <tbody className="divide-y divide-[#DCE6F2] bg-[#F3F7FB]">
                 {parsedRows.map((row) => (
                   <tr key={row.rowNumber}>
-                    <td className="tabular-nums px-3 py-2.5 text-[#8F9FA3]">
+                    <td className="tabular-nums px-3 py-2.5 text-[#5B6E85]">
                       {row.rowNumber}
                     </td>
                     <td className="px-3 py-2.5">
                       {row.valid ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#76A87E]/15 px-2.5 py-0.5 text-[12px] font-bold text-[#76A87E]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[12px] font-bold text-[#2563EB]">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           صالح
                         </span>
                       ) : (
-                        <div className="space-y-0.5 text-[12px] text-[#D47A7A]">
+                        <div className="space-y-0.5 text-[12px] text-[#DC2626]">
                           <span className="inline-flex items-center gap-1 font-bold">
                             <AlertCircle className="h-3.5 w-3.5" />
                             خطأ
@@ -238,15 +238,15 @@ export default function ProfessorImportPage() {
                         </div>
                       )}
                     </td>
-                    <td className="tabular-nums px-3 py-2.5 text-[#EAEFED]">
+                    <td className="tabular-nums px-3 py-2.5 text-[#0F2342]">
                       {row.data
                         ? `${row.data.day_of_week} · ${row.data.start_time} - ${row.data.end_time}`
                         : "—"}
                     </td>
-                    <td className="px-3 py-2.5 font-semibold text-[#EAEFED]">
+                    <td className="px-3 py-2.5 font-semibold text-[#0F2342]">
                       {row.data ? row.data.subject : "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-[#8FB2C4]">
+                    <td className="px-3 py-2.5 text-[#2563EB]">
                       {row.data
                         ? `${row.data.session_type} · ${
                             row.data.group_number === "ALL"
@@ -255,7 +255,7 @@ export default function ProfessorImportPage() {
                           }`
                         : "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-[#8F9FA3]">
+                    <td className="px-3 py-2.5 text-[#5B6E85]">
                       {row.data
                         ? `${row.data.room} · ${row.data.professor}`
                         : "—"}

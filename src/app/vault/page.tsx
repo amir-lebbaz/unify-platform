@@ -55,15 +55,15 @@ export default function VaultIndexPage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
-        <span className="mb-2 inline-block rounded-full bg-[#212E33] px-3 py-0.5 text-[13px] font-semibold text-[#D6B47E]">
+      <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
+        <span className="mb-2 inline-block rounded-full bg-[#EBF1F8] px-3 py-0.5 text-[13px] font-semibold text-[#D97706]">
           L2DD · السداسي الثالث
         </span>
-        <h1 className="flex items-center gap-2 text-xl font-bold text-[#EAEFED]">
-          <BookOpen className="h-5 w-5 text-[#76A87E]" />
+        <h1 className="flex items-center gap-2 text-xl font-bold text-[#0F2342]">
+          <BookOpen className="h-5 w-5 text-[#2563EB]" />
           خزنة المواد الدراسية (Study Vault)
         </h1>
-        <p className="mt-1 text-[14px] text-[#8F9FA3]">
+        <p className="mt-1 text-[14px] text-[#5B6E85]">
           تتبع تقدمك في كل مقياس، تصفح موارد الأساتذة الرسمية، واحفظ ملاحظاتك
           الشخصية لـ Cours و TD و TP.
         </p>
@@ -77,7 +77,7 @@ export default function VaultIndexPage() {
             <Link
               key={mod.code}
               href={`/vault/${mod.code}`}
-              className="group flex flex-col justify-between rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5 transition hover:border-[#76A87E]"
+              className="group flex flex-col justify-between rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5 transition hover:border-[#2563EB]"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -85,35 +85,35 @@ export default function VaultIndexPage() {
                     {mod.components.map((c) => (
                       <span
                         key={c}
-                        className="rounded-full bg-[#212E33] px-2.5 py-0.5 text-[13px] font-semibold text-[#8FB2C4]"
+                        className="rounded-full bg-[#EBF1F8] px-2.5 py-0.5 text-[13px] font-semibold text-[#2563EB]"
                       >
                         {c}
                       </span>
                     ))}
                   </div>
-                  <ArrowUpLeft className="h-4 w-4 text-[#8F9FA3] transition group-hover:text-[#76A87E]" />
+                  <ArrowUpLeft className="h-4 w-4 text-[#5B6E85] transition group-hover:text-[#2563EB]" />
                 </div>
 
-                <h2 className="mt-3 text-[17px] font-bold text-[#EAEFED] group-hover:text-[#76A87E]">
+                <h2 className="mt-3 text-[17px] font-bold text-[#0F2342] group-hover:text-[#2563EB]">
                   {mod.name}
                 </h2>
-                <p className="mt-0.5 text-[14px] text-[#8F9FA3]">
+                <p className="mt-0.5 text-[14px] text-[#5B6E85]">
                   {mod.arabicName}
                 </p>
               </div>
 
-              <div className="mt-5 space-y-2 border-t border-[rgba(234,239,237,0.08)] pt-4">
+              <div className="mt-5 space-y-2 border-t border-[#DCE6F2] pt-4">
                 <div className="flex items-center justify-between text-[13px]">
-                  <span className="tabular-nums text-[#8F9FA3]">
+                  <span className="tabular-nums text-[#5B6E85]">
                     {weeklyCount} حصص أسبوعياً
                   </span>
-                  <span className="tabular-nums font-bold text-[#76A87E]">
+                  <span className="tabular-nums font-bold text-[#2563EB]">
                     {pct}% مكتمل
                   </span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#212E33]">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EBF1F8]">
                   <div
-                    className="h-full rounded-full bg-[#76A87E] transition-all"
+                    className="h-full rounded-full bg-[#2563EB] transition-all"
                     style={{ width: `${pct}%` }}
                   />
                 </div>

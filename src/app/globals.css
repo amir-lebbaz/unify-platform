@@ -1,18 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #131b1e;
-  --bg-surface: #1a2428;
-  --bg-recessed: #212e33;
-  --border-hairline: rgba(234, 239, 237, 0.08);
-  --border-hover: rgba(234, 239, 237, 0.16);
-  --accent-sage: #76a87e;
-  --accent-sage-ink: #0f1714;
-  --accent-ochre: #d6b47e;
-  --accent-mist: #8fb2c4;
-  --alert-terracotta: #d47a7a;
-  --text-primary: #eaefed;
-  --text-secondary: #8f9fa3;
+  --bg-canvas: #f3f7fb;
+  --bg-surface: #ffffff;
+  --bg-recessed: #ebf1f8;
+  --border-hairline: #dce6f2;
+  --border-hover: #bfd0e6;
+  --accent-cobalt: #2563eb;
+  --accent-cobalt-hover: #1d4ed8;
+  --accent-cobalt-soft: #dbeafe;
+  --accent-navy: #0f2342;
+  --accent-steel: #7a8999;
+  --status-green: #16a34a;
+  --status-green-bg: #dcfce7;
+  --status-red: #dc2626;
+  --status-red-bg: #fee2e2;
+  --status-amber: #d97706;
+  --status-amber-bg: #fef3c7;
+  --text-primary: #0f2342;
+  --text-secondary: #5b6e85;
 }
 
 body {
@@ -38,16 +44,16 @@ h3 {
 }
 
 ::-webkit-scrollbar-track {
-  background: #131b1e;
+  background: #f3f7fb;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #212e33;
+  background: #c7d6e8;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #304249;
+  background: #9fb4cf;
 }
 
 /* Dark-mode OSM tiles without API-key watermarks */

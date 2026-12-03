@@ -21,8 +21,8 @@ export default function ProfessorIndexPage() {
   }, [loading, profile, router]);
 
   return (
-    <div className="flex min-h-[50vh] items-center justify-center text-[#8F9FA3]">
-      <Loader2 className="h-6 w-6 animate-spin text-[#76A87E]" />
+    <div className="flex min-h-[50vh] items-center justify-center text-[#5B6E85]">
+      <Loader2 className="h-6 w-6 animate-spin text-[#2563EB]" />
     </div>
   );
 }

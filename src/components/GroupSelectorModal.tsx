@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Users, CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { UnexusLogo } from "@/components/UnexusLogo";
 import type { GroupNumber } from "@/types/unify";
 
 export function GroupSelectorModal() {
@@ -26,17 +27,17 @@ export function GroupSelectorModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#131B1E]/85 p-4 backdrop-blur-md">
-      <div className="w-full max-w-md rounded-2xl border border-[rgba(234,239,237,0.12)] bg-[#1A2428] p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F2342]/45 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-2xl border border-[#DCE6F2] bg-white p-6 shadow-[0_12px_36px_-8px_rgba(15,35,66,0.18)]">
         <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#212E33] text-[#76A87E]">
-            <Users className="h-5 w-5" />
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#DCE6F2] bg-[#F3F7FB]">
+            <UnexusLogo variant="icon" size="sm" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[#EAEFED]">
-              مرحباً <span dir="ltr">{profile.full_name}</span>
+            <h2 className="text-lg font-bold text-[#0F2342]">
+              مرحباً <span dir="ltr">{profile.full_name}</span> في Unexus
             </h2>
-            <p className="text-[13px] text-[#8F9FA3]">
+            <p className="text-[13px] text-[#5B6E85]">
               اختر فوجك الدراسي (L2DD) لتخصيص جدولك وخزنة المواد
             </p>
           </div>
@@ -52,8 +53,8 @@ export function GroupSelectorModal() {
                 onClick={() => setSelected(grp)}
                 className={`flex flex-col items-center justify-center gap-1 rounded-xl border p-4 transition ${
                   active
-                    ? "border-[#76A87E] bg-[#212E33] text-[#EAEFED]"
-                    : "border-[rgba(234,239,237,0.08)] bg-[#131B1E] text-[#8F9FA3] hover:border-[rgba(234,239,237,0.16)]"
+                    ? "border-[#2563EB] bg-[#DBEAFE]/60 text-[#0F2342]"
+                    : "border-[#DCE6F2] bg-[#F3F7FB] text-[#5B6E85] hover:border-[#BFD0E6]"
                 }`}
               >
                 <span className="tabular-nums text-lg font-bold">
@@ -61,7 +62,7 @@ export function GroupSelectorModal() {
                 </span>
                 <span className="text-[13px] opacity-80">Groupe {grp}</span>
                 {active && (
-                  <CheckCircle2 className="mt-1 h-4 w-4 text-[#76A87E]" />
+                  <CheckCircle2 className="mt-1 h-4 w-4 text-[#2563EB]" />
                 )}
               </button>
             );
@@ -69,7 +70,7 @@ export function GroupSelectorModal() {
         </div>
 
         {error && (
-          <p className="mb-3 rounded-xl border border-[rgba(212,122,122,0.35)] bg-[#D47A7A]/10 px-3 py-2 text-[13px] text-[#D47A7A]">
+          <p className="mb-3 rounded-xl border border-[#FECACA] bg-[#FEE2E2] px-3 py-2 text-[13px] text-[#DC2626]">
             {error}
           </p>
         )}
@@ -78,7 +79,7 @@ export function GroupSelectorModal() {
           type="button"
           onClick={handleConfirm}
           disabled={saving}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#76A87E] px-4 py-3 text-[14px] font-bold text-[#0F1714] transition hover:bg-[#88B890] disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] py-3 text-[14px] font-bold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
         >
           {saving ? (
             <>
@@ -86,7 +87,7 @@ export function GroupSelectorModal() {
               جاري الحفظ...
             </>
           ) : (
-            "تأكيد الفوج والمتابعة"
+            "تأكيد الفوج والدخول"
           )}
         </button>
       </div>

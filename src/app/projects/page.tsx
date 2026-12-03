@@ -140,16 +140,16 @@ export default function ProjectsPage() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
         <div>
-          <span className="mb-2 inline-block rounded-full bg-[#212E33] px-3 py-0.5 text-[13px] font-semibold text-[#D6B47E]">
+          <span className="mb-2 inline-block rounded-full bg-[#EBF1F8] px-3 py-0.5 text-[13px] font-semibold text-[#D97706]">
             معرض ابتكارات قسم الإعلام الآلي
           </span>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-[#EAEFED]">
-            <FolderKanban className="h-5 w-5 text-[#76A87E]" />
+          <h1 className="flex items-center gap-2 text-xl font-bold text-[#0F2342]">
+            <FolderKanban className="h-5 w-5 text-[#2563EB]" />
             مشاريع الطلبة
           </h1>
-          <p className="mt-1 text-[14px] text-[#8F9FA3]">
+          <p className="mt-1 text-[14px] text-[#5B6E85]">
             استكشف مشاريع زملائك، جرّب المعاينات الحية، وصوّت لأفضل الأعمال
           </p>
         </div>
@@ -157,7 +157,7 @@ export default function ProjectsPage() {
         <button
           type="button"
           onClick={() => setSubmitOpen(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-[#76A87E] px-5 py-2.5 text-[13px] font-bold text-[#0F1714] transition hover:bg-[#88B890]"
+          className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#1D4ED8]"
         >
           <Plus className="h-4 w-4" />
           نشر مشروع جديد
@@ -165,23 +165,23 @@ export default function ProjectsPage() {
       </section>
 
       {/* Search, Filters & Sort */}
-      <section className="space-y-3 rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-4">
+      <section className="space-y-3 rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative min-w-[220px] flex-1">
-            <Search className="pointer-events-none absolute right-3.5 top-2.5 h-4 w-4 text-[#8F9FA3]" />
+            <Search className="pointer-events-none absolute right-3.5 top-2.5 h-4 w-4 text-[#5B6E85]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث بالعنوان، التقنية (Next.js, Flutter...)، أو اسم الطالب..."
-              className="w-full rounded-full border border-[rgba(234,239,237,0.08)] bg-[#212E33] py-2 pl-4 pr-10 text-[13px] text-[#EAEFED] placeholder:text-[#8F9FA3] focus:border-[#76A87E] focus:outline-none"
+              className="w-full rounded-full border border-[#DCE6F2] bg-[#EBF1F8] py-2 pl-4 pr-10 text-[13px] text-[#0F2342] placeholder:text-[#7A8999] focus:border-[#2563EB] focus:outline-none"
             />
           </div>
 
           <select
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value)}
-            className="rounded-full border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3.5 py-2 text-[13px] text-[#EAEFED] focus:border-[#76A87E] focus:outline-none"
+            className="rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-3.5 py-2 text-[13px] text-[#0F2342] focus:border-[#2563EB] focus:outline-none"
           >
             <option value="ALL">كل التخصصات</option>
             {departments.map((d) => (
@@ -191,15 +191,15 @@ export default function ProjectsPage() {
             ))}
           </select>
 
-          <div className="flex items-center gap-1 rounded-full border border-[rgba(234,239,237,0.08)] bg-[#212E33] p-1">
-            <ArrowUpDown className="mx-1.5 h-3.5 w-3.5 text-[#76A87E]" />
+          <div className="flex items-center gap-1 rounded-full border border-[#DCE6F2] bg-[#EBF1F8] p-1">
+            <ArrowUpDown className="mx-1.5 h-3.5 w-3.5 text-[#2563EB]" />
             <button
               type="button"
               onClick={() => setSortBy("upvotes")}
               className={`rounded-full px-3 py-1 text-[13px] font-semibold transition ${
                 sortBy === "upvotes"
-                  ? "bg-[#76A87E] text-[#0F1714]"
-                  : "text-[#8F9FA3] hover:text-[#EAEFED]"
+                  ? "bg-[#2563EB] text-white"
+                  : "text-[#5B6E85] hover:text-[#0F2342]"
               }`}
             >
               الأعلى تصويتاً
@@ -209,8 +209,8 @@ export default function ProjectsPage() {
               onClick={() => setSortBy("newest")}
               className={`rounded-full px-3 py-1 text-[13px] font-semibold transition ${
                 sortBy === "newest"
-                  ? "bg-[#76A87E] text-[#0F1714]"
-                  : "text-[#8F9FA3] hover:text-[#EAEFED]"
+                  ? "bg-[#2563EB] text-white"
+                  : "text-[#5B6E85] hover:text-[#0F2342]"
               }`}
             >
               الأحدث
@@ -226,8 +226,8 @@ export default function ProjectsPage() {
               onClick={() => setYearFilter(chip)}
               className={`rounded-full border px-3.5 py-1 text-[13px] font-semibold transition ${
                 yearFilter === chip
-                  ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
-                  : "border-[rgba(234,239,237,0.08)] bg-[#212E33] text-[#8F9FA3] hover:text-[#EAEFED]"
+                  ? "border-[#2563EB] bg-[#2563EB] text-white"
+                  : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85] hover:text-[#0F2342]"
               }`}
             >
               {chip}
@@ -242,12 +242,12 @@ export default function ProjectsPage() {
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-80 animate-pulse rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428]"
+              className="h-80 animate-pulse rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)]"
             />
           ))}
         </div>
       ) : filteredProjects.length === 0 ? (
-        <div className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-10 text-center text-[15px] text-[#8F9FA3]">
+        <div className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-10 text-center text-[15px] text-[#5B6E85]">
           لا توجد مشاريع مطابقة لخيارات البحث الحالية.
         </div>
       ) : (

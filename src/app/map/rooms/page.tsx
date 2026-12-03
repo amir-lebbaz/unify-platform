@@ -130,30 +130,30 @@ export default function RoomPulseRadarPage() {
   ) => (
     <div
       key={item.roomCode}
-      className="flex flex-col justify-between rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-4"
+      className="flex flex-col justify-between rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-4"
     >
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="text-[16px] font-bold text-[#EAEFED]">
+          <span className="text-[16px] font-bold text-[#0F2342]">
             {item.roomCode}
           </span>
           {badge}
         </div>
-        <p className="text-[13px] text-[#8F9FA3]">{subtitle}</p>
+        <p className="text-[13px] text-[#5B6E85]">{subtitle}</p>
         {item.nextSessionStart && (
-          <p className="tabular-nums mt-1 text-[13px] text-[#8FB2C4]">
+          <p className="tabular-nums mt-1 text-[13px] text-[#2563EB]">
             الحصة القادمة لـ L2: {item.nextSessionStart}
           </p>
         )}
       </div>
 
-      <div className="mt-4 space-y-2 border-t border-[rgba(234,239,237,0.08)] pt-3">
+      <div className="mt-4 space-y-2 border-t border-[#DCE6F2] pt-3">
         <div className="flex gap-1.5">
           <button
             type="button"
             disabled={submittingRoom === item.roomCode}
             onClick={() => handleSendPulse(item.roomCode, "FREE")}
-            className="flex-1 rounded-full border border-[rgba(118,168,126,0.35)] bg-[#212E33] px-2.5 py-1.5 text-[13px] font-semibold text-[#76A87E] transition hover:bg-[#76A87E] hover:text-[#0F1714] disabled:opacity-50"
+            className="flex-1 rounded-full border border-[#BFDBFE] bg-[#EBF1F8] px-2.5 py-1.5 text-[13px] font-semibold text-[#2563EB] transition hover:bg-[#2563EB] hover:text-white disabled:opacity-50"
           >
             تأكيد: فارغة الآن
           </button>
@@ -161,7 +161,7 @@ export default function RoomPulseRadarPage() {
             type="button"
             disabled={submittingRoom === item.roomCode}
             onClick={() => handleSendPulse(item.roomCode, "OCCUPIED")}
-            className="rounded-full border border-[rgba(212,122,122,0.35)] bg-[#212E33] px-3 py-1.5 text-[13px] font-semibold text-[#D47A7A] transition hover:bg-[#D47A7A] hover:text-[#0F1714] disabled:opacity-50"
+            className="rounded-full border border-[#FECACA] bg-[#EBF1F8] px-3 py-1.5 text-[13px] font-semibold text-[#DC2626] transition hover:bg-[#DC2626] hover:text-white disabled:opacity-50"
           >
             مشغولة
           </button>
@@ -175,13 +175,13 @@ export default function RoomPulseRadarPage() {
         ) ? (
           <Link
             href={`/map?room=${encodeURIComponent(item.roomCode)}`}
-            className="inline-flex w-full items-center justify-center gap-1 text-[13px] font-semibold text-[#8FB2C4] hover:underline"
+            className="inline-flex w-full items-center justify-center gap-1 text-[13px] font-semibold text-[#2563EB] hover:underline"
           >
             <span>أرشدني على الخريطة</span>
             <ArrowUpLeft className="h-3.5 w-3.5" />
           </Link>
         ) : (
-          <span className="inline-flex w-full items-center justify-center text-[12px] text-[#8F9FA3]">
+          <span className="inline-flex w-full items-center justify-center text-[12px] text-[#5B6E85]">
             غير مثبت على الخريطة بعد
           </span>
         )}
@@ -194,16 +194,16 @@ export default function RoomPulseRadarPage() {
       <OfflineSnapshotBanner isOffline={isOffline} cachedAt={cachedAt} />
       {/* View Toggle: Map vs Room Pulse Radar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 rounded-full border border-[rgba(234,239,237,0.1)] bg-[#1A2428] p-1">
+        <div className="flex items-center gap-1 rounded-full border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-1">
           <Link
             href="/map"
-            className="rounded-full px-4 py-1.5 text-[13px] font-semibold text-[#8F9FA3] hover:text-[#EAEFED]"
+            className="rounded-full px-4 py-1.5 text-[13px] font-semibold text-[#5B6E85] hover:text-[#0F2342]"
           >
             خريطة القمر الصناعي
           </Link>
           <Link
             href="/map/rooms"
-            className="rounded-full bg-[#76A87E] px-4 py-1.5 text-[13px] font-bold text-[#0F1714]"
+            className="rounded-full bg-[#2563EB] px-4 py-1.5 text-[13px] font-bold text-white"
           >
             نبض القاعات الحي
           </Link>
@@ -211,17 +211,17 @@ export default function RoomPulseRadarPage() {
       </div>
 
       {/* Header & Time Slot Selector */}
-      <section className="rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-5">
-        <h1 className="flex items-center gap-2 text-xl font-bold text-[#EAEFED]">
-          <Radio className="h-5 w-5 text-[#76A87E]" />
+      <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
+        <h1 className="flex items-center gap-2 text-xl font-bold text-[#0F2342]">
+          <Radio className="h-5 w-5 text-[#2563EB]" />
           نبض القاعات الحي (Waze-Style)
         </h1>
-        <p className="mt-1 text-[14px] text-[#8F9FA3]">
+        <p className="mt-1 text-[14px] text-[#5B6E85]">
           يعرض القاعات الملغاة من الأساتذة، وتأكيدات الطلبة المباشرة (صالحة لـ
           90 دقيقة)، وحالة حصص L2DD.
         </p>
 
-        <div className="mt-4 flex flex-wrap gap-3 border-t border-[rgba(234,239,237,0.08)] pt-4">
+        <div className="mt-4 flex flex-wrap gap-3 border-t border-[#DCE6F2] pt-4">
           <div className="flex flex-wrap gap-1.5">
             {L2DD_DAYS.slice(0, 5).map((d) => (
               <button
@@ -230,8 +230,8 @@ export default function RoomPulseRadarPage() {
                 onClick={() => setSelectedDay(d.key)}
                 className={`rounded-full border px-3.5 py-1 text-[13px] font-semibold transition ${
                   selectedDay === d.key
-                    ? "border-[#76A87E] bg-[#76A87E] text-[#0F1714]"
-                    : "border-[rgba(234,239,237,0.08)] bg-[#212E33] text-[#8F9FA3]"
+                    ? "border-[#2563EB] bg-[#2563EB] text-white"
+                    : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85]"
                 }`}
               >
                 {d.label}
@@ -247,8 +247,8 @@ export default function RoomPulseRadarPage() {
                 onClick={() => setSelectedSlot(sl.start)}
                 className={`tabular-nums rounded-full border px-3 py-1 text-[13px] font-semibold transition ${
                   selectedSlot === sl.start
-                    ? "border-[#D6B47E] bg-[#D6B47E] text-[#0F1714]"
-                    : "border-[rgba(234,239,237,0.08)] bg-[#212E33] text-[#8F9FA3]"
+                    ? "border-[#D97706] bg-[#D97706] text-white"
+                    : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85]"
                 }`}
               >
                 {sl.start}
@@ -259,17 +259,17 @@ export default function RoomPulseRadarPage() {
       </section>
 
       {loading ? (
-        <div className="h-48 animate-pulse rounded-2xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428]" />
+        <div className="h-48 animate-pulse rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)]" />
       ) : (
         <div className="space-y-8">
           {/* Layer 1: Cancelled by Professor */}
           <section className="space-y-3">
-            <h2 className="flex items-center gap-2 text-[16px] font-bold text-[#EAEFED]">
-              <AlertOctagon className="h-4 w-4 text-[#76A87E]" />
+            <h2 className="flex items-center gap-2 text-[16px] font-bold text-[#0F2342]">
+              <AlertOctagon className="h-4 w-4 text-[#2563EB]" />
               أُفرغت للتو — إلغاء مؤكد ({report.freedByCancellation.length})
             </h2>
             {report.freedByCancellation.length === 0 ? (
-              <p className="rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-4 text-[13px] text-[#8F9FA3]">
+              <p className="rounded-xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-4 text-[13px] text-[#5B6E85]">
                 لا توجد حصص ملغاة في هذه الفترة الزمنية.
               </p>
             ) : (
@@ -277,7 +277,7 @@ export default function RoomPulseRadarPage() {
                 {report.freedByCancellation.map((item) =>
                   renderRoomCard(
                     item,
-                    <span className="rounded-full bg-[#76A87E] px-2.5 py-0.5 text-[12px] font-bold text-[#0F1714]">
+                    <span className="rounded-full bg-[#2563EB] px-2.5 py-0.5 text-[12px] font-bold text-white">
                       إلغاء أستاذ ✓
                     </span>,
                     `أُلغيت حصة ${item.cancelledSession?.subject ?? ""}`
@@ -289,12 +289,12 @@ export default function RoomPulseRadarPage() {
 
           {/* Layer 2: Live Crowdsourced Pulses */}
           <section className="space-y-3">
-            <h2 className="flex items-center gap-2 text-[16px] font-bold text-[#EAEFED]">
-              <Users className="h-4 w-4 text-[#D6B47E]" />
+            <h2 className="flex items-center gap-2 text-[16px] font-bold text-[#0F2342]">
+              <Users className="h-4 w-4 text-[#D97706]" />
               نبض الطلبة الحي ({report.livePulses.length})
             </h2>
             {report.livePulses.length === 0 ? (
-              <p className="rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#1A2428] p-4 text-[13px] text-[#8F9FA3]">
+              <p className="rounded-xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-4 text-[13px] text-[#5B6E85]">
                 لا توجد تأكيدات حية حالياً — كن أول من يؤكد حالة قاعة بالأسفل!
               </p>
             ) : (
@@ -307,8 +307,8 @@ export default function RoomPulseRadarPage() {
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[12px] font-bold ${
                         isFree
-                          ? "bg-[#76A87E] text-[#0F1714]"
-                          : "bg-[#D47A7A] text-[#0F1714]"
+                          ? "bg-[#2563EB] text-white"
+                          : "bg-[#DC2626] text-white"
                       }`}
                     >
                       {isFree ? "شاغرة الآن" : "مشغولة"}
@@ -324,15 +324,15 @@ export default function RoomPulseRadarPage() {
 
           {/* Layer 3: Occupied by L2DD */}
           <section className="space-y-3">
-            <h2 className="flex items-center gap-2 text-[16px] font-bold text-[#EAEFED]">
-              <Clock className="h-4 w-4 text-[#8FB2C4]" />
+            <h2 className="flex items-center gap-2 text-[16px] font-bold text-[#0F2342]">
+              <Clock className="h-4 w-4 text-[#2563EB]" />
               حصص L2 الجارية حالياً ({report.occupiedByL2.length})
             </h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {report.occupiedByL2.map((item) =>
                 renderRoomCard(
                   item,
-                  <span className="rounded-full bg-[#212E33] px-2.5 py-0.5 text-[12px] font-semibold text-[#D6B47E]">
+                  <span className="rounded-full bg-[#EBF1F8] px-2.5 py-0.5 text-[12px] font-semibold text-[#D97706]">
                     حصة L2
                   </span>,
                   `${item.activeSession?.subject} (${item.activeSession?.session_type} · ${
@@ -348,12 +348,12 @@ export default function RoomPulseRadarPage() {
           {/* Honest Unmarked Rooms */}
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-[16px] font-bold text-[#EAEFED]">
-                <MapPin className="h-4 w-4 text-[#8F9FA3]" />
+              <h2 className="flex items-center gap-2 text-[16px] font-bold text-[#0F2342]">
+                <MapPin className="h-4 w-4 text-[#5B6E85]" />
                 قاعات بدون حصة L2 حالياً ({report.unmarkedRooms.length})
               </h2>
-              <span className="inline-flex items-center gap-1.5 text-[13px] text-[#8F9FA3]">
-                <Info className="h-3.5 w-3.5 text-[#D6B47E]" />
+              <span className="inline-flex items-center gap-1.5 text-[13px] text-[#5B6E85]">
+                <Info className="h-3.5 w-3.5 text-[#D97706]" />
                 قد تستخدم دفعات أخرى هذه القاعات ما لم يُؤكّد فراغها بنبض حي
               </span>
             </div>
@@ -361,7 +361,7 @@ export default function RoomPulseRadarPage() {
               {report.unmarkedRooms.map((item) =>
                 renderRoomCard(
                   item,
-                  <span className="rounded-full border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-2.5 py-0.5 text-[12px] text-[#8F9FA3]">
+                  <span className="rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-2.5 py-0.5 text-[12px] text-[#5B6E85]">
                     غير مؤكدة
                   </span>,
                   "لا توجد حصة L2 مبرمجة في هذه الفترة"

@@ -72,17 +72,17 @@ export default function MiniSatellitePicker({
       {
         interactive: false,
         stroke: false,
-        fillColor: "#131B1E",
-        fillOpacity: 0.88,
+        fillColor: "#0F2342",
+        fillOpacity: 0.82,
       }
     ).addTo(map);
 
     L.polygon(POLE2_CAMPUS_POLYGON, {
       interactive: false,
-      color: "#76A87E",
+      color: "#2563EB",
       weight: 1.5,
       fill: false,
-      opacity: 0.9,
+      opacity: 0.95,
     }).addTo(map);
 
     if (!value) {
@@ -127,10 +127,10 @@ export default function MiniSatellitePicker({
       className: "unify-lost-pin",
       html: `
         <div style="transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;">
-          <div style="background:#76A87E;color:#0F1714;padding:2px 8px;border-radius:9999px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,0.45);">
+          <div style="background:#2563EB;color:#FFFFFF;padding:2px 8px;border-radius:9999px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,0.45);">
             موقع الغرض
           </div>
-          <div style="width:12px;height:12px;border-radius:9999px;background:#76A87E;border:2px solid #EAEFED;margin-top:2px;"></div>
+          <div style="width:12px;height:12px;border-radius:9999px;background:#2563EB;border:2px solid #0F2342;margin-top:2px;"></div>
         </div>
       `,
       iconSize: [0, 0],
@@ -145,7 +145,7 @@ export default function MiniSatellitePicker({
   }, [value]);
 
   return (
-    <div className="relative isolate z-0 h-48 w-full overflow-hidden rounded-xl border border-[rgba(234,239,237,0.1)] bg-[#131B1E]">
+    <div className="relative isolate z-0 h-48 w-full overflow-hidden rounded-xl border border-[rgba(234,239,237,0.1)] bg-[#F3F7FB]">
       <div ref={containerRef} className="h-full w-full" />
     </div>
   );

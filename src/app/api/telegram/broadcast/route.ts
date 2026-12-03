@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
   ];
   if (payload.timeSlot) lines.push(`🕒 التوقيت: ${payload.timeSlot}`);
   if (payload.room) lines.push(`📍 القاعة: ${payload.room}`);
-  lines.push("", payload.body, "", `🔗 التفاصيل عبر Unify:`, deepLink);
+  lines.push("", payload.body, "", `🔗 التفاصيل عبر Unexus:`, deepLink);
 
   const formattedMessage = lines.join("\n");
 

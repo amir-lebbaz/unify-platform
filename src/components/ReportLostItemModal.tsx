@@ -18,8 +18,8 @@ const MiniSatellitePicker = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-48 w-full items-center justify-center rounded-xl border border-[rgba(234,239,237,0.1)] bg-[#131B1E] text-[#8F9FA3]">
-        <Loader2 className="h-5 w-5 animate-spin text-[#76A87E]" />
+      <div className="flex h-48 w-full items-center justify-center rounded-xl border border-[#DCE6F2] bg-[#F3F7FB] text-[#5B6E85]">
+        <Loader2 className="h-5 w-5 animate-spin text-[#2563EB]" />
       </div>
     ),
   }
@@ -194,34 +194,34 @@ export function ReportLostItemModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-40 flex items-center justify-center bg-[#131B1E]/85 p-3 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-[#0F2342]/45 p-3 backdrop-blur-md sm:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[rgba(234,239,237,0.12)] bg-[#1A2428] p-5"
+        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5"
       >
-        <div className="mb-4 flex items-center justify-between border-b border-[rgba(234,239,237,0.08)] pb-3">
-          <h2 className="text-lg font-bold text-[#EAEFED]">
+        <div className="mb-4 flex items-center justify-between border-b border-[#DCE6F2] pb-3">
+          <h2 className="text-lg font-bold text-[#0F2342]">
             + الإبلاغ عن مفقود / موجود
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-[rgba(234,239,237,0.1)] bg-[#212E33] p-1.5 text-[#8F9FA3] hover:text-[#EAEFED]"
+            className="rounded-full border border-[#DCE6F2] bg-[#EBF1F8] p-1.5 text-[#5B6E85] hover:text-[#0F2342]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 text-[13px]">
-          <div className="grid grid-cols-2 gap-1 rounded-full border border-[rgba(234,239,237,0.08)] bg-[#131B1E] p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-full border border-[#DCE6F2] bg-[#F3F7FB] p-1">
             <button
               type="button"
               onClick={() => setItemType("LOST")}
               className={`rounded-full py-2 text-[13px] font-bold transition ${
                 itemType === "LOST"
-                  ? "bg-[#D47A7A] text-[#0F1714]"
-                  : "text-[#8F9FA3] hover:text-[#EAEFED]"
+                  ? "bg-[#DC2626] text-white"
+                  : "text-[#5B6E85] hover:text-[#0F2342]"
               }`}
             >
               أضعت غرضاً (مفقود)
@@ -231,8 +231,8 @@ export function ReportLostItemModal({
               onClick={() => setItemType("FOUND")}
               className={`rounded-full py-2 text-[13px] font-bold transition ${
                 itemType === "FOUND"
-                  ? "bg-[#76A87E] text-[#0F1714]"
-                  : "text-[#8F9FA3] hover:text-[#EAEFED]"
+                  ? "bg-[#2563EB] text-white"
+                  : "text-[#5B6E85] hover:text-[#0F2342]"
               }`}
             >
               وجدت غرضاً (موجود)
@@ -241,7 +241,7 @@ export function ReportLostItemModal({
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block font-semibold text-[#8F9FA3]">
+              <label className="mb-1 block font-semibold text-[#5B6E85]">
                 اسم الغرض
               </label>
               <input
@@ -250,12 +250,12 @@ export function ReportLostItemModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="مثال: مفاتيح سيارة / بطاقة طالب"
-                className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED] focus:border-[#76A87E] focus:outline-none"
+                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342] focus:border-[#2563EB] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block font-semibold text-[#8F9FA3]">
+              <label className="mb-1 block font-semibold text-[#5B6E85]">
                 الفئة
               </label>
               <select
@@ -263,7 +263,7 @@ export function ReportLostItemModal({
                 onChange={(e) =>
                   setCategory(e.target.value as LostItemCategory)
                 }
-                className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED]"
+                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
               >
                 {(Object.keys(LOST_CATEGORY_LABELS) as LostItemCategory[]).map(
                   (cat) => (
@@ -277,7 +277,7 @@ export function ReportLostItemModal({
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#8F9FA3]">
+            <label className="mb-1 block font-semibold text-[#5B6E85]">
               التفاصيل والوصف
             </label>
             <textarea
@@ -286,16 +286,16 @@ export function ReportLostItemModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="اللون، العلامة المميزة، التوقيت التقريبي..."
-              className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED] focus:border-[#76A87E] focus:outline-none"
+              className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342] focus:border-[#2563EB] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#8F9FA3]">
+            <label className="mb-1 block font-semibold text-[#5B6E85]">
               صورة الغرض (اختياري · بحد أقصى 5MB)
             </label>
             {previewUrl ? (
-              <div className="relative aspect-video w-48 overflow-hidden rounded-xl border border-[rgba(234,239,237,0.1)]">
+              <div className="relative aspect-video w-48 overflow-hidden rounded-xl border border-[#DCE6F2]">
                 <img
                   src={previewUrl}
                   alt="Preview"
@@ -304,14 +304,14 @@ export function ReportLostItemModal({
                 <button
                   type="button"
                   onClick={clearPreview}
-                  className="absolute left-1.5 top-1.5 rounded-full bg-[#131B1E]/85 p-1 text-[#EAEFED]"
+                  className="absolute left-1.5 top-1.5 rounded-full bg-[#0F2342]/45 p-1 text-[#0F2342]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
             ) : (
-              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[rgba(118,168,126,0.45)] bg-[#212E33] p-3 text-[#EAEFED] transition hover:border-[#76A87E]">
-                <UploadCloud className="h-4 w-4 text-[#76A87E]" />
+              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#BFDBFE] bg-[#EBF1F8] p-3 text-[#0F2342] transition hover:border-[#2563EB]">
+                <UploadCloud className="h-4 w-4 text-[#2563EB]" />
                 <span>اختر صورة (PNG, JPG, WebP)</span>
                 <input
                   type="file"
@@ -324,7 +324,7 @@ export function ReportLostItemModal({
           </div>
 
           <div className="space-y-2">
-            <label className="block font-semibold text-[#8F9FA3]">
+            <label className="block font-semibold text-[#5B6E85]">
               المكان التقريبي
             </label>
             <input
@@ -333,7 +333,7 @@ export function ReportLostItemModal({
               value={locationText}
               onChange={(e) => setLocationText(e.target.value)}
               placeholder="مثال: مدخل Amphi A أو Labo Info 02"
-              className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED] focus:border-[#76A87E] focus:outline-none"
+              className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342] focus:border-[#2563EB] focus:outline-none"
             />
             {campusLocations.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
@@ -342,7 +342,7 @@ export function ReportLostItemModal({
                     key={loc.id}
                     type="button"
                     onClick={() => handleQuickPickLocation(loc)}
-                    className="rounded-full border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-3 py-1 text-[13px] text-[#8F9FA3] transition hover:border-[#76A87E] hover:text-[#76A87E]"
+                    className="rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-1 text-[13px] text-[#5B6E85] transition hover:border-[#2563EB] hover:text-[#2563EB]"
                   >
                     {loc.room_code || loc.name.split("—")[0].trim()}
                   </button>
@@ -353,13 +353,13 @@ export function ReportLostItemModal({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="font-semibold text-[#8F9FA3]">
+              <label className="font-semibold text-[#5B6E85]">
                 تحديد الموقع الدقيق على القمر الصناعي (انقر على الخريطة)
               </label>
               <button
                 type="button"
                 onClick={handleUseCurrentGps}
-                className="inline-flex items-center gap-1 rounded-full border border-[rgba(118,168,126,0.35)] bg-[#212E33] px-3 py-1 text-[13px] font-bold text-[#76A87E]"
+                className="inline-flex items-center gap-1 rounded-full border border-[#BFDBFE] bg-[#EBF1F8] px-3 py-1 text-[13px] font-bold text-[#2563EB]"
               >
                 <Crosshair className="h-3.5 w-3.5" />
                 موقعي الحالي (GPS)
@@ -367,14 +367,14 @@ export function ReportLostItemModal({
             </div>
             <MiniSatellitePicker value={coords} onChange={setCoords} />
             {coords && (
-              <p dir="ltr" className="tabular-nums text-[13px] text-[#8FB2C4]">
+              <p dir="ltr" className="tabular-nums text-[13px] text-[#2563EB]">
                 Pin: {coords.lat.toFixed(6)}, {coords.lng.toFixed(6)}
               </p>
             )}
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#8F9FA3]">
+            <label className="mb-1 block font-semibold text-[#5B6E85]">
               وسيلة التواصل (رقم الهاتف أو معرف تيليغرام @username)
             </label>
             <input
@@ -383,12 +383,12 @@ export function ReportLostItemModal({
               value={contactInfo}
               onChange={(e) => setContactInfo(e.target.value)}
               placeholder="0661-00-00-00 أو @username"
-              className="w-full rounded-xl border border-[rgba(234,239,237,0.08)] bg-[#212E33] px-3 py-2.5 text-[14px] text-[#EAEFED] focus:border-[#76A87E] focus:outline-none"
+              className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342] focus:border-[#2563EB] focus:outline-none"
             />
           </div>
 
           {error && (
-            <p className="rounded-xl border border-[rgba(212,122,122,0.35)] bg-[#D47A7A]/10 px-3 py-2 text-[13px] text-[#D47A7A]">
+            <p className="rounded-xl border border-[#FECACA] bg-[#FEE2E2]/70 px-3 py-2 text-[13px] text-[#DC2626]">
               {error}
             </p>
           )}
@@ -396,7 +396,7 @@ export function ReportLostItemModal({
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#76A87E] px-5 py-3 text-[14px] font-bold text-[#0F1714] transition hover:bg-[#88B890] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-5 py-3 text-[14px] font-bold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
           >
             {submitting ? (
               <>

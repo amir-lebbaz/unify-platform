@@ -38,11 +38,11 @@ interface CampusSatelliteMapProps {
 }
 
 const CATEGORY_COLORS: Record<LocationCategory, string> = {
-  AMPHI: "#8FB2C4",
-  TD_TP: "#D6B47E",
-  LIBRARY: "#76A87E",
-  ADMIN: "#EAEFED",
-  SERVICES: "#D47A7A",
+  AMPHI: "#2563EB",
+  TD_TP: "#D97706",
+  LIBRARY: "#16A34A",
+  ADMIN: "#0F2342",
+  SERVICES: "#DC2626",
 };
 
 function escapeHtml(text: string): string {
@@ -111,7 +111,7 @@ export default function CampusSatelliteMap({
 
     L.control.zoom({ position: "bottomleft" }).addTo(map);
 
-    // Bespoke Diagonal Campus Isolation Mask: dark matte outside Pole 2, 1.5px Sage border hugging campus walls
+    // Bespoke Diagonal Campus Isolation Mask: deep navy outside Pole 2, 1.5px Cobalt Blue border hugging campus walls
     L.polygon(
       [
         [
@@ -125,17 +125,17 @@ export default function CampusSatelliteMap({
       {
         interactive: false,
         stroke: false,
-        fillColor: "#131B1E",
-        fillOpacity: 0.88,
+        fillColor: "#0F2342",
+        fillOpacity: 0.82,
       }
     ).addTo(map);
 
     L.polygon(POLE2_CAMPUS_POLYGON, {
       interactive: false,
-      color: "#76A87E",
+      color: "#2563EB",
       weight: 1.5,
       fill: false,
-      opacity: 0.9,
+      opacity: 0.95,
     }).addTo(map);
 
     map.fitBounds(POLE2_CAMPUS_POLYGON, { padding: [20, 20] });
@@ -217,7 +217,7 @@ export default function CampusSatelliteMap({
     locations.forEach((loc) => {
       if (!loc.verified_gps || loc.latitude == null || loc.longitude == null)
         return;
-      const color = CATEGORY_COLORS[loc.category] ?? "#76A87E";
+      const color = CATEGORY_COLORS[loc.category] ?? "#2563EB";
       const isSelected = selectedLocation?.id === loc.id;
       const shortName = loc.room_code || loc.name.split("—")[0].trim();
 
@@ -226,8 +226,8 @@ export default function CampusSatelliteMap({
         html: `
           <div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);pointer-events:auto;">
             <div style="
-              background:${isSelected ? color : "#1A2428"};
-              color:${isSelected ? "#0F1714" : "#EAEFED"};
+              background:${isSelected ? color : "#FFFFFF"};
+              color:${isSelected ? "#FFFFFF" : "#0F2342"};
               border:1.5px solid ${color};
               padding:3px 9px;
               border-radius:9999px;
@@ -239,7 +239,7 @@ export default function CampusSatelliteMap({
               align-items:center;
               gap:4px;
             ">
-              ${loc.verified_gps ? '<span style="color:#76A87E;font-size:11px;">✓</span>' : ""}
+              ${loc.verified_gps ? '<span style="color:#2563EB;font-size:11px;">✓</span>' : ""}
               <span>${escapeHtml(shortName)}</span>
             </div>
             <div style="
@@ -247,7 +247,7 @@ export default function CampusSatelliteMap({
               height:9px;
               border-radius:9999px;
               background:${color};
-              border:2px solid #131B1E;
+              border:2px solid #F3F7FB;
               margin-top:2px;
             "></div>
           </div>
@@ -296,9 +296,9 @@ export default function CampusSatelliteMap({
 
     L.circle([userPos.lat, userPos.lng], {
       radius: userPos.accuracy ? Math.min(userPos.accuracy, 45) : 18,
-      color: "#76A87E",
+      color: "#2563EB",
       weight: 1,
-      fillColor: "#76A87E",
+      fillColor: "#2563EB",
       fillOpacity: 0.16,
     }).addTo(uGroup);
 
@@ -306,8 +306,8 @@ export default function CampusSatelliteMap({
       className: "unify-user-dot",
       html: `
         <div style="position:relative;width:20px;height:20px;transform:translate(-50%,-50%);">
-          <div style="position:absolute;inset:0;border-radius:9999px;background:#76A87E;opacity:0.45;animation:ping 1.6s cubic-bezier(0,0,0.2,1) infinite;"></div>
-          <div style="position:absolute;inset:3px;border-radius:9999px;background:#76A87E;border:2.5px solid #EAEFED;"></div>
+          <div style="position:absolute;inset:0;border-radius:9999px;background:#2563EB;opacity:0.45;animation:ping 1.6s cubic-bezier(0,0,0.2,1) infinite;"></div>
+          <div style="position:absolute;inset:3px;border-radius:9999px;background:#2563EB;border:2.5px solid #0F2342;"></div>
         </div>
       `,
       iconSize: [20, 20],
@@ -328,7 +328,7 @@ export default function CampusSatelliteMap({
           [selectedLocation.latitude, selectedLocation.longitude],
         ],
         {
-          color: "#8FB2C4",
+          color: "#2563EB",
           weight: 3.5,
           dashArray: "8, 8",
           opacity: 0.95,
@@ -341,7 +341,7 @@ export default function CampusSatelliteMap({
           [customPin.lat, customPin.lng],
         ],
         {
-          color: "#D47A7A",
+          color: "#DC2626",
           weight: 3.5,
           dashArray: "8, 8",
           opacity: 0.95,
@@ -365,12 +365,12 @@ export default function CampusSatelliteMap({
       className: "unify-custom-deeplink-pin",
       html: `
         <div style="transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;">
-          <div style="background:#D47A7A;color:#0F1714;padding:3px 10px;border-radius:9999px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.45);">
+          <div style="background:#DC2626;color:#FFFFFF;padding:3px 10px;border-radius:9999px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.45);">
             ${escapeHtml(customPin.label)}
           </div>
           <div style="position:relative;width:16px;height:16px;margin-top:3px;">
-            <div style="position:absolute;inset:0;border-radius:9999px;background:#D47A7A;opacity:0.5;animation:ping 1.6s cubic-bezier(0,0,0.2,1) infinite;"></div>
-            <div style="position:absolute;inset:2px;border-radius:9999px;background:#D6B47E;border:2px solid #EAEFED;"></div>
+            <div style="position:absolute;inset:0;border-radius:9999px;background:#DC2626;opacity:0.5;animation:ping 1.6s cubic-bezier(0,0,0.2,1) infinite;"></div>
+            <div style="position:absolute;inset:2px;border-radius:9999px;background:#D97706;border:2px solid #0F2342;"></div>
           </div>
         </div>
       `,
@@ -399,10 +399,10 @@ export default function CampusSatelliteMap({
         className: "unify-capture-pin",
         html: `
           <div style="transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;">
-            <div style="background:#76A87E;color:#0F1714;padding:3px 8px;border-radius:9999px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.45);">
+            <div style="background:#2563EB;color:#FFFFFF;padding:3px 8px;border-radius:9999px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.45);">
               نقطة الالتقاط الجديدة
             </div>
-            <div style="width:12px;height:12px;border-radius:9999px;background:#76A87E;border:2px solid #EAEFED;margin-top:2px;"></div>
+            <div style="width:12px;height:12px;border-radius:9999px;background:#2563EB;border:2px solid #0F2342;margin-top:2px;"></div>
           </div>
         `,
         iconSize: [0, 0],
@@ -435,7 +435,7 @@ export default function CampusSatelliteMap({
   return (
     <div
       ref={containerRef}
-      className="h-full w-full bg-[#131B1E]"
+      className="h-full w-full bg-[#F3F7FB]"
       style={{ minHeight: "100%" }}
     />
   );

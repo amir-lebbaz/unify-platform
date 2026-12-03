@@ -97,27 +97,27 @@ export function LostItemCard({
     ? {
         label: "تم الاسترجاع ✓",
         style:
-          "border-[rgba(234,239,237,0.12)] bg-[#212E33]/90 text-[#8F9FA3]",
+          "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85]",
       }
     : isLost
       ? {
           label: "مفقود",
-          style: "border-[rgba(212,122,122,0.4)] bg-[#D47A7A] text-[#0F1714]",
+          style: "border-[#FECACA] bg-[#DC2626] text-white",
         }
       : {
           label: "موجود",
-          style: "border-[rgba(118,168,126,0.4)] bg-[#76A87E] text-[#0F1714]",
+          style: "border-[#BFDBFE] bg-[#2563EB] text-white",
         };
 
   return (
     <article
-      className={`flex flex-col overflow-hidden rounded-2xl border bg-[#1A2428] transition ${
+      className={`flex flex-col overflow-hidden rounded-2xl border bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] transition ${
         isResolved
-          ? "border-[rgba(234,239,237,0.06)] opacity-80"
-          : "border-[rgba(234,239,237,0.08)] hover:border-[rgba(234,239,237,0.18)]"
+          ? "border-[#DCE6F2] opacity-80"
+          : "border-[#DCE6F2] hover:border-[#DCE6F2]"
       }`}
     >
-      <div className="relative aspect-video w-full overflow-hidden bg-[#131B1E]">
+      <div className="relative aspect-video w-full overflow-hidden bg-[#F3F7FB]">
         {item.image_url ? (
           <img
             src={item.image_url}
@@ -125,7 +125,7 @@ export function LostItemCard({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-[13px] text-[#8F9FA3]">
+          <div className="flex h-full w-full items-center justify-center text-[13px] text-[#5B6E85]">
             بدون صورة مرفقة
           </div>
         )}
@@ -137,16 +137,16 @@ export function LostItemCard({
             {statusBadge.label}
           </span>
 
-          <span className="rounded-full border border-[rgba(234,239,237,0.12)] bg-[#131B1E]/85 px-2.5 py-0.5 text-[13px] font-semibold text-[#8FB2C4] backdrop-blur-md">
+          <span className="rounded-full border border-[#DCE6F2] bg-[#0F2342]/45 px-2.5 py-0.5 text-[13px] font-semibold text-[#2563EB] backdrop-blur-md">
             {LOST_CATEGORY_LABELS[item.category] ?? "أخرى"}
           </span>
         </div>
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="mb-1.5 flex items-center justify-between gap-2 text-[13px] text-[#8F9FA3]">
+        <div className="mb-1.5 flex items-center justify-between gap-2 text-[13px] text-[#5B6E85]">
           <span className="flex items-center gap-1.5">
-            <User className="h-3.5 w-3.5 text-[#76A87E]" />
+            <User className="h-3.5 w-3.5 text-[#2563EB]" />
             {item.author_name || "طالب جامعي"}
           </span>
           <span className="tabular-nums">
@@ -154,15 +154,15 @@ export function LostItemCard({
           </span>
         </div>
 
-        <h3 className="text-[16px] font-bold leading-snug text-[#EAEFED]">
+        <h3 className="text-[16px] font-bold leading-snug text-[#0F2342]">
           {item.title}
         </h3>
-        <p className="mt-1.5 line-clamp-2 text-[14px] leading-relaxed text-[#8F9FA3]">
+        <p className="mt-1.5 line-clamp-2 text-[14px] leading-relaxed text-[#5B6E85]">
           {item.description}
         </p>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-[#D6B47E]">
+          <div className="flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-[#D97706]">
             <MapPin className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{item.location}</span>
           </div>
@@ -171,7 +171,7 @@ export function LostItemCard({
             <button
               type="button"
               onClick={() => onInspectMatches(item, matches)}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[rgba(214,180,126,0.45)] bg-[#D6B47E]/15 px-2.5 py-0.5 text-[12px] font-bold text-[#D6B47E] transition hover:bg-[#D6B47E] hover:text-[#0F1714]"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#FDE68A] bg-[#FEF3C7] px-2.5 py-0.5 text-[12px] font-bold text-[#D97706] transition hover:bg-[#D97706] hover:text-white"
             >
               <Sparkles className="h-3 w-3" />
               تطابق محتمل ({matches.length})
@@ -180,21 +180,21 @@ export function LostItemCard({
         </div>
 
         <div className="mt-auto pt-4">
-          <div className="space-y-2 border-t border-[rgba(234,239,237,0.08)] pt-3.5">
+          <div className="space-y-2 border-t border-[#DCE6F2] pt-3.5">
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-3 py-1.5 text-[13px] font-semibold text-[#EAEFED] transition hover:border-[#76A87E]"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-1.5 text-[13px] font-semibold text-[#0F2342] transition hover:border-[#2563EB]"
               >
                 {copied ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-[#76A87E]" />
+                    <Check className="h-3.5 w-3.5 text-[#2563EB]" />
                     تم النسخ
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5 text-[#8FB2C4]" />
+                    <Copy className="h-3.5 w-3.5 text-[#2563EB]" />
                     نسخ وسيلة التواصل
                   </>
                 )}
@@ -203,7 +203,7 @@ export function LostItemCard({
               {telHref && (
                 <a
                   href={telHref}
-                  className="inline-flex items-center gap-1 rounded-full border border-[rgba(118,168,126,0.3)] bg-[#76A87E]/15 px-3 py-1.5 text-[13px] font-semibold text-[#76A87E] transition hover:bg-[#76A87E] hover:text-[#0F1714]"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#BFDBFE] bg-[#DBEAFE] px-3 py-1.5 text-[13px] font-semibold text-[#2563EB] transition hover:bg-[#2563EB] hover:text-white"
                 >
                   <Phone className="h-3 w-3" />
                   اتصال
@@ -215,7 +215,7 @@ export function LostItemCard({
                   href={tgHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-[rgba(143,178,196,0.3)] bg-[#8FB2C4]/15 px-3 py-1.5 text-[13px] font-semibold text-[#8FB2C4] transition hover:bg-[#8FB2C4] hover:text-[#0F1714]"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#BFDBFE] bg-[#DBEAFE] px-3 py-1.5 text-[13px] font-semibold text-[#2563EB] transition hover:bg-[#2563EB] hover:text-white"
                 >
                   <Send className="h-3 w-3" />
                   تيليجرام
@@ -227,7 +227,7 @@ export function LostItemCard({
               {item.latitude != null && item.longitude != null && (
                 <Link
                   href={`/map?lat=${item.latitude}&lng=${item.longitude}&label=${encodeURIComponent(item.title)}`}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[rgba(234,239,237,0.1)] bg-[#212E33] px-3 py-2 text-[13px] font-bold text-[#EAEFED] transition hover:border-[#76A87E] hover:text-[#76A87E]"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2 text-[13px] font-bold text-[#0F2342] transition hover:border-[#2563EB] hover:text-[#2563EB]"
                 >
                   <span>عرض الموقع على الخريطة</span>
                   <ArrowUpLeft className="h-3.5 w-3.5" />
@@ -238,7 +238,7 @@ export function LostItemCard({
                 <button
                   type="button"
                   onClick={() => onResolve(item.id)}
-                  className="inline-flex items-center justify-center gap-1 rounded-full bg-[#76A87E] px-3.5 py-2 text-[13px] font-bold text-[#0F1714] transition hover:bg-[#88B890]"
+                  className="inline-flex items-center justify-center gap-1 rounded-full bg-[#2563EB] px-3.5 py-2 text-[13px] font-bold text-white transition hover:bg-[#1D4ED8]"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   تم الاسترجاع ✓
