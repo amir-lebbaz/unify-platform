@@ -206,7 +206,7 @@ export default function HomePage() {
     : "algo";
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6 pb-28 pt-2 md:pb-12 md:pt-0">
       <OfflineSnapshotBanner isOffline={isOffline} cachedAt={cachedAt} />
       {/* Editorial Header + Context Mode Switcher */}
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-5">
@@ -282,7 +282,7 @@ export default function HomePage() {
           {/* STUDY HOURS MODE */}
           <section className="grid gap-4 lg:grid-cols-12">
             {/* Next Class Focal Card */}
-            <div className="flex flex-col justify-between rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-6 lg:col-span-8">
+            <div className="flex min-w-0 flex-col justify-between rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-6 lg:col-span-8">
               {loading ? (
                 <div className="h-36 animate-pulse rounded-xl bg-[var(--primary-light)]" />
               ) : nextSession ? (
@@ -361,7 +361,7 @@ export default function HomePage() {
             </div>
 
             {/* Live Room Pulse Radar Card */}
-            <div className="flex flex-col justify-between rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-6 lg:col-span-4">
+            <div className="flex min-w-0 flex-col justify-between rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-6 lg:col-span-4">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-[13px] font-semibold text-[var(--text-secondary)]">
@@ -459,16 +459,16 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
               {L2DD_MODULES.slice(0, 4).map((mod) => {
                 const pct = vaultProgress[mod.code] ?? 0;
                 return (
                   <Link
                     key={mod.code}
                     href={`/vault/${mod.code}`}
-                    className="group rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4 transition hover:border-[var(--primary)]"
+                    className="group min-w-0 rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-[var(--card-shadow)] transition hover:border-[var(--primary)] active:scale-[0.985] sm:p-4"
                   >
-                    <div className="flex items-center justify-between text-[13px]">
+                    <div className="flex items-center justify-between text-[12px] sm:text-[13px]">
                       <span className="font-semibold text-[var(--primary)]">
                         {mod.components.join(" · ")}
                       </span>
@@ -476,10 +476,10 @@ export default function HomePage() {
                         {pct}%
                       </span>
                     </div>
-                    <h3 className="mt-2 text-[15px] font-bold text-[var(--text-primary)] group-hover:text-[var(--primary)]">
+                    <h3 className="mt-1.5 truncate text-[15px] font-bold text-[var(--text-primary)] group-hover:text-[var(--primary)]">
                       {mod.name}
                     </h3>
-                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--primary-light)]">
+                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--primary-light)]">
                       <div
                         className="h-full rounded-full bg-[var(--primary)] transition-all"
                         style={{ width: `${pct}%` }}
@@ -493,7 +493,7 @@ export default function HomePage() {
 
           <section className="grid gap-6 lg:grid-cols-12">
             {/* Upcoming Exams */}
-            <div className="space-y-3 lg:col-span-6">
+            <div className="min-w-0 space-y-3 lg:col-span-6">
               <div className="flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--text-primary)]">
                   <CalendarClock className="h-5 w-5 text-[var(--warning)]" />
@@ -511,7 +511,7 @@ export default function HomePage() {
                   لا توجد اختبارات مبرمجة حالياً.
                 </div>
               ) : (
-                <div className="divide-y divide-[var(--border)] rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)]">
+                <div className="divide-y divide-[var(--border)] overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)]">
                   {upcomingExams.map((item) => (
                     <NotificationCard
                       key={item.id}
@@ -524,7 +524,7 @@ export default function HomePage() {
             </div>
 
             {/* Featured Student Projects */}
-            <div className="space-y-3 lg:col-span-6">
+            <div className="min-w-0 space-y-3 lg:col-span-6">
               <div className="flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--text-primary)]">
                   <FolderKanban className="h-5 w-5 text-[var(--primary)]" />
@@ -537,7 +537,7 @@ export default function HomePage() {
                   معرض المشاريع ↗
                 </Link>
               </div>
-              <div className="divide-y divide-[var(--border)] rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)]">
+              <div className="divide-y divide-[var(--border)] overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)]">
                 {featuredProjects.map((proj) => (
                   <Link
                     key={proj.id}
