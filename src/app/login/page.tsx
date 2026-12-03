@@ -81,11 +81,8 @@ export default function LoginPage() {
 
   return (
     <div
-      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#F3F7FB] px-4 py-10"
-      style={{
-        backgroundImage:
-          "linear-gradient(180deg, #F3F7FB 0%, #EBF1F8 60%, #DBEAFE 100%)",
-      }}
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[var(--background)] px-4 py-10"
+      
     >
       {/* Subtle oversized UNEXUS watermark with overflow guard */}
       <div
@@ -98,21 +95,21 @@ export default function LoginPage() {
       <div className="relative z-10 w-full max-w-md">
         {/* Brand Header */}
         <div className="mb-7 flex flex-col items-center text-center">
-          <div className="mb-3 rounded-2xl border border-[#DCE6F2] bg-white px-5 py-3 shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)]">
+          <div className="mb-3 rounded-[20px] border border-[var(--border)] bg-[var(--surface)] px-5 py-3 shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)]">
             <UnexusLogo size="lg" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F2342]">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             بوابة Unexus الجامعية
           </h1>
-          <p className="mt-1.5 text-[14px] text-[#5B6E85]">
+          <p className="mt-1.5 text-[14px] text-[var(--text-secondary)]">
             القطب الجامعي الثاني — قسم الإعلام الآلي بالأغواط (L2 · S3)
           </p>
         </div>
 
         {/* Crisp Light Academic Login Card */}
-        <div className="rounded-2xl border border-[#DCE6F2] bg-white p-6 shadow-[0_4px_20px_-4px_rgba(15,35,66,0.08)]">
+        <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_4px_20px_-4px_rgba(15,35,66,0.08)]">
           {/* Mode Switcher */}
-          <div className="mb-6 grid grid-cols-2 gap-1 rounded-full border border-[#DCE6F2] bg-[#EBF1F8] p-1">
+          <div className="mb-6 grid grid-cols-2 gap-1 rounded-full border border-[var(--border)] bg-[var(--primary-light)] p-1">
             <button
               type="button"
               onClick={() => {
@@ -122,8 +119,8 @@ export default function LoginPage() {
               }}
               className={`rounded-full py-2 text-[13px] font-bold transition ${
                 mode === "signin"
-                  ? "bg-[#2563EB] text-white shadow-sm"
-                  : "text-[#5B6E85] hover:text-[#0F2342]"
+                  ? "bg-[var(--primary)] text-white shadow-sm"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               تسجيل الدخول
@@ -137,8 +134,8 @@ export default function LoginPage() {
               }}
               className={`rounded-full py-2 text-[13px] font-bold transition ${
                 mode === "signup"
-                  ? "bg-[#2563EB] text-white shadow-sm"
-                  : "text-[#5B6E85] hover:text-[#0F2342]"
+                  ? "bg-[var(--primary)] text-white shadow-sm"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               حساب جديد
@@ -150,12 +147,12 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="university-email"
-                className="mb-1.5 block text-[13px] font-medium text-[#5B6E85]"
+                className="mb-1.5 block text-[13px] font-medium text-[var(--text-secondary)]"
               >
                 البريد الإلكتروني الجامعي الرسمي
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 text-[#5B6E85]" />
+                <Mail className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 text-[var(--text-secondary)]" />
                 <input
                   id="university-email"
                   type="email"
@@ -167,24 +164,24 @@ export default function LoginPage() {
                     setFormError(null);
                   }}
                   placeholder="amir.lebbaz@etu.lagh-univ.dz"
-                  className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] py-2.5 pl-4 pr-10 text-left text-[15px] text-[#0F2342] placeholder:text-[#7A8999] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] py-2.5 pl-4 pr-10 text-left text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:outline-none"
                 />
               </div>
 
               {/* Live Domain & Identity Preview */}
               {parsedPreview && parsedPreview.valid && (
-                <div className="mt-2 flex items-center justify-between rounded-xl border border-[#BFDBFE] bg-[#DBEAFE]/50 px-3 py-2 text-[13px]">
-                  <div className="flex items-center gap-2 text-[#2563EB]">
+                <div className="mt-2 flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2 text-[13px]">
+                  <div className="flex items-center gap-2 text-[var(--primary)]">
                     <UserCheck className="h-4 w-4 shrink-0" />
-                    <span dir="ltr" className="font-semibold text-[#0F2342]">
+                    <span dir="ltr" className="font-semibold text-[var(--text-primary)]">
                       {parsedPreview.fullName}
                     </span>
                   </div>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
                       parsedPreview.role === "professor"
-                        ? "bg-[#DCFCE7] text-[#16A34A]"
-                        : "bg-[#DBEAFE] text-[#2563EB]"
+                        ? "bg-[var(--success-soft)] text-[var(--success)]"
+                        : "bg-[var(--primary-light)] text-[var(--primary)]"
                     }`}
                   >
                     {parsedPreview.role === "professor"
@@ -195,7 +192,7 @@ export default function LoginPage() {
               )}
 
               {parsedPreview && !parsedPreview.valid && (
-                <div className="mt-2 flex items-start gap-2 rounded-xl border border-[#FECACA] bg-[#FEE2E2] px-3 py-2 text-[13px] text-[#DC2626]">
+                <div className="mt-2 flex items-start gap-2 rounded-xl border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-2 text-[13px] text-[var(--danger)]">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{parsedPreview.error}</span>
                 </div>
@@ -206,12 +203,12 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="university-password"
-                className="mb-1.5 block text-[13px] font-medium text-[#5B6E85]"
+                className="mb-1.5 block text-[13px] font-medium text-[var(--text-secondary)]"
               >
                 كلمة المرور
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 text-[#5B6E85]" />
+                <Lock className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 text-[var(--text-secondary)]" />
                 <input
                   id="university-password"
                   type="password"
@@ -220,20 +217,20 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] py-2.5 pl-4 pr-10 text-left text-[15px] text-[#0F2342] placeholder:text-[#7A8999] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] py-2.5 pl-4 pr-10 text-left text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--primary)] focus:bg-[var(--surface)] focus:outline-none"
                 />
               </div>
             </div>
 
             {formError && (
-              <div className="flex items-start gap-2 rounded-xl border border-[#FECACA] bg-[#FEE2E2] px-3.5 py-2.5 text-[13px] text-[#DC2626]">
+              <div className="flex items-start gap-2 rounded-xl border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3.5 py-2.5 text-[13px] text-[var(--danger)]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{formError}</span>
               </div>
             )}
 
             {infoMsg && (
-              <div className="flex items-start gap-2 rounded-xl border border-[#FDE68A] bg-[#FEF3C7] px-3.5 py-2.5 text-[13px] text-[#D97706]">
+              <div className="flex items-start gap-2 rounded-xl border border-[var(--warning)]/40 bg-[var(--warning-soft)] px-3.5 py-2.5 text-[13px] text-[var(--warning)]">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{infoMsg}</span>
               </div>
@@ -242,7 +239,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-5 py-3 text-[15px] font-bold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--primary)] px-5 py-3 text-[15px] font-bold text-white transition hover:bg-[var(--primary-hover)] disabled:opacity-60"
             >
               {submitting ? (
                 <>
@@ -261,48 +258,48 @@ export default function LoginPage() {
           </form>
 
           {/* Allowed Domains & Quick-Fill Demo */}
-          <div className="mt-6 space-y-4 border-t border-[#DCE6F2] pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#5B6E85]">
-              <span className="flex items-center gap-1.5 font-medium text-[#0F2342]">
-                <ShieldCheck className="h-4 w-4 text-[#2563EB]" />
+          <div className="mt-6 space-y-4 border-t border-[var(--border)] pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--text-secondary)]">
+              <span className="flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
+                <ShieldCheck className="h-4 w-4 text-[var(--primary)]" />
                 النطاقات المعتمدة
               </span>
               <div className="flex flex-wrap gap-1.5" dir="ltr">
-                <span className="rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[12px] font-semibold text-[#2563EB]">
+                <span className="rounded-full bg-[var(--primary-light)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--primary)]">
                   @etu.lagh-univ.dz
                 </span>
-                <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-[12px] font-semibold text-[#16A34A]">
+                <span className="rounded-full bg-[var(--success-soft)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--success)]">
                   @lagh-univ.dz
                 </span>
               </div>
             </div>
 
             <div>
-              <p className="mb-2 text-[13px] font-medium text-[#5B6E85]">
+              <p className="mb-2 text-[13px] font-medium text-[var(--text-secondary)]">
                 حسابات العرض التجريبية (Demo)
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => fillDemo("amir.lebbaz@etu.lagh-univ.dz")}
-                  className="rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-right transition hover:border-[#2563EB]/40 hover:bg-[#DBEAFE]/40"
+                  className="rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-right transition hover:border-[var(--primary)]/40 hover:bg-[var(--primary-light)]"
                 >
-                  <div className="text-[13px] font-bold text-[#0F2342]">
+                  <div className="text-[13px] font-bold text-[var(--text-primary)]">
                     حساب طالب (فوج 2)
                   </div>
-                  <div dir="ltr" className="truncate text-[12px] text-[#2563EB]">
+                  <div dir="ltr" className="truncate text-[12px] text-[var(--primary)]">
                     amir.lebbaz@etu...
                   </div>
                 </button>
                 <button
                   type="button"
                   onClick={() => fillDemo("k.benali@lagh-univ.dz")}
-                  className="rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-right transition hover:border-[#16A34A]/40 hover:bg-[#DCFCE7]/40"
+                  className="rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-right transition hover:border-[var(--success)] hover:bg-[var(--success-soft)]"
                 >
-                  <div className="text-[13px] font-bold text-[#0F2342]">
+                  <div className="text-[13px] font-bold text-[var(--text-primary)]">
                     حساب أستاذ مقياس ✓
                   </div>
-                  <div dir="ltr" className="truncate text-[12px] text-[#16A34A]">
+                  <div dir="ltr" className="truncate text-[12px] text-[var(--success)]">
                     k.benali@lagh-univ.dz
                   </div>
                 </button>

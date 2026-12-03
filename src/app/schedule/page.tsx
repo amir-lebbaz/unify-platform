@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Bell,
@@ -21,34 +21,83 @@ export default function SchedulePage() {
   const { timetables, notifications, loading, isOffline, cachedAt } =
     useLiveAcademicData();
 
+  const isProfessor = profile?.role === "professor";
+
   const [selectedDay, setSelectedDay] = useState<DayOfWeek | "ALL">("ALL");
-  const [groupFilter, setGroupFilter] = useState<TargetGroup>(
-    profile?.role === "student" && profile.group_number
-      ? profile.group_number
-      : "1"
-  );
+  const [groupFilter, setGroupFilter] = useState<TargetGroup>("1");
+  const [profViewMode, setProfViewMode] = useState<"mine" | "all">("mine");
+  const [selectedProfessor, setSelectedProfessor] = useState<string>("");
   const [typeFilter, setTypeFilter] = useState<SessionType | "ALL">("ALL");
+
+  const distinctProfessors = useMemo(
+    () =>
+      Array.from(
+        new Set(timetables.map((t) => t.professor).filter(Boolean))
+      ).sort(),
+    [timetables]
+  );
+
+  useEffect(() => {
+    if (profile?.role === "student" && profile.group_number) {
+      setGroupFilter(profile.group_number);
+    }
+  }, [profile?.role, profile?.group_number]);
+
+  useEffect(() => {
+    if (!isProfessor || distinctProfessors.length === 0 || selectedProfessor) {
+      return;
+    }
+    const nameLower = (profile?.full_name ?? "").toLowerCase().trim();
+    const lastToken = nameLower.split(/[\s.]+/).filter(Boolean).pop() ?? "";
+    const matched =
+      distinctProfessors.find((p) => p.toLowerCase() === nameLower) ??
+      (lastToken
+        ? distinctProfessors.find((p) => p.toLowerCase().includes(lastToken))
+        : undefined) ??
+      distinctProfessors[0];
+    setSelectedProfessor(matched);
+  }, [isProfessor, distinctProfessors, selectedProfessor, profile?.full_name]);
 
   const filteredSessions = useMemo(() => {
     return timetables.filter((s) => {
       if (selectedDay !== "ALL" && s.day_of_week !== selectedDay) return false;
       if (typeFilter !== "ALL" && s.session_type !== typeFilter) return false;
+      if (isProfessor) {
+        if (profViewMode === "mine" && selectedProfessor) {
+          return s.professor === selectedProfessor;
+        }
+        return true;
+      }
       if (groupFilter === "ALL") return true;
       return s.group_number === "ALL" || s.group_number === groupFilter;
     });
-  }, [timetables, selectedDay, groupFilter, typeFilter]);
+  }, [
+    timetables,
+    selectedDay,
+    groupFilter,
+    typeFilter,
+    isProfessor,
+    profViewMode,
+    selectedProfessor,
+  ]);
 
   const stats = useMemo(() => {
-    const base = timetables.filter((s) =>
-      groupFilter === "ALL"
+    const base = timetables.filter((s) => {
+      if (isProfessor) {
+        if (profViewMode === "mine" && selectedProfessor) {
+          return s.professor === selectedProfessor;
+        }
+        return true;
+      }
+      return groupFilter === "ALL"
         ? true
-        : s.group_number === "ALL" || s.group_number === groupFilter
-    );
+        : s.group_number === "ALL" || s.group_number === groupFilter;
+    });
     const cours = base.filter((s) => s.session_type === "Cours").length;
     const td = base.filter((s) => s.session_type === "TD").length;
     const tp = base.filter((s) => s.session_type === "TP").length;
     return { total: base.length, cours, td, tp };
-  }, [timetables, groupFilter]);
+  }, [timetables, groupFilter, isProfessor, profViewMode, selectedProfessor]);
 
   const groupedByDay = useMemo(() => {
     const map = new Map<DayOfWeek, typeof filteredSessions>();
@@ -69,24 +118,24 @@ export default function SchedulePage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/schedule"
-            className="rounded-full bg-[#2563EB] px-4 py-1.5 text-[13px] font-bold text-white"
+            className="rounded-full bg-[var(--primary)] px-4 py-1.5 text-[13px] font-bold text-white"
           >
             التوقيت الأسبوعي
           </Link>
           <Link
             href="/schedule/alerts"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] px-4 py-1.5 text-[13px] font-semibold text-[#0F2342] transition hover:border-[#2563EB]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] px-4 py-1.5 text-[13px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary)]"
           >
-            <Bell className="h-3.5 w-3.5 text-[#D97706]" />
+            <Bell className="h-3.5 w-3.5 text-[var(--warning)]" />
             <span className="tabular-nums">
               الإشعارات الرسمية ({notifications.length})
             </span>
           </Link>
           <Link
             href="/vault"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] px-4 py-1.5 text-[13px] font-semibold text-[#0F2342] transition hover:border-[#2563EB]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] px-4 py-1.5 text-[13px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary)]"
           >
-            <BookOpen className="h-3.5 w-3.5 text-[#2563EB]" />
+            <BookOpen className="h-3.5 w-3.5 text-[var(--primary)]" />
             <span>خزنة المواد</span>
           </Link>
         </div>
@@ -94,23 +143,23 @@ export default function SchedulePage() {
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] px-4 py-1.5 text-[13px] font-semibold text-[#0F2342] transition hover:border-[#2563EB]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] px-4 py-1.5 text-[13px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary)]"
         >
-          <Printer className="h-3.5 w-3.5 text-[#2563EB]" />
+          <Printer className="h-3.5 w-3.5 text-[var(--primary)]" />
           طباعة / PDF
         </button>
       </div>
 
       {/* Header + Stats + Group Selector */}
-      <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
+      <section className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="flex items-center gap-2 text-xl font-bold text-[#0F2342]">
-              <CalendarClock className="h-5 w-5 text-[#2563EB]" />
+            <h1 className="flex items-center gap-2 text-xl font-bold text-[var(--text-primary)]">
+              <CalendarClock className="h-5 w-5 text-[var(--primary)]" />
               الجدول الأسبوعي الرسمي — L2DD
             </h1>
-            <p className="mt-1 flex items-center gap-2 text-[14px] text-[#5B6E85]">
-              <Radio className="h-3.5 w-3.5 text-[#2563EB] print:hidden" />
+            <p className="mt-1 flex items-center gap-2 text-[14px] text-[var(--text-secondary)]">
+              <Radio className="h-3.5 w-3.5 text-[var(--primary)] print:hidden" />
               <span className="tabular-nums">
                 {stats.total} حصة ({stats.cours} Cours · {stats.td} TD ·{" "}
                 {stats.tp} TP)
@@ -118,35 +167,75 @@ export default function SchedulePage() {
             </p>
           </div>
 
-          {/* 4-Group + Full Audit Toggle */}
-          <div className="flex flex-wrap items-center gap-1.5 print:hidden">
-            {(["1", "2", "3", "4", "ALL"] as TargetGroup[]).map((g) => (
+          {/* Professor Teaching Filter vs Student 4-Group Toggle */}
+          {isProfessor ? (
+            <div className="flex flex-wrap items-center gap-2 print:hidden">
               <button
-                key={g}
                 type="button"
-                onClick={() => setGroupFilter(g)}
-                className={`tabular-nums rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition ${
-                  groupFilter === g
-                    ? "border-[#2563EB] bg-[#2563EB] text-white"
-                    : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85] hover:text-[#0F2342]"
+                onClick={() => setProfViewMode("mine")}
+                className={`rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition ${
+                  profViewMode === "mine"
+                    ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                    : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                {g === "ALL" ? "الجدول الكامل (ف1–ف4)" : `فوج ${g}`}
+                جدولي التدريسي (حصصي فقط)
               </button>
-            ))}
-          </div>
+              <button
+                type="button"
+                onClick={() => setProfViewMode("all")}
+                className={`rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition ${
+                  profViewMode === "all"
+                    ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                    : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                الجدول الكامل (ف1–ف4)
+              </button>
+              {profViewMode === "mine" && distinctProfessors.length > 0 && (
+                <select
+                  value={selectedProfessor}
+                  onChange={(e) => setSelectedProfessor(e.target.value)}
+                  className="rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-3 py-1.5 text-[13px] font-semibold text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
+                >
+                  {distinctProfessors.map((prof) => (
+                    <option key={prof} value={prof}>
+                      أ. {prof}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-1.5 print:hidden">
+              {(["1", "2", "3", "4", "ALL"] as TargetGroup[]).map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGroupFilter(g)}
+                  className={`tabular-nums rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition ${
+                    groupFilter === g
+                      ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                      : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {g === "ALL" ? "الجدول الكامل (ف1–ف4)" : `فوج ${g}`}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Session Type & Day Filters */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE6F2] pt-4 print:hidden">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4 print:hidden">
           <div className="flex gap-1.5 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => setSelectedDay("ALL")}
               className={`shrink-0 rounded-full border px-3.5 py-1 text-[13px] font-semibold transition ${
                 selectedDay === "ALL"
-                  ? "border-[#D97706] bg-[#D97706] text-white"
-                  : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85]"
+                  ? "border-[var(--warning)] bg-[var(--warning)] text-white"
+                  : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)]"
               }`}
             >
               كل الأسبوع
@@ -158,8 +247,8 @@ export default function SchedulePage() {
                 onClick={() => setSelectedDay(d.key)}
                 className={`shrink-0 rounded-full border px-3.5 py-1 text-[13px] font-semibold transition ${
                   selectedDay === d.key
-                    ? "border-[#D97706] bg-[#D97706] text-white"
-                    : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85]"
+                    ? "border-[var(--warning)] bg-[var(--warning)] text-white"
+                    : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)]"
                 }`}
               >
                 {d.label}
@@ -175,8 +264,8 @@ export default function SchedulePage() {
                 onClick={() => setTypeFilter(t)}
                 className={`rounded-full border px-3 py-1 text-[13px] font-semibold transition ${
                   typeFilter === t
-                    ? "border-[#2563EB] bg-[#2563EB] text-white"
-                    : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85]"
+                    ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                    : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)]"
                 }`}
               >
                 {t === "ALL" ? "الكل" : t}
@@ -188,9 +277,9 @@ export default function SchedulePage() {
 
       {/* Weekly Sessions */}
       {loading ? (
-        <div className="h-48 animate-pulse rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)]" />
+        <div className="h-48 animate-pulse rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)]" />
       ) : groupedByDay.size === 0 ? (
-        <div className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-8 text-center text-[15px] text-[#5B6E85]">
+        <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-8 text-center text-[15px] text-[var(--text-secondary)]">
           لا توجد حصص مطابقة للتصفية المحددة.
         </div>
       ) : (
@@ -200,7 +289,7 @@ export default function SchedulePage() {
               L2DD_DAYS.find((d) => d.key === dayKey)?.label ?? dayKey;
             return (
               <section key={dayKey} className="space-y-3">
-                <h2 className="border-b border-[#DCE6F2] pb-2 text-[15px] font-bold text-[#D97706]">
+                <h2 className="border-b border-[var(--border)] pb-2 text-[15px] font-bold text-[var(--warning)]">
                   {dayLabel}
                 </h2>
                 <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">

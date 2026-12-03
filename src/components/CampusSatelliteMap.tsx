@@ -111,7 +111,7 @@ export default function CampusSatelliteMap({
 
     L.control.zoom({ position: "bottomleft" }).addTo(map);
 
-    // Bespoke Diagonal Campus Isolation Mask: deep navy outside Pole 2, 1.5px Cobalt Blue border hugging campus walls
+    // Bespoke Diagonal Campus Isolation Mask: #07245F outside Pole 2, crisp #0864E8 perimeter border
     L.polygon(
       [
         [
@@ -125,14 +125,14 @@ export default function CampusSatelliteMap({
       {
         interactive: false,
         stroke: false,
-        fillColor: "#0F2342",
-        fillOpacity: 0.82,
+        fillColor: "#07245F",
+        fillOpacity: 0.8,
       }
     ).addTo(map);
 
     L.polygon(POLE2_CAMPUS_POLYGON, {
       interactive: false,
-      color: "#2563EB",
+      color: "#0864E8",
       weight: 1.5,
       fill: false,
       opacity: 0.95,

@@ -72,14 +72,14 @@ export default function MiniSatellitePicker({
       {
         interactive: false,
         stroke: false,
-        fillColor: "#0F2342",
-        fillOpacity: 0.82,
+        fillColor: "#07245F",
+        fillOpacity: 0.8,
       }
     ).addTo(map);
 
     L.polygon(POLE2_CAMPUS_POLYGON, {
       interactive: false,
-      color: "#2563EB",
+      color: "#0864E8",
       weight: 1.5,
       fill: false,
       opacity: 0.95,

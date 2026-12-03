@@ -1,25 +1,29 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Bell,
   CalendarClock,
   CheckCircle2,
   FolderKanban,
   Home,
+  LayoutDashboard,
   Loader2,
   LogOut,
   MapPin,
+  Moon,
   Search,
-  ShieldCheck,
+  Sun,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { supabase } from "@/lib/supabase";
 import { GroupSelectorModal } from "@/components/GroupSelectorModal";
 import { UnexusLogo } from "@/components/UnexusLogo";
 import type { GroupNumber } from "@/types/unify";
 
-const CORE_TABS = [
+const STUDENT_TABS = [
   { href: "/", label: "الرئيسية", icon: Home },
   { href: "/schedule", label: "التوقيت", icon: CalendarClock },
   { href: "/map", label: "الخريطة", icon: MapPin },
@@ -27,12 +31,100 @@ const CORE_TABS = [
   { href: "/lost-found", label: "المفقودات", icon: Search },
 ];
 
+const PROFESSOR_TABS = [
+  { href: "/professor/alerts", label: "لوحتي", icon: LayoutDashboard },
+  { href: "/schedule", label: "جدولي", icon: CalendarClock },
+  { href: "/map", label: "الخريطة", icon: MapPin },
+  { href: "/projects", label: "المشاريع", icon: FolderKanban },
+  { href: "/lost-found", label: "المفقودات", icon: Search },
+];
+
+const ALERTS_SEEN_KEY = "unexus_alerts_seen_at";
+const THEME_STORAGE_KEY = "unexus_theme";
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, profile, loading, signOut, updateGroup } = useAuth();
 
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [unreadCount, setUnreadCount] = useState(0);
+
   const isLoginPage = pathname === "/login";
+  const isProfessor = profile?.role === "professor";
+  const navTabs = isProfessor ? PROFESSOR_TABS : STUDENT_TABS;
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      const next = saved === "dark" ? "dark" : "light";
+      setTheme(next);
+      document.documentElement.dataset.theme = next;
+    } catch {
+      document.documentElement.dataset.theme = "light";
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {}
+  };
+
+  const refreshUnreadCount = useCallback(async () => {
+    if (!user || isProfessor) {
+      setUnreadCount(0);
+      return;
+    }
+    try {
+      const seenAt = localStorage.getItem(ALERTS_SEEN_KEY);
+      const group = profile?.group_number;
+      let query = supabase
+        .from("notifications")
+        .select("id, created_at, target_group")
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      if (seenAt) {
+        query = query.gt("created_at", seenAt);
+      }
+
+      const { data, error } = await query;
+      if (error || !data) return;
+
+      const count = data.filter((row) => {
+        if (!group) return true;
+        return row.target_group === "ALL" || row.target_group === group;
+      }).length;
+      setUnreadCount(count);
+    } catch {}
+  }, [user, isProfessor, profile?.group_number]);
+
+  useEffect(() => {
+    refreshUnreadCount();
+
+    const handleReadEvent = () => setUnreadCount(0);
+    window.addEventListener("unexus-alerts-read", handleReadEvent);
+
+    const channel = supabase
+      .channel("unexus-header-alerts")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "notifications" },
+        () => {
+          refreshUnreadCount();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      window.removeEventListener("unexus-alerts-read", handleReadEvent);
+      supabase.removeChannel(channel);
+    };
+  }, [refreshUnreadCount]);
 
   useEffect(() => {
     if (!loading && !user && !isLoginPage) {
@@ -46,14 +138,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (loading || !user) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#F3F7FB] text-[#5B6E85]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#2563EB]" />
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--background)] text-[var(--text-secondary)]">
+        <Loader2 className="h-6 w-6 animate-spin text-[var(--primary)]" />
         <p className="text-[14px]">جاري تحميل الهوية الجامعية...</p>
       </div>
     );
   }
-
-  const isProfessor = profile?.role === "professor";
 
   const handleSignOut = async () => {
     await signOut();
@@ -68,34 +158,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     await updateGroup(nextGroup);
   };
 
+  const isTabActive = (href: string) => {
+    if (href === "/professor/alerts") {
+      return pathname.startsWith("/professor");
+    }
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
   return (
-    <div className="min-h-screen bg-[#F3F7FB] text-[#0F2342]">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
       <GroupSelectorModal />
 
       {/* Desktop Floating Pill Top Navigation (1440px) */}
       <header className="pointer-events-none fixed left-0 right-0 top-4 z-30 hidden justify-center px-6 md:flex print:hidden">
-        <div className="pointer-events-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-[#DCE6F2] bg-white/95 px-4 py-2 shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] backdrop-blur-md">
+        <div className="pointer-events-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-[var(--border)] bg-[var(--surface)]/95 px-4 py-2 shadow-[var(--card-shadow)] backdrop-blur-md">
           {/* Brand */}
-          <Link href="/" className="flex items-center gap-2.5 pr-1">
+          <Link href={isProfessor ? "/professor/alerts" : "/"} className="flex items-center gap-2.5 pr-1">
             <UnexusLogo size="sm" />
-            <span className="tabular-nums rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-2.5 py-0.5 text-[12px] font-semibold text-[#5B6E85]">
+            <span className="tabular-nums rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--text-secondary)]">
               L2 · S3
             </span>
           </Link>
 
-          {/* Center Pill Links */}
+          {/* Center 5 Pill Links */}
           <nav className="flex items-center gap-1">
-            {CORE_TABS.map((item) => {
+            {navTabs.map((item) => {
               const Icon = item.icon;
-              const active = pathname === item.href;
+              const active = isTabActive(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition ${
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[24px] px-3.5 py-1.5 text-[13px] font-medium transition ${
                     active
-                      ? "bg-[#2563EB] font-bold text-white shadow-sm"
-                      : "text-[#5B6E85] hover:bg-[#EBF1F8] hover:text-[#0F2342]"
+                      ? "bg-[var(--primary)] font-bold text-white shadow-sm"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--primary-light)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -103,45 +201,68 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
               );
             })}
-
-            {isProfessor && (
-              <Link
-                href="/professor"
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition ${
-                  pathname.startsWith("/professor")
-                    ? "bg-[#2563EB] font-bold text-white shadow-sm"
-                    : "border border-[#BFDBFE] bg-[#DBEAFE]/60 text-[#2563EB] hover:bg-[#DBEAFE]"
-                }`}
-              >
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-                <span>لوحة الأستاذ</span>
-              </Link>
-            )}
           </nav>
 
-          {/* Identity & Group Switcher & Logout */}
+          {/* Right Controls: Theme Toggle, Student Bell, Role/Group Pill, Identity, Logout */}
           <div className="flex items-center gap-2 pl-1">
-            {profile && profile.role === "student" && profile.group_number && (
-              <button
-                type="button"
-                onClick={handleToggleGroup}
-                title="تبديل الفوج"
-                className="tabular-nums rounded-full border border-[#FDE68A] bg-[#FEF3C7] px-3 py-1 text-[13px] font-semibold text-[#D97706] transition hover:bg-[#FDE68A]/70"
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن"}
+              aria-label={theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن"}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-primary)] transition hover:border-[var(--primary)]"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4 text-[var(--warning)]" />
+              ) : (
+                <Moon className="h-4 w-4 text-[var(--text-secondary)]" />
+              )}
+            </button>
+
+            {!isProfessor && (
+              <Link
+                href="/schedule/alerts"
+                title="سجل الإشعارات"
+                aria-label="سجل الإشعارات"
+                className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-primary)] transition hover:border-[var(--primary)]"
               >
-                فوج {profile.group_number}
-              </button>
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span className="tabular-nums absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--danger)] px-1 text-[10px] font-bold text-white">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
+              </Link>
+            )}
+
+            {isProfessor ? (
+              <span className="rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-3 py-1 text-[13px] font-bold text-[var(--text-primary)]">
+                فضاء الأستاذ
+              </span>
+            ) : (
+              profile &&
+              profile.group_number && (
+                <button
+                  type="button"
+                  onClick={handleToggleGroup}
+                  title="تبديل الفوج"
+                  className="tabular-nums rounded-full border border-[var(--border)] bg-[var(--warning-soft)] px-3 py-1 text-[13px] font-semibold text-[var(--warning)] transition hover:opacity-90"
+                >
+                  فوج {profile.group_number}
+                </button>
+              )
             )}
 
             {profile && (
-              <div className="flex items-center gap-2 rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-1">
+              <div className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-3 py-1">
                 <span
                   dir="ltr"
-                  className="max-w-[130px] truncate text-[13px] font-semibold text-[#0F2342]"
+                  className="max-w-[125px] truncate text-[13px] font-semibold text-[var(--text-primary)]"
                 >
                   {profile.full_name}
                 </span>
                 {isProfessor && (
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#16A34A]" />
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--success)]" />
                 )}
               </div>
             )}
@@ -151,7 +272,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={handleSignOut}
               title="تسجيل الخروج"
               aria-label="تسجيل الخروج"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85] transition hover:border-[#FECACA] hover:bg-[#FEE2E2] hover:text-[#DC2626]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)] transition hover:border-[var(--danger)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
@@ -160,51 +281,66 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Mobile Compact Top Header (375px) */}
-      <header className="sticky top-0 z-30 border-b border-[#DCE6F2] bg-white/95 px-4 py-3 backdrop-blur-md md:hidden print:hidden">
+      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]/95 px-3.5 py-2.5 backdrop-blur-md md:hidden print:hidden">
         <div className="flex items-center justify-between gap-2">
-          <Link href="/" className="flex items-center gap-2">
+          <Link
+            href={isProfessor ? "/professor/alerts" : "/"}
+            className="flex items-center gap-2"
+          >
             <UnexusLogo size="sm" />
           </Link>
 
           <div className="flex items-center gap-1.5">
-            {isProfessor && (
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن"}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-primary)]"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4 text-[var(--warning)]" />
+              ) : (
+                <Moon className="h-4 w-4 text-[var(--text-secondary)]" />
+              )}
+            </button>
+
+            {!isProfessor && (
               <Link
-                href="/professor"
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold ${
-                  pathname.startsWith("/professor")
-                    ? "bg-[#2563EB] text-white"
-                    : "border border-[#BFDBFE] bg-[#DBEAFE]/70 text-[#2563EB]"
-                }`}
+                href="/schedule/alerts"
+                aria-label="سجل الإشعارات"
+                className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-primary)]"
               >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>الأستاذ</span>
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span className="tabular-nums absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--danger)] px-1 text-[10px] font-bold text-white">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
               </Link>
             )}
 
-            {profile && profile.role === "student" && profile.group_number && (
-              <button
-                type="button"
-                onClick={handleToggleGroup}
-                className="tabular-nums rounded-full border border-[#FDE68A] bg-[#FEF3C7] px-2.5 py-1 text-[12px] font-semibold text-[#D97706]"
-              >
-                فوج {profile.group_number}
-              </button>
-            )}
-
-            {profile && (
-              <span
-                dir="ltr"
-                className="max-w-[90px] truncate rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-2.5 py-1 text-[12px] font-medium text-[#0F2342]"
-              >
-                {profile.full_name}
+            {isProfessor ? (
+              <span className="rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-primary)]">
+                فضاء الأستاذ
               </span>
+            ) : (
+              profile &&
+              profile.group_number && (
+                <button
+                  type="button"
+                  onClick={handleToggleGroup}
+                  className="tabular-nums rounded-full border border-[var(--border)] bg-[var(--warning-soft)] px-2.5 py-1 text-[12px] font-semibold text-[var(--warning)]"
+                >
+                  فوج {profile.group_number}
+                </button>
+              )
             )}
 
             <button
               type="button"
               onClick={handleSignOut}
               aria-label="تسجيل الخروج"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)]"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
@@ -220,20 +356,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Floating Bottom Dock — strictly 5 core tabs with whitespace-nowrap */}
       <nav
         aria-label="التنقل الرئيسي"
-        className="fixed bottom-3 left-3 right-3 z-30 rounded-2xl border border-[#DCE6F2] bg-white/95 px-2 py-2 shadow-[0_4px_20px_-4px_rgba(15,35,66,0.1)] backdrop-blur-md md:hidden print:hidden"
+        className="fixed bottom-3 left-3 right-3 z-30 rounded-[20px] border border-[var(--border)] bg-[var(--surface)]/95 px-2 py-2 shadow-[var(--card-shadow)] backdrop-blur-md md:hidden print:hidden"
       >
         <div className="grid grid-cols-5 gap-1">
-          {CORE_TABS.map((item) => {
+          {navTabs.map((item) => {
             const Icon = item.icon;
-            const active = pathname === item.href;
+            const active = isTabActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={`flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[13px] font-medium transition ${
                   active
-                    ? "bg-[#DBEAFE] font-bold text-[#2563EB]"
-                    : "text-[#5B6E85]"
+                    ? "bg-[var(--primary-light)] font-bold text-[var(--primary)]"
+                    : "text-[var(--text-secondary)]"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />

@@ -1,30 +1,54 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f3f7fb;
-  --bg-surface: #ffffff;
-  --bg-recessed: #ebf1f8;
-  --border-hairline: #dce6f2;
-  --border-hover: #bfd0e6;
-  --accent-cobalt: #2563eb;
-  --accent-cobalt-hover: #1d4ed8;
-  --accent-cobalt-soft: #dbeafe;
-  --accent-navy: #0f2342;
-  --accent-steel: #7a8999;
-  --status-green: #16a34a;
-  --status-green-bg: #dcfce7;
-  --status-red: #dc2626;
-  --status-red-bg: #fee2e2;
-  --status-amber: #d97706;
-  --status-amber-bg: #fef3c7;
-  --text-primary: #0f2342;
-  --text-secondary: #5b6e85;
+  --primary: #0864e8;
+  --primary-hover: #0752c4;
+  --primary-dark: #07245f;
+  --primary-light: #e6eefc;
+  --background: #f4f7ff;
+  --surface: #ffffff;
+  --border: #dde8fa;
+  --text-primary: #07245f;
+  --text-secondary: #35558a;
+  --success: #22a06b;
+  --success-soft: #e7f7f0;
+  --danger: #ef5368;
+  --danger-soft: #fdecef;
+  --warning: #f39a45;
+  --warning-soft: #fef4e8;
+  --card-radius: 20px;
+  --button-radius: 24px;
+  --card-shadow: 0 4px 18px -6px rgba(7, 36, 95, 0.08);
+  --logo-primary: #07245f;
+  --logo-secondary: #35558a;
+}
+
+[data-theme="dark"] {
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-dark: #e4ecfa;
+  --primary-light: #162642;
+  --background: #0a1426;
+  --surface: #111f38;
+  --border: #21365c;
+  --text-primary: #e4ecfa;
+  --text-secondary: #96b0d8;
+  --success: #2dd4a0;
+  --success-soft: rgba(45, 212, 160, 0.14);
+  --danger: #f87182;
+  --danger-soft: rgba(248, 113, 130, 0.15);
+  --warning: #fbb05e;
+  --warning-soft: rgba(251, 176, 94, 0.15);
+  --card-shadow: 0 6px 24px -6px rgba(0, 0, 0, 0.45);
+  --logo-primary: #e4ecfa;
+  --logo-secondary: #7fa3db;
 }
 
 body {
-  background-color: var(--bg-canvas);
+  background-color: var(--background);
   color: var(--text-primary);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 h1,
@@ -44,16 +68,16 @@ h3 {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f3f7fb;
+  background: var(--background);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c7d6e8;
+  background: var(--border);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9fb4cf;
+  background: var(--text-secondary);
 }
 
 /* Dark-mode OSM tiles without API-key watermarks */

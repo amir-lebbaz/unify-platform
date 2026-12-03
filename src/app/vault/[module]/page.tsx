@@ -189,35 +189,35 @@ export default function VaultModulePage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/vault"
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] px-4 py-1.5 text-[13px] font-semibold text-[#0F2342] hover:border-[#2563EB]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] px-4 py-1.5 text-[13px] font-semibold text-[var(--text-primary)] hover:border-[var(--primary)]"
         >
-          <ArrowRight className="h-4 w-4 text-[#2563EB]" />
+          <ArrowRight className="h-4 w-4 text-[var(--primary)]" />
           كل المواد (Vault)
         </Link>
       </div>
 
       {/* Module Header */}
-      <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
+      <section className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="mb-2 flex flex-wrap gap-1.5">
               {mod.components.map((c) => (
                 <span
                   key={c}
-                  className="rounded-full bg-[#EBF1F8] px-2.5 py-0.5 text-[13px] font-semibold text-[#2563EB]"
+                  className="rounded-full bg-[var(--primary-light)] px-2.5 py-0.5 text-[13px] font-semibold text-[var(--primary)]"
                 >
                   {c}
                 </span>
               ))}
             </div>
-            <h1 className="text-2xl font-bold text-[#0F2342]">{mod.name}</h1>
-            <p className="mt-1 text-[15px] text-[#5B6E85]">{mod.arabicName}</p>
+            <h1 className="text-2xl font-bold text-[var(--text-primary)]">{mod.name}</h1>
+            <p className="mt-1 text-[15px] text-[var(--text-secondary)]">{mod.arabicName}</p>
           </div>
         </div>
 
         {/* Weekly Sessions Strip for Student's Group */}
         {moduleSessions.length > 0 && (
-          <div className="mt-5 grid gap-2.5 border-t border-[#DCE6F2] pt-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid gap-2.5 border-t border-[var(--border)] pt-4 sm:grid-cols-2 lg:grid-cols-3">
             {moduleSessions.map((s) => {
               const dayLabel =
                 L2DD_DAYS.find((d) => d.key === s.day_of_week)?.label ??
@@ -225,23 +225,23 @@ export default function VaultModulePage({
               return (
                 <div
                   key={s.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[#DCE6F2] bg-[#EBF1F8]/70 px-3.5 py-2.5 text-[13px]"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--primary-light)]/70 px-3.5 py-2.5 text-[13px]"
                 >
                   <div>
-                    <div className="font-bold text-[#0F2342]">
+                    <div className="font-bold text-[var(--text-primary)]">
                       {s.session_type} · {dayLabel}
                     </div>
-                    <div className="tabular-nums mt-0.5 flex items-center gap-2 text-[#5B6E85]">
-                      <Clock className="h-3.5 w-3.5 text-[#2563EB]" />
+                    <div className="tabular-nums mt-0.5 flex items-center gap-2 text-[var(--text-secondary)]">
+                      <Clock className="h-3.5 w-3.5 text-[var(--primary)]" />
                       <span dir="ltr">{s.start_time}</span>
                       <span>·</span>
-                      <MapPin className="h-3.5 w-3.5 text-[#2563EB]" />
+                      <MapPin className="h-3.5 w-3.5 text-[var(--primary)]" />
                       <span>{s.room}</span>
                     </div>
                   </div>
                   <Link
                     href={`/map?room=${encodeURIComponent(s.room)}`}
-                    className="rounded-full bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-2 text-[#2563EB] hover:bg-[#2563EB] hover:text-white"
+                    className="rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] p-2 text-[var(--primary)] hover:bg-[var(--primary)] hover:text-white"
                     title="أرشدني للقاعة"
                   >
                     <ArrowUpLeft className="h-4 w-4" />
@@ -264,10 +264,10 @@ export default function VaultModulePage({
               onClick={() => setActiveTab(tab)}
               className={`rounded-full border px-5 py-2 text-[14px] font-bold transition ${
                 activeTab === tab
-                  ? "border-[#2563EB] bg-[#2563EB] text-white"
+                  ? "border-[var(--primary)] bg-[var(--primary)] text-white"
                   : supported
-                    ? "border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] text-[#0F2342] hover:border-[#2563EB]"
-                    : "border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)]/50 text-[#5B6E85]"
+                    ? "border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] text-[var(--text-primary)] hover:border-[var(--primary)]"
+                    : "border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)]/50 text-[var(--text-secondary)]"
               }`}
             >
               {tab}
@@ -277,11 +277,11 @@ export default function VaultModulePage({
       </div>
 
       {!hasComponent ? (
-        <div className="rounded-2xl border border-[#FDE68A] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-8 text-center">
-          <p className="text-[16px] font-bold text-[#D97706]">
+        <div className="rounded-[20px] border border-[var(--warning)]/40 bg-[var(--surface)] shadow-[var(--card-shadow)] p-8 text-center">
+          <p className="text-[16px] font-bold text-[var(--warning)]">
             لا توجد حصص {activeTab} مبرمجة لمقياس {mod.name}
           </p>
-          <p className="mt-1 text-[14px] text-[#5B6E85]">
+          <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
             المكونات الرسمية لهذا المقياس هي: {mod.components.join(" + ")}
           </p>
         </div>
@@ -289,24 +289,24 @@ export default function VaultModulePage({
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left: Official Chapters Checklist + Personal Notes */}
           <div className="space-y-6 lg:col-span-6">
-            <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
+            <section className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-[16px] font-bold text-[#0F2342]">
+                <h2 className="text-[16px] font-bold text-[var(--text-primary)]">
                   برنامج {activeTab} الرسمي
                 </h2>
-                <span className="tabular-nums text-[13px] font-bold text-[#2563EB]">
+                <span className="tabular-nums text-[13px] font-bold text-[var(--primary)]">
                   {tabProgress}%
                 </span>
               </div>
 
-              <div className="mb-4 h-1.5 w-full overflow-hidden rounded-full bg-[#EBF1F8]">
+              <div className="mb-4 h-1.5 w-full overflow-hidden rounded-full bg-[var(--primary-light)]">
                 <div
-                  className="h-full rounded-full bg-[#2563EB] transition-all"
+                  className="h-full rounded-full bg-[var(--primary)] transition-all"
                   style={{ width: `${tabProgress}%` }}
                 />
               </div>
 
-              <div className="divide-y divide-[#DCE6F2]">
+              <div className="divide-y divide-[var(--border)]">
                 {chapters.map((ch) => {
                   const done = checkedChapters.includes(ch);
                   return (
@@ -314,18 +314,18 @@ export default function VaultModulePage({
                       key={ch}
                       type="button"
                       onClick={() => toggleChapter(ch)}
-                      className="flex w-full items-center gap-3 py-3 text-right transition hover:bg-[#EBF1F8]/40"
+                      className="flex w-full items-center gap-3 py-3 text-right transition hover:bg-[var(--primary-light)]/40"
                     >
                       {done ? (
-                        <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2563EB]" />
+                        <CheckCircle2 className="h-5 w-5 shrink-0 text-[var(--primary)]" />
                       ) : (
-                        <Circle className="h-5 w-5 shrink-0 text-[#5B6E85]" />
+                        <Circle className="h-5 w-5 shrink-0 text-[var(--text-secondary)]" />
                       )}
                       <span
                         className={`text-[14px] ${
                           done
-                            ? "text-[#5B6E85] line-through"
-                            : "font-medium text-[#0F2342]"
+                            ? "text-[var(--text-secondary)] line-through"
+                            : "font-medium text-[var(--text-primary)]"
                         }`}
                       >
                         {ch}
@@ -337,11 +337,11 @@ export default function VaultModulePage({
             </section>
 
             {/* Personal Auto-Saving Notes */}
-            <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
-              <h2 className="mb-2 text-[16px] font-bold text-[#0F2342]">
+            <section className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5">
+              <h2 className="mb-2 text-[16px] font-bold text-[var(--text-primary)]">
                 ملاحظاتي الخاصة ({activeTab})
               </h2>
-              <p className="mb-3 text-[13px] text-[#5B6E85]">
+              <p className="mb-3 text-[13px] text-[var(--text-secondary)]">
                 تُحفظ تلقائياً في متصفحك للمراجعة السريعة
               </p>
               <textarea
@@ -349,27 +349,27 @@ export default function VaultModulePage({
                 value={personalNotes}
                 onChange={(e) => handleNotesChange(e.target.value)}
                 placeholder="اكتب تلخيصاً أو نقاطاً مهمة للامتحان..."
-                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] p-3 text-[14px] text-[#0F2342] placeholder:text-[#7A8999]/50 focus:border-[#2563EB] focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] p-3 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70/50 focus:border-[var(--primary)] focus:outline-none"
               />
             </section>
           </div>
 
           {/* Right: Vault Resources + Inline Add Form */}
           <div className="space-y-6 lg:col-span-6">
-            <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
-              <h2 className="mb-4 flex items-center gap-2 text-[16px] font-bold text-[#0F2342]">
-                <BookOpen className="h-4 w-4 text-[#2563EB]" />
+            <section className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5">
+              <h2 className="mb-4 flex items-center gap-2 text-[16px] font-bold text-[var(--text-primary)]">
+                <BookOpen className="h-4 w-4 text-[var(--primary)]" />
                 ملفات ومراجع {activeTab}
               </h2>
 
               {loadingRes ? (
-                <div className="h-28 animate-pulse rounded-xl bg-[#EBF1F8]" />
+                <div className="h-28 animate-pulse rounded-xl bg-[var(--primary-light)]" />
               ) : filteredResources.length === 0 ? (
-                <p className="rounded-xl border border-[#DCE6F2] bg-[#EBF1F8]/50 p-5 text-center text-[14px] text-[#5B6E85]">
+                <p className="rounded-xl border border-[var(--border)] bg-[var(--primary-light)]/50 p-5 text-center text-[14px] text-[var(--text-secondary)]">
                   لا توجد روابط مضافة لهذا القسم بعد. كن أول من يشارك ملخصاً!
                 </p>
               ) : (
-                <div className="divide-y divide-[#DCE6F2] rounded-xl border border-[#DCE6F2] bg-[#EBF1F8]/40">
+                <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--primary-light)]/40">
                   {filteredResources.map((r) => (
                     <div
                       key={r.id}
@@ -378,19 +378,19 @@ export default function VaultModulePage({
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           {r.is_official && (
-                            <span className="rounded-full bg-[#2563EB] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                            <span className="rounded-full bg-[var(--primary)] px-2.5 py-0.5 text-[11px] font-bold text-white">
                               أستاذ مقياس ✓
                             </span>
                           )}
-                          <span className="text-[13px] text-[#5B6E85]">
+                          <span className="text-[13px] text-[var(--text-secondary)]">
                             {r.author_name || "مساهمة"}
                           </span>
                         </div>
-                        <h3 className="mt-1 text-[15px] font-bold text-[#0F2342]">
+                        <h3 className="mt-1 text-[15px] font-bold text-[var(--text-primary)]">
                           {r.title}
                         </h3>
                         {r.notes && (
-                          <p className="mt-0.5 text-[13px] text-[#5B6E85]">
+                          <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
                             {r.notes}
                           </p>
                         )}
@@ -399,7 +399,7 @@ export default function VaultModulePage({
                             href={r.resource_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-[#2563EB] hover:underline"
+                            className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--primary)] hover:underline"
                           >
                             <span>فتح الملف / الرابط</span>
                             <ArrowUpLeft className="h-3.5 w-3.5" />
@@ -413,7 +413,7 @@ export default function VaultModulePage({
                           type="button"
                           onClick={() => handleDeleteResource(r.id)}
                           aria-label="حذف"
-                          className="rounded-full p-1.5 text-[#5B6E85] hover:text-[#DC2626]"
+                          className="rounded-full p-1.5 text-[var(--text-secondary)] hover:text-[var(--danger)]"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -426,9 +426,9 @@ export default function VaultModulePage({
               {/* Inline Add Resource Form */}
               <form
                 onSubmit={handleAddResource}
-                className="mt-5 space-y-3 border-t border-[#DCE6F2] pt-4"
+                className="mt-5 space-y-3 border-t border-[var(--border)] pt-4"
               >
-                <h3 className="text-[14px] font-bold text-[#D97706]">
+                <h3 className="text-[14px] font-bold text-[var(--warning)]">
                   + إضافة رابط أو ملخص
                 </h3>
                 <input
@@ -437,7 +437,7 @@ export default function VaultModulePage({
                   value={resTitle}
                   onChange={(e) => setResTitle(e.target.value)}
                   placeholder={`عنوان الملف (مثال: ملخص ${activeTab} الشامل)`}
-                  className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2 text-[14px] text-[#0F2342]"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2 text-[14px] text-[var(--text-primary)]"
                 />
                 <input
                   type="url"
@@ -445,19 +445,19 @@ export default function VaultModulePage({
                   value={resUrl}
                   onChange={(e) => setResUrl(e.target.value)}
                   placeholder="https://drive.google.com/..."
-                  className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2 text-[14px] text-[#0F2342]"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2 text-[14px] text-[var(--text-primary)]"
                 />
                 <input
                   type="text"
                   value={resNotes}
                   onChange={(e) => setResNotes(e.target.value)}
                   placeholder="ملاحظة قصيرة (اختياري)"
-                  className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2 text-[14px] text-[#0F2342]"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2 text-[14px] text-[var(--text-primary)]"
                 />
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-[13px] font-bold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 py-2 text-[13px] font-bold text-white transition hover:bg-[var(--primary-hover)] disabled:opacity-60"
                 >
                   <Plus className="h-4 w-4" />
                   {submitting ? "جاري الإضافة..." : "إضافة للخزنة"}

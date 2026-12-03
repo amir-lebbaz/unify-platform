@@ -140,16 +140,16 @@ export default function ProjectsPage() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5">
         <div>
-          <span className="mb-2 inline-block rounded-full bg-[#EBF1F8] px-3 py-0.5 text-[13px] font-semibold text-[#D97706]">
+          <span className="mb-2 inline-block rounded-full bg-[var(--primary-light)] px-3 py-0.5 text-[13px] font-semibold text-[var(--warning)]">
             معرض ابتكارات قسم الإعلام الآلي
           </span>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-[#0F2342]">
-            <FolderKanban className="h-5 w-5 text-[#2563EB]" />
+          <h1 className="flex items-center gap-2 text-xl font-bold text-[var(--text-primary)]">
+            <FolderKanban className="h-5 w-5 text-[var(--primary)]" />
             مشاريع الطلبة
           </h1>
-          <p className="mt-1 text-[14px] text-[#5B6E85]">
+          <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
             استكشف مشاريع زملائك، جرّب المعاينات الحية، وصوّت لأفضل الأعمال
           </p>
         </div>
@@ -157,7 +157,7 @@ export default function ProjectsPage() {
         <button
           type="button"
           onClick={() => setSubmitOpen(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#1D4ED8]"
+          className="inline-flex items-center gap-2 rounded-full bg-[var(--primary)] px-5 py-2.5 text-[13px] font-bold text-white transition hover:bg-[var(--primary-hover)]"
         >
           <Plus className="h-4 w-4" />
           نشر مشروع جديد
@@ -165,23 +165,23 @@ export default function ProjectsPage() {
       </section>
 
       {/* Search, Filters & Sort */}
-      <section className="space-y-3 rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-4">
+      <section className="space-y-3 rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative min-w-[220px] flex-1">
-            <Search className="pointer-events-none absolute right-3.5 top-2.5 h-4 w-4 text-[#5B6E85]" />
+            <Search className="pointer-events-none absolute right-3.5 top-2.5 h-4 w-4 text-[var(--text-secondary)]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث بالعنوان، التقنية (Next.js, Flutter...)، أو اسم الطالب..."
-              className="w-full rounded-full border border-[#DCE6F2] bg-[#EBF1F8] py-2 pl-4 pr-10 text-[13px] text-[#0F2342] placeholder:text-[#7A8999] focus:border-[#2563EB] focus:outline-none"
+              className="w-full rounded-full border border-[var(--border)] bg-[var(--primary-light)] py-2 pl-4 pr-10 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--primary)] focus:outline-none"
             />
           </div>
 
           <select
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value)}
-            className="rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-3.5 py-2 text-[13px] text-[#0F2342] focus:border-[#2563EB] focus:outline-none"
+            className="rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-3.5 py-2 text-[13px] text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
           >
             <option value="ALL">كل التخصصات</option>
             {departments.map((d) => (
@@ -191,15 +191,15 @@ export default function ProjectsPage() {
             ))}
           </select>
 
-          <div className="flex items-center gap-1 rounded-full border border-[#DCE6F2] bg-[#EBF1F8] p-1">
-            <ArrowUpDown className="mx-1.5 h-3.5 w-3.5 text-[#2563EB]" />
+          <div className="flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--primary-light)] p-1">
+            <ArrowUpDown className="mx-1.5 h-3.5 w-3.5 text-[var(--primary)]" />
             <button
               type="button"
               onClick={() => setSortBy("upvotes")}
               className={`rounded-full px-3 py-1 text-[13px] font-semibold transition ${
                 sortBy === "upvotes"
-                  ? "bg-[#2563EB] text-white"
-                  : "text-[#5B6E85] hover:text-[#0F2342]"
+                  ? "bg-[var(--primary)] text-white"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               الأعلى تصويتاً
@@ -209,8 +209,8 @@ export default function ProjectsPage() {
               onClick={() => setSortBy("newest")}
               className={`rounded-full px-3 py-1 text-[13px] font-semibold transition ${
                 sortBy === "newest"
-                  ? "bg-[#2563EB] text-white"
-                  : "text-[#5B6E85] hover:text-[#0F2342]"
+                  ? "bg-[var(--primary)] text-white"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               الأحدث
@@ -226,8 +226,8 @@ export default function ProjectsPage() {
               onClick={() => setYearFilter(chip)}
               className={`rounded-full border px-3.5 py-1 text-[13px] font-semibold transition ${
                 yearFilter === chip
-                  ? "border-[#2563EB] bg-[#2563EB] text-white"
-                  : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85] hover:text-[#0F2342]"
+                  ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                  : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               {chip}
@@ -242,12 +242,12 @@ export default function ProjectsPage() {
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-80 animate-pulse rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)]"
+              className="h-80 animate-pulse rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)]"
             />
           ))}
         </div>
       ) : filteredProjects.length === 0 ? (
-        <div className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-10 text-center text-[15px] text-[#5B6E85]">
+        <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-10 text-center text-[15px] text-[var(--text-secondary)]">
           لا توجد مشاريع مطابقة لخيارات البحث الحالية.
         </div>
       ) : (

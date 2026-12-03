@@ -175,20 +175,20 @@ export function SubmitProjectModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-40 flex items-center justify-center bg-[#0F2342]/45 p-3 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-[#07245F]/55 p-3 backdrop-blur-md sm:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5"
+        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5"
       >
-        <div className="mb-4 flex items-center justify-between border-b border-[#DCE6F2] pb-3">
-          <h2 className="text-lg font-bold text-[#0F2342]">
+        <div className="mb-4 flex items-center justify-between border-b border-[var(--border)] pb-3">
+          <h2 className="text-lg font-bold text-[var(--text-primary)]">
             + نشر مشروع جديد
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-[#DCE6F2] bg-[#EBF1F8] p-1.5 text-[#5B6E85] hover:text-[#0F2342]"
+            className="rounded-full border border-[var(--border)] bg-[var(--primary-light)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -196,12 +196,12 @@ export function SubmitProjectModal({
 
         <form onSubmit={handleSubmit} className="space-y-4 text-[13px]">
           <div>
-            <label className="mb-1.5 block font-semibold text-[#5B6E85]">
+            <label className="mb-1.5 block font-semibold text-[var(--text-secondary)]">
               صور المشروع (حتى 5 صور · الحد الأقصى 5MB لكل صورة)
             </label>
-            <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#BFDBFE] bg-[#EBF1F8] p-4 text-center transition hover:border-[#2563EB]">
-              <UploadCloud className="h-6 w-6 text-[#2563EB]" />
-              <span className="text-[13px] font-semibold text-[#0F2342]">
+            <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[20px] border border-dashed border-[var(--border)] bg-[var(--primary-light)] p-4 text-center transition hover:border-[var(--primary)]">
+              <UploadCloud className="h-6 w-6 text-[var(--primary)]" />
+              <span className="text-[13px] font-semibold text-[var(--text-primary)]">
                 اختر لقطات شاشة المشروع (PNG, JPG, WebP)
               </span>
               <input
@@ -220,8 +220,8 @@ export function SubmitProjectModal({
                     key={`${src}-${idx}`}
                     className={`relative aspect-video overflow-hidden rounded-xl border ${
                       coverIndex === idx
-                        ? "border-[#2563EB] ring-2 ring-[#2563EB]/30"
-                        : "border-[#DCE6F2]"
+                        ? "border-[var(--primary)] ring-2 ring-[var(--primary)]/30"
+                        : "border-[var(--border)]"
                     }`}
                   >
                     <img
@@ -235,8 +235,8 @@ export function SubmitProjectModal({
                       title="تعيين كصورة غلاف"
                       className={`absolute bottom-1 right-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
                         coverIndex === idx
-                          ? "bg-[#2563EB] text-white"
-                          : "bg-[#0F2342]/45 text-[#0F2342]"
+                          ? "bg-[var(--primary)] text-white"
+                          : "bg-[#07245F]/55 text-[var(--text-primary)]"
                       }`}
                     >
                       <Star className="inline h-2.5 w-2.5" /> غلاف
@@ -244,7 +244,7 @@ export function SubmitProjectModal({
                     <button
                       type="button"
                       onClick={() => removeFile(idx)}
-                      className="absolute left-1 top-1 rounded-full bg-[#0F2342]/45 p-0.5 text-[#0F2342]"
+                      className="absolute left-1 top-1 rounded-full bg-[#07245F]/55 p-0.5 text-[var(--text-primary)]"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -255,7 +255,7 @@ export function SubmitProjectModal({
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#5B6E85]">
+            <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
               عنوان المشروع
             </label>
             <input
@@ -264,12 +264,12 @@ export function SubmitProjectModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="مثال: UniFlow — مساعد تنظيم المراجعة"
-              className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342] focus:border-[#2563EB] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#5B6E85]">
+            <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
               وصف المشروع
             </label>
             <textarea
@@ -278,13 +278,13 @@ export function SubmitProjectModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="اشرح فكرة المشروع والمشكلة التي يعالجها..."
-              className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342] focus:border-[#2563EB] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
             />
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block font-semibold text-[#5B6E85]">
+              <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
                 القسم / التخصص
               </label>
               <input
@@ -292,18 +292,18 @@ export function SubmitProjectModal({
                 required
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               />
             </div>
 
             <div>
-              <label className="mb-1 block font-semibold text-[#5B6E85]">
+              <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
                 المستوى الدراسي
               </label>
               <select
                 value={academicYear}
                 onChange={(e) => setAcademicYear(e.target.value)}
-                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               >
                 <option value="L2">L2</option>
                 <option value="L3">L3</option>
@@ -315,7 +315,7 @@ export function SubmitProjectModal({
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block font-semibold text-[#5B6E85]">
+              <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
                 أعضاء الفريق (مفصولة بفاصلة)
               </label>
               <input
@@ -323,11 +323,11 @@ export function SubmitProjectModal({
                 value={teamInput}
                 onChange={(e) => setTeamInput(e.target.value)}
                 placeholder="أمين بن سالم, سارة قريشي"
-                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#5B6E85]">
+              <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
                 التقنيات (مفصولة بفاصلة)
               </label>
               <input
@@ -336,14 +336,14 @@ export function SubmitProjectModal({
                 value={techInput}
                 onChange={(e) => setTechInput(e.target.value)}
                 placeholder="Next.js, Supabase, Tailwind"
-                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               />
             </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block font-semibold text-[#5B6E85]">
+              <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
                 رابط المعاينة الحية (Live Demo URL)
               </label>
               <input
@@ -352,11 +352,11 @@ export function SubmitProjectModal({
                 value={demoUrl}
                 onChange={(e) => setDemoUrl(e.target.value)}
                 placeholder="https://my-project.vercel.app"
-                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-[#5B6E85]">
+              <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
                 رابط GitHub (اختياري)
               </label>
               <input
@@ -365,13 +365,13 @@ export function SubmitProjectModal({
                 value={repoUrl}
                 onChange={(e) => setRepoUrl(e.target.value)}
                 placeholder="https://github.com/..."
-                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               />
             </div>
           </div>
 
           {error && (
-            <p className="rounded-xl border border-[#FECACA] bg-[#FEE2E2]/70 px-3 py-2 text-[13px] text-[#DC2626]">
+            <p className="rounded-xl border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-2 text-[13px] text-[var(--danger)]">
               {error}
             </p>
           )}
@@ -379,7 +379,7 @@ export function SubmitProjectModal({
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-5 py-3 text-[14px] font-bold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--primary)] px-5 py-3 text-[14px] font-bold text-white transition hover:bg-[var(--primary-hover)] disabled:opacity-60"
           >
             {submitting ? (
               <>

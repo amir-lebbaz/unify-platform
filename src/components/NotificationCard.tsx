@@ -58,25 +58,25 @@ export function NotificationCard({
   const categoryStyles = {
     EXAM: {
       border: "border-[rgba(214,180,126,0.28)]",
-      badge: "bg-[#FEF3C7] text-[#D97706] border-[rgba(214,180,126,0.28)]",
+      badge: "bg-[var(--warning-soft)] text-[var(--warning)] border-[rgba(214,180,126,0.28)]",
       label: "فرض / اختبار",
       Icon: BookOpen,
     },
     URGENT: {
-      border: "border-[#FECACA]",
-      badge: "bg-[#FEE2E2] text-[#DC2626] border-[#FECACA]",
+      border: "border-[var(--danger)]/40",
+      badge: "bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger)]/40",
       label: "تنبيه عاجل",
       Icon: AlertTriangle,
     },
     GENERAL: {
-      border: "border-[#DCE6F2]",
-      badge: "bg-[#DBEAFE] text-[#2563EB] border-[rgba(143,178,196,0.28)]",
+      border: "border-[var(--border)]",
+      badge: "bg-[var(--primary-light)] text-[var(--primary)] border-[rgba(143,178,196,0.28)]",
       label: "إعلان عام",
       Icon: Megaphone,
     },
   }[item.category] ?? {
-    border: "border-[#DCE6F2]",
-    badge: "bg-[#DBEAFE] text-[#2563EB] border-[rgba(143,178,196,0.28)]",
+    border: "border-[var(--border)]",
+    badge: "bg-[var(--primary-light)] text-[var(--primary)] border-[rgba(143,178,196,0.28)]",
     label: "إعلان",
     Icon: Megaphone,
   };
@@ -92,8 +92,8 @@ export function NotificationCard({
 
   const wrapperClass =
     variant === "editorial"
-      ? "p-5 transition hover:bg-[#EBF1F8]/40"
-      : `rounded-2xl border ${categoryStyles.border} bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5 transition hover:border-[#DCE6F2]`;
+      ? "p-5 transition hover:bg-[var(--primary-light)]/40"
+      : `rounded-[20px] border ${categoryStyles.border} bg-[var(--surface)] shadow-[var(--card-shadow)] p-5 transition hover:border-[var(--border)]`;
 
   return (
     <article className={wrapperClass}>
@@ -105,19 +105,19 @@ export function NotificationCard({
             <Icon className="h-3.5 w-3.5" />
             {categoryStyles.label}
           </span>
-          <span className="rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-2.5 py-0.5 text-[13px] text-[#5B6E85]">
+          <span className="rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-2.5 py-0.5 text-[13px] text-[var(--text-secondary)]">
             {groupLabel}
           </span>
         </div>
-        <span className="tabular-nums text-[13px] text-[#5B6E85]">
+        <span className="tabular-nums text-[13px] text-[var(--text-secondary)]">
           {formatRelativeDate(item.created_at)}
         </span>
       </div>
 
-      <h3 className="text-[16px] font-bold leading-snug text-[#0F2342]">
+      <h3 className="text-[16px] font-bold leading-snug text-[var(--text-primary)]">
         {item.title}
       </h3>
-      <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-[#5B6E85]">
+      <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-[var(--text-secondary)]">
         {item.body}
       </p>
 
@@ -125,23 +125,23 @@ export function NotificationCard({
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-1">
         {isProfessor ? (
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#BFDBFE] bg-[#DBEAFE] px-2.5 py-0.5 text-[13px] font-semibold text-[#2563EB]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-2.5 py-0.5 text-[13px] font-semibold text-[var(--primary)]">
               <CheckCircle2 className="h-3.5 w-3.5" />
               أستاذ مقياس ✓
             </span>
             {item.author_name && (
-              <span dir="ltr" className="text-[13px] font-medium text-[#0F2342]">
+              <span dir="ltr" className="text-[13px] font-medium text-[var(--text-primary)]">
                 {item.author_name}
               </span>
             )}
           </div>
         ) : (
-          <span className="text-[13px] text-[#5B6E85]">إدارة القسم</span>
+          <span className="text-[13px] text-[var(--text-secondary)]">إدارة القسم</span>
         )}
 
         <div className="flex flex-wrap items-center gap-2">
           {item.event_date && (
-            <span className="tabular-nums inline-flex items-center gap-1.5 rounded-full border border-[#FDE68A] bg-[#FEF3C7] px-3 py-1 text-[13px] font-semibold text-[#D97706]">
+            <span className="tabular-nums inline-flex items-center gap-1.5 rounded-full border border-[var(--warning)]/40 bg-[var(--warning-soft)] px-3 py-1 text-[13px] font-semibold text-[var(--warning)]">
               <CalendarClock className="h-3.5 w-3.5" />
               {formatCountdown(item.event_date, nowMs)}
             </span>
@@ -152,7 +152,7 @@ export function NotificationCard({
               href={item.resource_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full border border-[#BFDBFE] bg-[#EBF1F8] px-3 py-1 text-[13px] font-semibold text-[#2563EB] transition hover:bg-[#2563EB] hover:text-white"
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-3 py-1 text-[13px] font-semibold text-[var(--primary)] transition hover:bg-[var(--primary)] hover:text-white"
             >
               <span>فتح الرابط المرفق</span>
               <ArrowUpLeft className="h-3.5 w-3.5" />

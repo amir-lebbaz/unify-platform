@@ -41,25 +41,25 @@ const TEMPLATE_TABS: {
     id: "ABSENCE",
     shortLabel: "إلغاء حصة",
     icon: AlertOctagon,
-    accent: "text-[#DC2626] border-[#FECACA] bg-[#DC2626]/12",
+    accent: "text-[var(--danger)] border-[var(--danger)]/40 bg-[var(--danger)]/12",
   },
   {
     id: "EXAM",
     shortLabel: "Test / Interro",
     icon: BookOpen,
-    accent: "text-[#D97706] border-[#FDE68A] bg-[#D97706]/12",
+    accent: "text-[var(--warning)] border-[var(--warning)]/40 bg-[var(--warning)]/12",
   },
   {
     id: "RESCHEDULE",
     shortLabel: "تغيير قاعة/وقت",
     icon: CalendarClock,
-    accent: "text-[#2563EB] border-[#BFDBFE] bg-[#2563EB]/12",
+    accent: "text-[var(--primary)] border-[var(--border)] bg-[var(--primary)]/12",
   },
   {
     id: "GENERAL",
     shortLabel: "تنبيه / رابط",
     icon: Megaphone,
-    accent: "text-[#2563EB] border-[#BFDBFE] bg-[#2563EB]/12",
+    accent: "text-[var(--primary)] border-[var(--border)] bg-[var(--primary)]/12",
   },
 ];
 
@@ -403,10 +403,10 @@ export default function ProfessorAlertsPage() {
 
       {feedback && (
         <div
-          className={`rounded-2xl border px-4 py-3 text-[14px] font-medium ${
+          className={`rounded-[20px] border px-4 py-3 text-[14px] font-medium ${
             feedback.type === "success"
-              ? "border-[#BFDBFE] bg-[#DBEAFE] text-[#2563EB]"
-              : "border-[#FECACA] bg-[#FEE2E2] text-[#DC2626]"
+              ? "border-[var(--border)] bg-[var(--primary-light)] text-[var(--primary)]"
+              : "border-[var(--danger)]/40 bg-[var(--danger-soft)] text-[var(--danger)]"
           }`}
         >
           {feedback.text}
@@ -414,8 +414,8 @@ export default function ProfessorAlertsPage() {
       )}
 
       {/* 4 One-Tap Smart Templates */}
-      <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
-        <h2 className="mb-4 text-[16px] font-bold text-[#0F2342]">
+      <section className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5">
+        <h2 className="mb-4 text-[16px] font-bold text-[var(--text-primary)]">
           قوالب النشر السريع (One-Tap Smart Templates)
         </h2>
 
@@ -431,7 +431,7 @@ export default function ProfessorAlertsPage() {
                 className={`flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-right transition ${
                   active
                     ? tab.accent
-                    : "border-[#DCE6F2] bg-[#EBF1F8] text-[#5B6E85]"
+                    : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)]"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -452,7 +452,7 @@ export default function ProfessorAlertsPage() {
           <form onSubmit={handlePublishAbsence} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-[13px] font-medium text-[#5B6E85]">
+                <label className="mb-1.5 block text-[13px] font-medium text-[var(--text-secondary)]">
                   اختر الحصة المراد إلغاؤها
                 </label>
                 <select
@@ -463,7 +463,7 @@ export default function ProfessorAlertsPage() {
                     const found = timetables.find((t) => t.id === id);
                     if (found) setAbsGroup(found.group_number);
                   }}
-                  className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
                 >
                   {timetables.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -478,19 +478,19 @@ export default function ProfessorAlertsPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1.5 block text-[13px] font-medium text-[#5B6E85]">
+                  <label className="mb-1.5 block text-[13px] font-medium text-[var(--text-secondary)]">
                     الفوج المستهدف
                   </label>
                   <select
                     value={absGroup}
                     onChange={(e) => setAbsGroup(e.target.value as TargetGroup)}
-                    className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
                   >
                     {groupOptions}
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-[13px] font-medium text-[#5B6E85]">
+                  <label className="mb-1.5 block text-[13px] font-medium text-[var(--text-secondary)]">
                     التاريخ
                   </label>
                   <input
@@ -498,7 +498,7 @@ export default function ProfessorAlertsPage() {
                     value={absDate}
                     onChange={(e) => setAbsDate(e.target.value)}
                     required
-                    className="tabular-nums w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                    className="tabular-nums w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
                   />
                 </div>
               </div>
@@ -508,12 +508,12 @@ export default function ProfessorAlertsPage() {
               value={absNote}
               onChange={(e) => setAbsNote(e.target.value)}
               placeholder="ملاحظة إضافية (اختياري)"
-              className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
             />
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-full bg-[#DC2626] px-5 py-3 text-[14px] font-bold text-white disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--danger)] px-5 py-3 text-[14px] font-bold text-white disabled:opacity-60"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -531,7 +531,7 @@ export default function ProfessorAlertsPage() {
               <select
                 value={examSubject}
                 onChange={(e) => setExamSubject(e.target.value)}
-                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               >
                 {uniqueSubjects.map((sub) => (
                   <option key={sub} value={sub}>
@@ -542,7 +542,7 @@ export default function ProfessorAlertsPage() {
               <select
                 value={examGroup}
                 onChange={(e) => setExamGroup(e.target.value as TargetGroup)}
-                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               >
                 {groupOptions}
               </select>
@@ -551,14 +551,14 @@ export default function ProfessorAlertsPage() {
                 required
                 value={examDateTime}
                 onChange={(e) => setExamDateTime(e.target.value)}
-                className="tabular-nums w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="tabular-nums w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               />
               <input
                 type="text"
                 required
                 value={examRoom}
                 onChange={(e) => setExamRoom(e.target.value)}
-                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               />
             </div>
             <input
@@ -566,12 +566,12 @@ export default function ProfessorAlertsPage() {
               value={examTopics}
               onChange={(e) => setExamTopics(e.target.value)}
               placeholder="محاور الاختبار (اختياري)"
-              className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
             />
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-full bg-[#D97706] px-5 py-3 text-[14px] font-bold text-white disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--warning)] px-5 py-3 text-[14px] font-bold text-white disabled:opacity-60"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -597,7 +597,7 @@ export default function ProfessorAlertsPage() {
                   setResEndTime(found.end_time);
                 }
               }}
-              className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
             >
               {timetables.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -614,7 +614,7 @@ export default function ProfessorAlertsPage() {
                 value={resRoom}
                 onChange={(e) => setResRoom(e.target.value)}
                 placeholder="القاعة الجديدة"
-                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               />
               <input
                 type="text"
@@ -622,7 +622,7 @@ export default function ProfessorAlertsPage() {
                 required
                 value={resStartTime}
                 onChange={(e) => setResStartTime(e.target.value)}
-                className="tabular-nums w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="tabular-nums w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               />
               <input
                 type="text"
@@ -630,13 +630,13 @@ export default function ProfessorAlertsPage() {
                 required
                 value={resEndTime}
                 onChange={(e) => setResEndTime(e.target.value)}
-                className="tabular-nums w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="tabular-nums w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               />
             </div>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-5 py-3 text-[14px] font-bold text-white disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--primary)] px-5 py-3 text-[14px] font-bold text-white disabled:opacity-60"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -657,12 +657,12 @@ export default function ProfessorAlertsPage() {
                 value={genTitle}
                 onChange={(e) => setGenTitle(e.target.value)}
                 placeholder="عنوان التنبيه"
-                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               />
               <select
                 value={genGroup}
                 onChange={(e) => setGenGroup(e.target.value as TargetGroup)}
-                className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
               >
                 {groupOptions}
               </select>
@@ -673,7 +673,7 @@ export default function ProfessorAlertsPage() {
               value={genBody}
               onChange={(e) => setGenBody(e.target.value)}
               placeholder="محتوى الإعلان..."
-              className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
             />
             <input
               type="url"
@@ -681,12 +681,12 @@ export default function ProfessorAlertsPage() {
               value={genUrl}
               onChange={(e) => setGenUrl(e.target.value)}
               placeholder="https://elearning.lagh-univ.dz/..."
-              className="w-full rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-2.5 text-[14px] text-[#0F2342]"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2.5 text-[14px] text-[var(--text-primary)]"
             />
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-5 py-3 text-[14px] font-bold text-white disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--primary)] px-5 py-3 text-[14px] font-bold text-white disabled:opacity-60"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -705,34 +705,34 @@ export default function ProfessorAlertsPage() {
       />
 
       {/* Restore Sessions */}
-      <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
-        <h2 className="tabular-nums mb-3 flex items-center gap-2 text-[16px] font-bold text-[#0F2342]">
-          <RotateCcw className="h-4 w-4 text-[#2563EB]" />
+      <section className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5">
+        <h2 className="tabular-nums mb-3 flex items-center gap-2 text-[16px] font-bold text-[var(--text-primary)]">
+          <RotateCcw className="h-4 w-4 text-[var(--primary)]" />
           الحصص المعدلة أو الملغاة ({modifiedSessions.length})
         </h2>
         {modifiedSessions.length === 0 ? (
-          <p className="rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] p-4 text-center text-[13px] text-[#5B6E85]">
+          <p className="rounded-xl border border-[var(--border)] bg-[var(--primary-light)] p-4 text-center text-[13px] text-[var(--text-secondary)]">
             جميع الحصص في الحالة النشطة (ACTIVE).
           </p>
         ) : (
-          <div className="divide-y divide-[#DCE6F2] rounded-xl border border-[#DCE6F2] bg-[#EBF1F8]/50">
+          <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--primary-light)]/50">
             {modifiedSessions.map((s) => (
               <div
                 key={s.id}
                 className="flex flex-wrap items-center justify-between gap-3 p-3.5"
               >
                 <div>
-                  <span className="text-[15px] font-bold text-[#0F2342]">
+                  <span className="text-[15px] font-bold text-[var(--text-primary)]">
                     {s.subject} ({s.session_type})
                   </span>
-                  <p className="tabular-nums text-[13px] text-[#5B6E85]">
+                  <p className="tabular-nums text-[13px] text-[var(--text-secondary)]">
                     {s.day_of_week} · {s.start_time}-{s.end_time} · {s.room}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleResetSession(s)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-[#DBEAFE] px-3.5 py-1.5 text-[13px] font-bold text-[#2563EB]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-3.5 py-1.5 text-[13px] font-bold text-[var(--primary)]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   إعادة للحالة النشطة
@@ -744,16 +744,16 @@ export default function ProfessorAlertsPage() {
       </section>
 
       {/* My Published Alerts */}
-      <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
-        <h2 className="tabular-nums mb-3 text-[16px] font-bold text-[#0F2342]">
+      <section className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5">
+        <h2 className="tabular-nums mb-3 text-[16px] font-bold text-[var(--text-primary)]">
           منشوراتي السابقة ({myAlerts.length})
         </h2>
         {myAlerts.length === 0 ? (
-          <p className="rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] p-4 text-center text-[13px] text-[#5B6E85]">
+          <p className="rounded-xl border border-[var(--border)] bg-[var(--primary-light)] p-4 text-center text-[13px] text-[var(--text-secondary)]">
             لم تنشر أي إعلانات بعد.
           </p>
         ) : (
-          <div className="divide-y divide-[#DCE6F2] rounded-xl border border-[#DCE6F2] bg-[#EBF1F8]/40">
+          <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--primary-light)]/40">
             {myAlerts.map((alert) => (
               <div key={alert.id} className="p-4">
                 {editingAlert?.id === alert.id ? (
@@ -763,26 +763,26 @@ export default function ProfessorAlertsPage() {
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
                       required
-                      className="w-full rounded-xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] px-3 py-2 text-[14px] text-[#0F2342]"
+                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] px-3 py-2 text-[14px] text-[var(--text-primary)]"
                     />
                     <textarea
                       rows={2}
                       value={editBody}
                       onChange={(e) => setEditBody(e.target.value)}
                       required
-                      className="w-full rounded-xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] px-3 py-2 text-[14px] text-[#0F2342]"
+                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] px-3 py-2 text-[14px] text-[var(--text-primary)]"
                     />
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setEditingAlert(null)}
-                        className="rounded-full border border-[#DCE6F2] px-3.5 py-1.5 text-[13px] text-[#5B6E85]"
+                        className="rounded-full border border-[var(--border)] px-3.5 py-1.5 text-[13px] text-[var(--text-secondary)]"
                       >
                         إلغاء
                       </button>
                       <button
                         type="submit"
-                        className="rounded-full bg-[#2563EB] px-4 py-1.5 text-[13px] font-bold text-white"
+                        className="rounded-full bg-[var(--primary)] px-4 py-1.5 text-[13px] font-bold text-white"
                       >
                         حفظ
                       </button>
@@ -791,13 +791,13 @@ export default function ProfessorAlertsPage() {
                 ) : (
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span className="rounded-full bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] px-2.5 py-0.5 text-[13px] font-semibold text-[#2563EB]">
+                      <span className="rounded-full bg-[var(--surface)] shadow-[var(--card-shadow)] px-2.5 py-0.5 text-[13px] font-semibold text-[var(--primary)]">
                         {alert.category}
                       </span>
-                      <h3 className="mt-1 text-[15px] font-bold text-[#0F2342]">
+                      <h3 className="mt-1 text-[15px] font-bold text-[var(--text-primary)]">
                         {alert.title}
                       </h3>
-                      <p className="mt-0.5 text-[14px] text-[#5B6E85]">
+                      <p className="mt-0.5 text-[14px] text-[var(--text-secondary)]">
                         {alert.body}
                       </p>
                     </div>
@@ -810,14 +810,14 @@ export default function ProfessorAlertsPage() {
                           setEditBody(alert.body);
                           setEditCategory(alert.category);
                         }}
-                        className="rounded-full border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-2 text-[#5B6E85] hover:text-[#2563EB]"
+                        className="rounded-full border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-2 text-[var(--text-secondary)] hover:text-[var(--primary)]"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteAlert(alert.id)}
-                        className="rounded-full border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-2 text-[#5B6E85] hover:text-[#DC2626]"
+                        className="rounded-full border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-2 text-[var(--text-secondary)] hover:text-[var(--danger)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

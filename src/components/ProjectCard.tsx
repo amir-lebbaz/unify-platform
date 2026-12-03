@@ -57,9 +57,9 @@ export function ProjectCard({
           onOpenDetail(project);
         }
       }}
-      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] transition hover:border-[#DCE6F2]"
+      className="group flex cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] transition hover:border-[var(--border)]"
     >
-      <div className="relative aspect-video w-full overflow-hidden bg-[#F3F7FB]">
+      <div className="relative aspect-video w-full overflow-hidden bg-[var(--background)]">
         <img
           src={coverImage}
           alt={project.title}
@@ -69,7 +69,7 @@ export function ProjectCard({
 
         <div className="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
           {project.featured ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#D97706] px-2.5 py-0.5 text-[13px] font-bold text-white">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--warning)] px-2.5 py-0.5 text-[13px] font-bold text-white">
               <Sparkles className="h-3 w-3" />
               مشروع مميز
             </span>
@@ -78,8 +78,8 @@ export function ProjectCard({
           )}
 
           {screenshotsCount > 0 && (
-            <span className="tabular-nums inline-flex items-center gap-1 rounded-full border border-[#DCE6F2] bg-[#0F2342]/45 px-2.5 py-0.5 text-[13px] font-medium text-[#0F2342] backdrop-blur-md">
-              <Images className="h-3.5 w-3.5 text-[#2563EB]" />
+            <span className="tabular-nums inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[#07245F]/55 px-2.5 py-0.5 text-[13px] font-medium text-[var(--text-primary)] backdrop-blur-md">
+              <Images className="h-3.5 w-3.5 text-[var(--primary)]" />
               {screenshotsCount} صور
             </span>
           )}
@@ -88,18 +88,18 @@ export function ProjectCard({
 
       <div className="flex flex-1 flex-col p-5">
         <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[13px]">
-          <span className="rounded-full bg-[#EBF1F8] px-2.5 py-0.5 font-semibold text-[#2563EB]">
+          <span className="rounded-full bg-[var(--primary-light)] px-2.5 py-0.5 font-semibold text-[var(--primary)]">
             {project.department}
           </span>
-          <span className="tabular-nums rounded-full border border-[#DCE6F2] bg-[#F3F7FB] px-2.5 py-0.5 text-[#5B6E85]">
+          <span className="tabular-nums rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 py-0.5 text-[var(--text-secondary)]">
             {project.academic_year}
           </span>
         </div>
 
-        <h3 className="text-[16px] font-bold leading-snug text-[#0F2342] transition group-hover:text-[#2563EB]">
+        <h3 className="text-[16px] font-bold leading-snug text-[var(--text-primary)] transition group-hover:text-[var(--primary)]">
           {project.title}
         </h3>
-        <p className="mt-1.5 line-clamp-2 text-[14px] leading-relaxed text-[#5B6E85]">
+        <p className="mt-1.5 line-clamp-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">
           {project.description}
         </p>
 
@@ -108,7 +108,7 @@ export function ProjectCard({
             <span
               key={tech}
               dir="ltr"
-              className="rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-2.5 py-0.5 text-[13px] font-medium text-[#5B6E85]"
+              className="rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-2.5 py-0.5 text-[13px] font-medium text-[var(--text-secondary)]"
             >
               {tech}
             </span>
@@ -116,9 +116,9 @@ export function ProjectCard({
         </div>
 
         <div className="mt-auto pt-4">
-          <div className="flex items-center justify-between gap-2 border-t border-[#DCE6F2] pt-3.5">
-            <div className="tabular-nums flex items-center gap-1.5 text-[13px] text-[#5B6E85]">
-              <Users className="h-3.5 w-3.5 text-[#2563EB]" />
+          <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3.5">
+            <div className="tabular-nums flex items-center gap-1.5 text-[13px] text-[var(--text-secondary)]">
+              <Users className="h-3.5 w-3.5 text-[var(--primary)]" />
               <span>{project.team_members.length} أعضاء</span>
             </div>
 
@@ -129,7 +129,7 @@ export function ProjectCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#DCE6F2] bg-[#EBF1F8] px-3 py-1.5 text-[13px] font-semibold text-[#0F2342] transition hover:border-[#2563EB] hover:text-[#2563EB]"
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-3 py-1.5 text-[13px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
                 >
                   <span>معاينة حية</span>
                   <ArrowUpLeft className="h-3.5 w-3.5" />
@@ -145,8 +145,8 @@ export function ProjectCard({
                 aria-label="تصويت للمشروع"
                 className={`tabular-nums inline-flex items-center gap-1 rounded-full border px-3.5 py-1.5 text-[13px] font-bold transition ${
                   hasUpvoted
-                    ? "border-[#2563EB] bg-[#2563EB] text-white"
-                    : "border-[#DCE6F2] bg-[#EBF1F8] text-[#0F2342] hover:border-[#2563EB]/60"
+                    ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                    : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-primary)] hover:border-[var(--primary)]/60"
                 }`}
               >
                 <ChevronUp className="h-3.5 w-3.5" />

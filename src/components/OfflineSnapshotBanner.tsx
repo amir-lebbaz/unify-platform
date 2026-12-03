@@ -14,12 +14,12 @@ export function OfflineSnapshotBanner({
   if (!isOffline) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#FDE68A] bg-[#EBF1F8] px-4 py-2.5 text-[13px] text-[#0F2342]">
-      <span className="flex items-center gap-2 font-semibold text-[#D97706]">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-[var(--warning)]/40 bg-[var(--primary-light)] px-4 py-2.5 text-[13px] text-[var(--text-primary)]">
+      <span className="flex items-center gap-2 font-semibold text-[var(--warning)]">
         <WifiOff className="h-4 w-4 shrink-0" />
         وضع عدم الاتصال · يتم عرض آخر نسخة محفوظة محلياً
       </span>
-      <span className="tabular-nums text-[12px] text-[#5B6E85]">
+      <span className="tabular-nums text-[12px] text-[var(--text-secondary)]">
         {cachedAt ? `آخر تحديث ${formatSnapshotAge(cachedAt)}` : "نسخة محلية"}
       </span>
     </div>

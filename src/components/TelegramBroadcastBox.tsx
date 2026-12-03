@@ -67,16 +67,16 @@ export function TelegramBroadcastToggle({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#DCE6F2] bg-[#EBF1F8] px-3.5 py-2.5 text-[13px]">
-      <span className="flex items-center gap-2 font-medium text-[#0F2342]">
-        <Send className="h-3.5 w-3.5 text-[#2563EB]" />
+    <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3.5 py-2.5 text-[13px]">
+      <span className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
+        <Send className="h-3.5 w-3.5 text-[var(--primary)]" />
         بث تلقائي لقناة تليغرام الدفعة
       </span>
       <input
         type="checkbox"
         checked={enabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 accent-[#2563EB]"
+        className="h-4 w-4 accent-[var(--primary)]"
       />
     </label>
   );
@@ -104,11 +104,11 @@ export function TelegramPreviewPanel({
   };
 
   return (
-    <div className="rounded-2xl border border-[#BFDBFE] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-4">
+    <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Send className="h-4 w-4 text-[#2563EB]" />
-          <span className="text-[14px] font-bold text-[#0F2342]">
+          <Send className="h-4 w-4 text-[var(--primary)]" />
+          <span className="text-[14px] font-bold text-[var(--text-primary)]">
             {result.mode === "sent"
               ? "تم إرسال التنبيه إلى قناة تليغرام بنجاح"
               : "معاينة رسالة تليغرام (وضع المعاينة المحلي)"}
@@ -118,7 +118,7 @@ export function TelegramPreviewPanel({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-3.5 py-1.5 text-[12px] font-bold text-white transition hover:opacity-90"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 py-1.5 text-[12px] font-bold text-white transition hover:opacity-90"
           >
             {copied ? (
               <>
@@ -136,7 +136,7 @@ export function TelegramPreviewPanel({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full border border-[#DCE6F2] px-2.5 py-1 text-[12px] text-[#5B6E85] hover:text-[#0F2342]"
+              className="rounded-full border border-[var(--border)] px-2.5 py-1 text-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               إخفاء
             </button>
@@ -146,14 +146,14 @@ export function TelegramPreviewPanel({
 
       <pre
         dir="rtl"
-        className="whitespace-pre-wrap rounded-xl border border-[#DCE6F2] bg-[#F3F7FB] p-3 font-sans text-[13px] leading-relaxed text-[#0F2342]"
+        className="whitespace-pre-wrap rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 font-sans text-[13px] leading-relaxed text-[var(--text-primary)]"
       >
         {result.formattedMessage}
       </pre>
       {result.mode === "preview" && (
-        <p className="mt-2 text-[12px] text-[#5B6E85]">
+        <p className="mt-2 text-[12px] text-[var(--text-secondary)]">
           مفاتيح البوت غير مفعلة محلياً — يمكنك نسخ النص أعلاه ولصقه مباشرة في قناة الدفعة، أو إضافة{" "}
-          <code dir="ltr" className="text-[#0F2342]">
+          <code dir="ltr" className="text-[var(--text-primary)]">
             TELEGRAM_BOT_TOKEN
           </code>{" "}
           للإرسال التلقائي.

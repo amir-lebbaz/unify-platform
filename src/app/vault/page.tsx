@@ -55,15 +55,15 @@ export default function VaultIndexPage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5">
-        <span className="mb-2 inline-block rounded-full bg-[#EBF1F8] px-3 py-0.5 text-[13px] font-semibold text-[#D97706]">
+      <section className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5">
+        <span className="mb-2 inline-block rounded-full bg-[var(--primary-light)] px-3 py-0.5 text-[13px] font-semibold text-[var(--warning)]">
           L2DD · السداسي الثالث
         </span>
-        <h1 className="flex items-center gap-2 text-xl font-bold text-[#0F2342]">
-          <BookOpen className="h-5 w-5 text-[#2563EB]" />
+        <h1 className="flex items-center gap-2 text-xl font-bold text-[var(--text-primary)]">
+          <BookOpen className="h-5 w-5 text-[var(--primary)]" />
           خزنة المواد الدراسية (Study Vault)
         </h1>
-        <p className="mt-1 text-[14px] text-[#5B6E85]">
+        <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
           تتبع تقدمك في كل مقياس، تصفح موارد الأساتذة الرسمية، واحفظ ملاحظاتك
           الشخصية لـ Cours و TD و TP.
         </p>
@@ -77,7 +77,7 @@ export default function VaultIndexPage() {
             <Link
               key={mod.code}
               href={`/vault/${mod.code}`}
-              className="group flex flex-col justify-between rounded-2xl border border-[#DCE6F2] bg-white shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)] p-5 transition hover:border-[#2563EB]"
+              className="group flex flex-col justify-between rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5 transition hover:border-[var(--primary)]"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -85,35 +85,35 @@ export default function VaultIndexPage() {
                     {mod.components.map((c) => (
                       <span
                         key={c}
-                        className="rounded-full bg-[#EBF1F8] px-2.5 py-0.5 text-[13px] font-semibold text-[#2563EB]"
+                        className="rounded-full bg-[var(--primary-light)] px-2.5 py-0.5 text-[13px] font-semibold text-[var(--primary)]"
                       >
                         {c}
                       </span>
                     ))}
                   </div>
-                  <ArrowUpLeft className="h-4 w-4 text-[#5B6E85] transition group-hover:text-[#2563EB]" />
+                  <ArrowUpLeft className="h-4 w-4 text-[var(--text-secondary)] transition group-hover:text-[var(--primary)]" />
                 </div>
 
-                <h2 className="mt-3 text-[17px] font-bold text-[#0F2342] group-hover:text-[#2563EB]">
+                <h2 className="mt-3 text-[17px] font-bold text-[var(--text-primary)] group-hover:text-[var(--primary)]">
                   {mod.name}
                 </h2>
-                <p className="mt-0.5 text-[14px] text-[#5B6E85]">
+                <p className="mt-0.5 text-[14px] text-[var(--text-secondary)]">
                   {mod.arabicName}
                 </p>
               </div>
 
-              <div className="mt-5 space-y-2 border-t border-[#DCE6F2] pt-4">
+              <div className="mt-5 space-y-2 border-t border-[var(--border)] pt-4">
                 <div className="flex items-center justify-between text-[13px]">
-                  <span className="tabular-nums text-[#5B6E85]">
+                  <span className="tabular-nums text-[var(--text-secondary)]">
                     {weeklyCount} حصص أسبوعياً
                   </span>
-                  <span className="tabular-nums font-bold text-[#2563EB]">
+                  <span className="tabular-nums font-bold text-[var(--primary)]">
                     {pct}% مكتمل
                   </span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EBF1F8]">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--primary-light)]">
                   <div
-                    className="h-full rounded-full bg-[#2563EB] transition-all"
+                    className="h-full rounded-full bg-[var(--primary)] transition-all"
                     style={{ width: `${pct}%` }}
                   />
                 </div>

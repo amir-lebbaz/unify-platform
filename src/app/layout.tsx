@@ -11,7 +11,10 @@ const ibmPlexArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#F3F7FB",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F4F7FF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0A1426" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -27,15 +30,20 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('unexus_theme');document.documentElement.dataset.theme=(t==='dark')?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body
-        className={`${ibmPlexArabic.className} min-h-screen bg-[#F3F7FB] text-[#0F2342] antialiased`}
+        className={`${ibmPlexArabic.className} min-h-screen bg-[var(--background)] text-[var(--text-primary)] antialiased`}
       >
         <AuthProvider>
           <AppShell>{children}</AppShell>
