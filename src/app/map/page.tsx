@@ -12,6 +12,7 @@ import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowUpLeft,
+  Box,
   CheckCircle2,
   Compass,
   Crosshair,
@@ -56,6 +57,10 @@ const CampusSatelliteMap = dynamic(
 );
 
 const DEFAULT_CAPTURE_PIN = process.env.NEXT_PUBLIC_CAPTURE_PIN ?? "2026";
+const CAMPUS_3D_BASE_URL = (
+  process.env.NEXT_PUBLIC_CAMPUS_3D_URL ||
+  "https://pole2-techno-3d-campus.vercel.app"
+).replace(/\/+$/, "");
 
 type FilterGroup = "ALL" | "AMPHI" | "TD_TP" | "LIB_ADMIN" | "SERVICES";
 
@@ -450,7 +455,7 @@ function CampusMapContent() {
     <div className="flex flex-col gap-2.5">
       {/* Single Compact Toolbar OUTSIDE (Above) the Map Canvas */}
       <div className="relative z-30 flex flex-col gap-2 rounded-[20px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-2 md:flex-row md:items-center">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--background)] p-0.5">
             <Link
               href="/map"
@@ -466,36 +471,50 @@ function CampusMapContent() {
             </Link>
           </div>
 
-          {isProfessor && (
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => {
-                if (captureUnlocked) {
-                  setCaptureUnlocked(false);
-                  setCaptureDraftPin(null);
-                } else {
-                  setShowPinPrompt((v) => !v);
-                }
+                const url = `${CAMPUS_3D_BASE_URL}/?returnUrl=${encodeURIComponent(window.location.href)}`;
+                window.location.href = url;
               }}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition md:hidden ${
-                captureUnlocked
-                  ? "border-[var(--primary)] bg-[var(--primary)] text-white"
-                  : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-primary)] hover:border-[var(--border)]"
-              }`}
+              className="inline-flex shrink-0 items-center gap-1 rounded-[24px] bg-[var(--primary)] px-3 py-1.5 text-[12px] font-bold text-white transition hover:bg-[var(--primary-hover)]"
             >
-              {captureUnlocked ? (
-                <>
-                  <Unlock className="h-3.5 w-3.5" />
-                  <span>إنهاء</span>
-                </>
-              ) : (
-                <>
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>التقاط ميداني</span>
-                </>
-              )}
+              <Box className="h-3.5 w-3.5" />
+              <span className="whitespace-nowrap">جولة ثلاثية الأبعاد (3D)</span>
             </button>
-          )}
+
+            {isProfessor && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (captureUnlocked) {
+                    setCaptureUnlocked(false);
+                    setCaptureDraftPin(null);
+                  } else {
+                    setShowPinPrompt((v) => !v);
+                  }
+                }}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition md:hidden ${
+                  captureUnlocked
+                    ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                    : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-primary)] hover:border-[var(--border)]"
+                }`}
+              >
+                {captureUnlocked ? (
+                  <>
+                    <Unlock className="h-3.5 w-3.5" />
+                    <span>إنهاء</span>
+                  </>
+                ) : (
+                  <>
+                    <Lock className="h-3.5 w-3.5" />
+                    <span>التقاط ميداني</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -937,18 +956,34 @@ function CampusMapContent() {
             )}
           </div>
 
-          {selectedLocation.latitude != null &&
-            selectedLocation.longitude != null && (
-              <a
-                href={`https://www.google.com/maps/dir/?api=1&destination=${selectedLocation.latitude},${selectedLocation.longitude}&travelmode=walking`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2 text-[13px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
-              >
-                <span>فتح في Google Maps</span>
-                <ArrowUpLeft className="h-3.5 w-3.5" />
-              </a>
-            )}
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const focusTarget =
+                  selectedLocation.name || selectedLocation.room_code || "";
+                const url = `${CAMPUS_3D_BASE_URL}/?returnUrl=${encodeURIComponent(window.location.href)}&focus=${encodeURIComponent(focusTarget)}`;
+                window.location.href = url;
+              }}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[24px] border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2 text-[13px] font-bold text-[var(--text-primary)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+            >
+              <Box className="h-3.5 w-3.5 text-[var(--primary)]" />
+              <span>معاينة 3D</span>
+            </button>
+
+            {selectedLocation.latitude != null &&
+              selectedLocation.longitude != null && (
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${selectedLocation.latitude},${selectedLocation.longitude}&travelmode=walking`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[24px] border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2 text-[13px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                >
+                  <span>فتح في Google Maps</span>
+                  <ArrowUpLeft className="h-3.5 w-3.5" />
+                </a>
+              )}
+          </div>
         </div>
       )}
 

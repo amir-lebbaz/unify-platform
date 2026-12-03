@@ -46,17 +46,22 @@ export default function LoginPage() {
     setFormError(null);
     setInfoMsg(null);
 
-    const parsed = parseUniversityEmail(email);
-    if (!parsed.valid) {
+    const trimmedEmail = email.trim();
+    const parsed = parseUniversityEmail(trimmedEmail);
+    if (mode === "signup" && !parsed.valid) {
       setFormError(parsed.error);
+      return;
+    }
+    if (mode === "signin" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setFormError("يرجى إدخال بريد إلكتروني صالح.");
       return;
     }
 
     setSubmitting(true);
     const res =
       mode === "signin"
-        ? await signIn(email, password)
-        : await signUp(email, password);
+        ? await signIn(trimmedEmail, password)
+        : await signUp(trimmedEmail, password);
 
     setSubmitting(false);
 
@@ -70,7 +75,11 @@ export default function LoginPage() {
       return;
     }
 
-    router.replace(parsed.role === "professor" ? "/professor" : "/");
+    if (parsed.valid && parsed.role === "professor") {
+      router.replace("/professor/alerts");
+    } else {
+      router.replace("/");
+    }
   };
 
   const fillDemo = (demoEmail: string) => {
@@ -205,7 +214,7 @@ export default function LoginPage() {
                 </div>
               )}
 
-              {parsedPreview && !parsedPreview.valid && (
+              {mode === "signup" && parsedPreview && !parsedPreview.valid && (
                 <div className="mt-2 flex items-start gap-2 rounded-xl border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-2 text-[13px] text-[var(--danger)]">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{parsedPreview.error}</span>

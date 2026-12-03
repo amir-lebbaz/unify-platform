@@ -256,7 +256,22 @@ export default function CampusSatelliteMap({
         iconAnchor: [0, 0],
       });
 
+      const base3dUrl = (
+        process.env.NEXT_PUBLIC_CAMPUS_3D_URL ||
+        "https://pole2-techno-3d-campus.vercel.app"
+      ).replace(/\/+$/, "");
+      const currentHref =
+        typeof window !== "undefined" ? window.location.href : "";
+      const focusTarget = loc.name || loc.room_code || "";
+      const url3d = `${base3dUrl}/?returnUrl=${encodeURIComponent(currentHref)}&focus=${encodeURIComponent(focusTarget)}`;
+
       const marker = L.marker([loc.latitude, loc.longitude], { icon });
+      marker.bindPopup(
+        `<div dir="rtl" style="font-family:inherit;min-width:160px;text-align:right;">
+          <div style="font-weight:700;color:#07245F;margin-bottom:6px;font-size:13px;">${escapeHtml(loc.name)}</div>
+          <a href="${escapeHtml(url3d)}" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#E6EEFC;color:#07245F;border:1px solid #DDE8FA;border-radius:24px;padding:4px 12px;font-size:12px;font-weight:700;text-decoration:none;">معاينة 3D</a>
+        </div>`
+      );
       marker.on("click", (e) => {
         L.DomEvent.stopPropagation(e);
         onSelectLocation(loc);

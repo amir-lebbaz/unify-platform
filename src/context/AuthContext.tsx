@@ -144,13 +144,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = useCallback(
     async (email: string, password: string): Promise<AuthActionResult> => {
-      const parsed = parseUniversityEmail(email);
-      if (!parsed.valid) {
-        return { error: parsed.error };
+      const normalizedEmail = email.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        return { error: "يرجى إدخال بريد إلكتروني صالح." };
       }
 
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: parsed.email,
+        email: normalizedEmail,
         password,
       });
 
