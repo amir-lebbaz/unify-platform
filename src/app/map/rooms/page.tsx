@@ -30,6 +30,7 @@ import type { CampusLocation, DayOfWeek, RoomPulse } from "@/types/unify";
 
 export default function RoomPulseRadarPage() {
   const { user, profile } = useAuth();
+  const isAdmin = profile?.role === "admin";
   const { timetables, isOffline, cachedAt } = useLiveAcademicData();
 
   const [locations, setLocations] = useState<CampusLocation[]>([]);
@@ -123,6 +124,14 @@ export default function RoomPulseRadarPage() {
     }
   };
 
+  const handleClearRoomPulses = async (roomCode: string) => {
+    if (!isAdmin) return;
+    setSubmittingRoom(roomCode);
+    await supabase.from("room_pulses").delete().eq("room_code", roomCode);
+    setPulses((prev) => prev.filter((p) => p.room_code !== roomCode));
+    setSubmittingRoom(null);
+  };
+
   const renderRoomCard = (
     item: RoomPulseSummary,
     badge: React.ReactNode,
@@ -166,6 +175,16 @@ export default function RoomPulseRadarPage() {
             مشغولة
           </button>
         </div>
+        {isAdmin && item.latestPulse && (
+          <button
+            type="button"
+            disabled={submittingRoom === item.roomCode}
+            onClick={() => handleClearRoomPulses(item.roomCode)}
+            className="w-full rounded-full border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-1 text-[12px] font-bold text-[var(--danger)] transition hover:bg-[var(--danger)] hover:text-white disabled:opacity-50"
+          >
+            مسح النبضات
+          </button>
+        )}
         {locations.some(
           (l) =>
             l.room_code?.toLowerCase() === item.roomCode.toLowerCase() &&

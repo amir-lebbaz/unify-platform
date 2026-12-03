@@ -11,6 +11,7 @@ import {
   Phone,
   Send,
   Sparkles,
+  Trash2,
   User,
 } from "lucide-react";
 import type { LostFoundMatch } from "@/lib/lostFoundMatcher";
@@ -64,6 +65,8 @@ interface LostItemCardProps {
   item: LostItem;
   canResolve: boolean;
   onResolve: (id: string) => void;
+  isAdmin?: boolean;
+  onDelete?: (id: string) => void;
   matches?: LostFoundMatch[];
   onInspectMatches?: (item: LostItem, matches: LostFoundMatch[]) => void;
 }
@@ -72,10 +75,13 @@ export function LostItemCard({
   item,
   canResolve,
   onResolve,
+  isAdmin = false,
+  onDelete,
   matches = [],
   onInspectMatches,
 }: LostItemCardProps) {
   const [copied, setCopied] = useState(false);
+  const [contactClaimed, setContactClaimed] = useState(false);
 
   const isResolved = item.status === "RESOLVED";
   const isLost = item.item_type === "LOST";
@@ -95,9 +101,9 @@ export function LostItemCard({
 
   const statusBadge = isResolved
     ? {
-        label: "تم الاسترجاع ✓",
+        label: "تم الاسترجاع (مؤكّد)",
         style:
-          "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)]",
+          "border-[var(--success)]/40 bg-[var(--success-soft)] text-[var(--success)]",
       }
     : isLost
       ? {
@@ -234,14 +240,43 @@ export function LostItemCard({
                 </Link>
               )}
 
-              {!isResolved && canResolve && (
+              {!isResolved && isAdmin && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onResolve(item.id)}
+                    className="inline-flex items-center justify-center gap-1 rounded-full bg-[var(--success)] px-3.5 py-2 text-[13px] font-bold text-white transition hover:opacity-90"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    تأكيد الاسترجاع النهائي
+                  </button>
+                  {onDelete && (
+                    <button
+                      type="button"
+                      onClick={() => onDelete(item.id)}
+                      className="inline-flex items-center justify-center gap-1 rounded-full border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-2 text-[13px] font-bold text-[var(--danger)] transition hover:bg-[var(--danger)] hover:text-white"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      حذف البلاغ
+                    </button>
+                  )}
+                </>
+              )}
+
+              {!isResolved && !isAdmin && (
                 <button
                   type="button"
-                  onClick={() => onResolve(item.id)}
-                  className="inline-flex items-center justify-center gap-1 rounded-full bg-[var(--primary)] px-3.5 py-2 text-[13px] font-bold text-white transition hover:bg-[var(--primary-hover)]"
+                  onClick={() => setContactClaimed(true)}
+                  disabled={contactClaimed}
+                  className={`inline-flex items-center justify-center gap-1 rounded-full border px-3 py-2 text-[12px] font-semibold transition ${
+                    contactClaimed
+                      ? "border-[var(--warning)]/40 bg-[var(--warning-soft)] text-[var(--warning)]"
+                      : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                  }`}
                 >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  تم الاسترجاع ✓
+                  {contactClaimed
+                    ? "بانتظار تأكيد الإدارة ✓"
+                    : "تواصلت مع المالك (بانتظار تأكيد الإدارة)"}
                 </button>
               )}
             </div>

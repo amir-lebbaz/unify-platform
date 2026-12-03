@@ -145,13 +145,15 @@ export default function LostFoundPage() {
     }
   };
 
+  const handleDeleteItem = async (id: string) => {
+    if (profile?.role !== "admin") return;
+    setItems((prev) => prev.filter((i) => i.id !== id));
+    await supabase.from("lost_items").delete().eq("id", id);
+  };
+
   const canResolveItem = (item: LostItem) => {
     if (!user) return false;
-    return (
-      item.author_id === user.id ||
-      item.author_id === null ||
-      profile?.role === "professor"
-    );
+    return profile?.role === "admin";
   };
 
   return (
@@ -273,6 +275,8 @@ export default function LostFoundPage() {
               item={item}
               canResolve={canResolveItem(item)}
               onResolve={handleResolve}
+              isAdmin={profile?.role === "admin"}
+              onDelete={handleDeleteItem}
               matches={matchesByItemId.get(item.id)}
               onInspectMatches={(it, ms) =>
                 setInspectTarget({ item: it, matches: ms })

@@ -16,6 +16,7 @@ import { parseUniversityEmail } from "@/lib/universityAuth";
 import { UnexusLogo } from "@/components/UnexusLogo";
 
 const DEMO_PASSWORD = "UnifyDemo2026!";
+const DEMO_ADMIN_EMAIL = process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL || "";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -27,10 +28,11 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
+  const [logoTapCount, setLogoTapCount] = useState(0);
 
   useEffect(() => {
     if (!loading && user && profile) {
-      router.replace(profile.role === "professor" ? "/professor" : "/");
+      router.replace(profile.role === "professor" ? "/professor/alerts" : "/");
     }
   }, [loading, user, profile, router]);
 
@@ -95,9 +97,21 @@ export default function LoginPage() {
       <div className="relative z-10 w-full max-w-md">
         {/* Brand Header */}
         <div className="mb-7 flex flex-col items-center text-center">
-          <div className="mb-3 rounded-[20px] border border-[var(--border)] bg-[var(--surface)] px-5 py-3 shadow-[0_4px_20px_-4px_rgba(15,35,66,0.06)]">
+          <div
+            onClick={() => setLogoTapCount((c) => c + 1)}
+            className="mb-3 rounded-[20px] border border-[var(--border)] bg-[var(--surface)] px-5 py-3 shadow-[var(--card-shadow)]"
+          >
             <UnexusLogo size="lg" />
           </div>
+          {logoTapCount >= 5 && DEMO_ADMIN_EMAIL && (
+            <button
+              type="button"
+              onClick={() => fillDemo(DEMO_ADMIN_EMAIL)}
+              className="mb-2 rounded-full border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-1 text-[12px] font-bold text-[var(--danger)]"
+            >
+              دخول سريع: وضع الإدارة
+            </button>
+          )}
           <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             بوابة Unexus الجامعية
           </h1>

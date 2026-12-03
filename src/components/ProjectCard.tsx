@@ -6,6 +6,7 @@ import {
   ChevronUp,
   Images,
   Sparkles,
+  Trash2,
   Users,
 } from "lucide-react";
 import type { UnifyProject } from "@/types/unify";
@@ -25,6 +26,8 @@ interface ProjectCardProps {
   hasUpvoted: boolean;
   onToggleUpvote: (projectId: string) => void;
   onOpenDetail: (project: UnifyProject) => void;
+  isAdmin?: boolean;
+  onDelete?: (projectId: string) => void;
 }
 
 export function ProjectCard({
@@ -32,6 +35,8 @@ export function ProjectCard({
   hasUpvoted,
   onToggleUpvote,
   onOpenDetail,
+  isAdmin = false,
+  onDelete,
 }: ProjectCardProps) {
   const coverImage =
     project.cover_image_url ||
@@ -152,6 +157,21 @@ export function ProjectCard({
                 <ChevronUp className="h-3.5 w-3.5" />
                 <span>{project.upvotes_count}</span>
               </button>
+
+              {isAdmin && onDelete && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(project.id);
+                  }}
+                  aria-label="حذف المشروع"
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-1.5 text-[12px] font-bold text-[var(--danger)] transition hover:bg-[var(--danger)] hover:text-white"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>حذف المشروع</span>
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -77,7 +77,8 @@ const CATEGORY_LABELS: Record<LocationCategory, string> = {
 
 function CampusMapContent() {
   const { profile } = useAuth();
-  const isProfessor = profile?.role === "professor";
+  const isProfessor =
+    profile?.role === "professor" || profile?.role === "admin";
   const searchParams = useSearchParams();
   const roomParam = searchParams.get("room");
   const latParam = searchParams.get("lat");

@@ -13,7 +13,7 @@ const YEAR_CHIPS = ["الكل", "L2", "L3", "M1", "M2"] as const;
 
 export default function ProjectsPage() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
 
   const [projects, setProjects] = useState<UnifyProject[]>([]);
   const [upvotedIds, setUpvotedIds] = useState<Set<string>>(new Set());
@@ -130,6 +130,12 @@ export default function ProjectsPage() {
     if (error) {
       await fetchData();
     }
+  };
+
+  const handleDeleteProject = async (projectId: string) => {
+    if (profile?.role !== "admin") return;
+    setProjects((prev) => prev.filter((p) => p.id !== projectId));
+    await supabase.from("projects").delete().eq("id", projectId);
   };
 
   const handleProjectCreated = (created: UnifyProject) => {
@@ -259,6 +265,8 @@ export default function ProjectsPage() {
               hasUpvoted={upvotedIds.has(project.id)}
               onToggleUpvote={handleToggleUpvote}
               onOpenDetail={(p) => router.push(`/projects/${p.id}`)}
+              isAdmin={profile?.role === "admin"}
+              onDelete={handleDeleteProject}
             />
           ))}
         </div>

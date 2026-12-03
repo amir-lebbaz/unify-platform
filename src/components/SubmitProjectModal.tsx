@@ -30,6 +30,9 @@ export function SubmitProjectModal({
   const [techInput, setTechInput] = useState("Next.js, TypeScript, Supabase");
   const [demoUrl, setDemoUrl] = useState("");
   const [repoUrl, setRepoUrl] = useState("");
+  const [realCreatorName, setRealCreatorName] = useState("");
+  const [adminContactUrl, setAdminContactUrl] = useState("");
+  const isAdmin = profile?.role === "admin";
 
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -134,6 +137,19 @@ export function SubmitProjectModal({
       .map((s) => s.trim())
       .filter(Boolean);
 
+    const effectiveTeam =
+      isAdmin && realCreatorName.trim()
+        ? [
+            realCreatorName.trim(),
+            ...teamMembers.filter((m) => m !== realCreatorName.trim()),
+          ]
+        : teamMembers.length > 0
+          ? teamMembers
+          : [profile?.full_name ?? "طالب"];
+
+    const effectiveDemoUrl =
+      demoUrl.trim() || (isAdmin ? adminContactUrl.trim() : "") || null;
+
     const { data, error: insertError } = await supabase
       .from("projects")
       .insert({
@@ -141,12 +157,9 @@ export function SubmitProjectModal({
         description: description.trim(),
         department: department.trim(),
         academic_year: academicYear,
-        team_members:
-          teamMembers.length > 0
-            ? teamMembers
-            : [profile?.full_name ?? "طالب"],
+        team_members: effectiveTeam,
         tech_stack: techStack,
-        demo_url: demoUrl.trim() || null,
+        demo_url: effectiveDemoUrl,
         repo_url: repoUrl.trim() || null,
         cover_image_url: coverUrl,
         screenshots: uploadedUrls.length > 0 ? uploadedUrls : [coverUrl],
@@ -167,6 +180,8 @@ export function SubmitProjectModal({
     setDescription("");
     setDemoUrl("");
     setRepoUrl("");
+    setRealCreatorName("");
+    setAdminContactUrl("");
     setFiles([]);
     setPreviews([]);
     onClose();
@@ -369,6 +384,36 @@ export function SubmitProjectModal({
               />
             </div>
           </div>
+
+          {isAdmin && (
+            <div className="grid gap-3 rounded-xl border border-[var(--danger)]/35 bg-[var(--danger-soft)] p-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block font-semibold text-[var(--danger)]">
+                  اسم صاحب المشروع الحقيقي
+                </label>
+                <input
+                  type="text"
+                  value={realCreatorName}
+                  onChange={(e) => setRealCreatorName(e.target.value)}
+                  placeholder="الاسم الكامل لصاحب المشروع"
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[14px] text-[var(--text-primary)]"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block font-semibold text-[var(--danger)]">
+                  رابط المشروع / صفحة التواصل (GitHub / Live / Telegram)
+                </label>
+                <input
+                  type="url"
+                  dir="ltr"
+                  value={adminContactUrl}
+                  onChange={(e) => setAdminContactUrl(e.target.value)}
+                  placeholder="https://t.me/... أو https://..."
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[14px] text-[var(--text-primary)]"
+                />
+              </div>
+            </div>
+          )}
 
           {error && (
             <p className="rounded-xl border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-2 text-[13px] text-[var(--danger)]">

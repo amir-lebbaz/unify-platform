@@ -1,4 +1,4 @@
-export type UserRole = "student" | "professor";
+export type UserRole = "student" | "professor" | "admin";
 export type GroupNumber = "1" | "2" | "3" | "4";
 export type TargetGroup = "1" | "2" | "3" | "4" | "ALL";
 

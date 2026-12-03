@@ -52,6 +52,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isLoginPage = pathname === "/login";
   const isProfessor = profile?.role === "professor";
+  const isAdmin = profile?.role === "admin";
   const navTabs = isProfessor ? PROFESSOR_TABS : STUDENT_TABS;
 
   useEffect(() => {
@@ -151,7 +152,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const handleToggleGroup = async () => {
-    if (!profile || profile.role !== "student") return;
+    if (!profile || profile.role === "professor") return;
     const order: GroupNumber[] = ["1", "2", "3", "4"];
     const idx = order.indexOf(profile.group_number ?? "1");
     const nextGroup = order[(idx + 1) % order.length];
@@ -235,20 +236,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             )}
 
+            {isAdmin && (
+              <span className="rounded-full border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-1 text-[12px] font-bold text-[var(--danger)]">
+                وضع الإدارة
+              </span>
+            )}
+
             {isProfessor ? (
               <span className="rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-3 py-1 text-[13px] font-bold text-[var(--text-primary)]">
                 فضاء الأستاذ
               </span>
             ) : (
-              profile &&
-              profile.group_number && (
+              profile && (
                 <button
                   type="button"
                   onClick={handleToggleGroup}
                   title="تبديل الفوج"
                   className="tabular-nums rounded-full border border-[var(--border)] bg-[var(--warning-soft)] px-3 py-1 text-[13px] font-semibold text-[var(--warning)] transition hover:opacity-90"
                 >
-                  فوج {profile.group_number}
+                  فوج {profile.group_number ?? "1"}
                 </button>
               )
             )}
@@ -319,19 +325,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             )}
 
+            {isAdmin && (
+              <span className="rounded-full border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-2 py-1 text-[11px] font-bold text-[var(--danger)]">
+                إدارة
+              </span>
+            )}
+
             {isProfessor ? (
               <span className="rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-primary)]">
                 فضاء الأستاذ
               </span>
             ) : (
-              profile &&
-              profile.group_number && (
+              profile && (
                 <button
                   type="button"
                   onClick={handleToggleGroup}
                   className="tabular-nums rounded-full border border-[var(--border)] bg-[var(--warning-soft)] px-2.5 py-1 text-[12px] font-semibold text-[var(--warning)]"
                 >
-                  فوج {profile.group_number}
+                  فوج {profile.group_number ?? "1"}
                 </button>
               )
             )}
