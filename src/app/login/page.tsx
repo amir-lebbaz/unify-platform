@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -247,6 +248,12 @@ export default function LoginPage() {
       <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
         {/* Mobile Compact Sculpted Hero (< 1024px) */}
         <div className="relative flex flex-col items-center text-center lg:hidden">
+          <Link
+            href="/welcome"
+            className="glass-surface absolute right-0 top-0 inline-flex h-10 items-center justify-center rounded-full border border-[var(--border)] px-3 text-[12px] font-semibold text-[var(--text-secondary)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+          >
+            الرئيسية
+          </Link>
           <button
             type="button"
             onClick={toggleTheme}
@@ -317,19 +324,27 @@ export default function LoginPage() {
                 <UnexusLogo size="md" />
               </div>
 
-              <button
-                type="button"
-                onClick={toggleTheme}
-                title={theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن"}
-                aria-label={theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن"}
-                className="hidden h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-primary)] transition hover:border-[var(--primary)] active:scale-[0.96] lg:inline-flex"
-              >
-                {theme === "dark" ? (
-                  <Sun className="h-4 w-4 text-[var(--warning)]" />
-                ) : (
-                  <Moon className="h-4 w-4 text-[var(--text-secondary)]" />
-                )}
-              </button>
+              <div className="hidden items-center gap-2 lg:flex">
+                <Link
+                  href="/welcome"
+                  className="inline-flex h-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-3 text-[12px] font-semibold text-[var(--text-secondary)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                >
+                  الصفحة التعريفية
+                </Link>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  title={theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن"}
+                  aria-label={theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن"}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-primary)] transition hover:border-[var(--primary)] active:scale-[0.96]"
+                >
+                  {theme === "dark" ? (
+                    <Sun className="h-4 w-4 text-[var(--warning)]" />
+                  ) : (
+                    <Moon className="h-4 w-4 text-[var(--text-secondary)]" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {logoTapCount >= 5 && DEMO_ADMIN_EMAIL && (

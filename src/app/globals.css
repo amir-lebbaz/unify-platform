@@ -52,17 +52,28 @@
   --logo-secondary: #7fa3db;
 }
 
+html,
 body {
   background-color: var(--background);
   color: var(--text-primary);
+  overflow-x: clip;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+body {
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 h1,
 h2,
 h3 {
   text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 .tabular-nums {

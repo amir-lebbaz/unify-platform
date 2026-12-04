@@ -207,13 +207,13 @@ export default function SchedulePage() {
               )}
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-1.5 print:hidden">
+            <div className="no-scrollbar flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 sm:w-auto print:hidden">
               {(["1", "2", "3", "4", "ALL"] as TargetGroup[]).map((g) => (
                 <button
                   key={g}
                   type="button"
                   onClick={() => setGroupFilter(g)}
-                  className={`tabular-nums rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition ${
+                  className={`tabular-nums shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition ${
                     groupFilter === g
                       ? "border-[var(--primary)] bg-[var(--primary)] text-white"
                       : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"

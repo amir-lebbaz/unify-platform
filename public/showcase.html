@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unexus — العرض السينمائي ومخطط PERT (القطب الجامعي 2 تيكنو)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-light: #F8FAFC;
+      --surface-light: #FFFFFF;
+      --border-light: #E2E8F0;
+      --ink-light: #0F172A;
+      --muted-light: #475569;
+      --cinema-bg: #0B1120;
+      --cinema-surface: #111A2E;
+      --cinema-border: rgba(255, 255, 255, 0.12);
+      --blue: #4285F4;
+      --violet: #7C3AED;
+      --cyan: #06B6D4;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    html, body {
+      background: var(--bg-light);
+      color: var(--ink-light);
+      font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, sans-serif;
+      line-height: 1.6;
+      overflow-x: clip;
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+    .latin { font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Top Minimal Nav */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(248, 250, 252, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-light);
+    }
+    .topbar-inner {
+      max-width: 1280px; margin: 0 auto; padding: 0 20px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; color: var(--ink-light); text-decoration: none; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      display: grid; place-items: center; color: #fff; font-size: 15px; font-weight: 800;
+    }
+    .nav-links { display: flex; gap: 22px; align-items: center; }
+    .nav-links a { color: var(--muted-light); text-decoration: none; font-size: 14px; font-weight: 600; transition: color .2s; }
+    .nav-links a:hover { color: var(--blue); }
+    .cta-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--ink-light); color: #fff; text-decoration: none;
+      padding: 9px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+      transition: transform .2s var(--ease-expo), background .2s;
+    }
+    .cta-pill:hover { transform: translateY(-1px); background: var(--blue); }
+    @media (max-width: 760px) { .nav-links { display: none; } }
+
+    /* Hero Cinema Wrapper */
+    .hero-cinema {
+      background: var(--cinema-bg);
+      color: #F8FAFC;
+      padding: 28px 16px 52px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-cinema::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .cinema-container { max-width: 1180px; margin: 0 auto; position: relative; z-index: 2; }
+    .cinema-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 18px;
+    }
+    .cinema-badge {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;
+      color: #CBD5E1; background: rgba(255,255,255,0.06); border: 1px solid var(--cinema-border);
+      padding: 6px 14px; border-radius: 999px;
+    }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+
+    /* 16:9 Stage */
+    .stage-frame {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 360px;
+      border-radius: 24px; overflow: hidden;
+      background: #070C18;
+      border: 1px solid var(--cinema-border);
+      box-shadow: 0 32px 80px -20px rgba(0,0,0,0.65);
+    }
+    .aurora-layer {
+      position: absolute; inset: -25%; pointer-events: none; opacity: 0.55;
+      background:
+        radial-gradient(circle at 25% 35%, rgba(66,133,244,0.36), transparent 45%),
+        radial-gradient(circle at 75% 30%, rgba(124,58,237,0.32), transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(6,182,212,0.28), transparent 50%);
+      will-change: transform, opacity;
+    }
+    .scene {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 24px 20px 58px; text-align: center;
+      opacity: 0; pointer-events: none; transform: scale(0.98);
+      transition: opacity 0.45s var(--ease-expo), transform 0.6s var(--ease-expo);
+    }
+    .scene.active { opacity: 1; pointer-events: auto; transform: scale(1); }
+
+    /* Scene 1: Hook */
+    .hook-words { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; max-width: 780px; }
+    .hook-chip {
+      padding: 12px 22px; border-radius: 999px; font-size: clamp(16px, 2.2vw, 24px); font-weight: 700;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #E2E8F0;
+      will-change: transform, opacity;
+    }
+    .prism-burst {
+      width: 72px; height: 72px; border-radius: 20px; margin-top: 24px;
+      background: linear-gradient(135deg, var(--blue), var(--violet), var(--cyan));
+      display: grid; place-items: center; font-weight: 800; font-size: 28px; color: #fff;
+      box-shadow: 0 0 60px rgba(66,133,244,0.55);
+    }
+
+    /* Scene 2: Reveal */
+    .reveal-wordmark {
+      font-size: clamp(44px, 7.5vw, 96px); font-weight: 800; letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #FFFFFF 20%, #93C5FD 60%, #67E8F9 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .reveal-sub { font-size: clamp(16px, 2vw, 24px); color: #CBD5E1; margin-top: 10px; max-width: 680px; }
+
+    /* Scene 3: 2D & 3D Canvas */
+    .spatial-stage { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 22px; width: 100%; max-width: 920px; align-items: center; }
+    @media (max-width: 720px) { .spatial-stage { grid-template-columns: 1fr; } }
+    .mockup-card {
+      background: rgba(17,26,46,0.85); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px; padding: 16px; text-align: right;
+    }
+    #campus3dCanvas { width: 100%; height: 220px; border-radius: 16px; background: rgba(7,12,24,0.8); border: 1px solid rgba(255,255,255,0.1); }
+
+    /* Scene 4: Ecosystem Cascade */
+    .cascade-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+      width: 100%; max-width: 880px;
+    }
+    @media (max-width: 680px) {
+      .cascade-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .cascade-item { padding: 10px; border-radius: 12px; }
+      .cascade-item h4 { font-size: 12.5px; }
+      .cascade-item p { font-size: 11px; }
+    }
+    .cascade-item {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px; padding: 14px; text-align: right;
+    }
+    .cascade-item h4 { font-size: 14px; color: #fff; margin-bottom: 4px; }
+    .cascade-item p { font-size: 12px; color: #94A3B8; }
+
+    /* Scene 5: 15-Day Counter */
+    .sprint-num { font-size: clamp(56px, 9vw, 112px); font-weight: 800; color: #fff; line-height: 1; }
+    .sprint-track {
+      display: flex; align-items: center; gap: 10px; margin-top: 22px; flex-wrap: wrap; justify-content: center;
+    }
+    .sprint-node {
+      padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 13px;
+      background: rgba(66,133,244,0.18); border: 1px solid rgba(66,133,244,0.5); color: #93C5FD;
+    }
+
+    /* Scene 6: Finale */
+    .finale-title { font-size: clamp(24px, 3.6vw, 42px); font-weight: 800; color: #fff; margin-top: 14px; }
+    .scroll-cue {
+      margin-top: 24px; display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 999px; background: #fff; color: #0B1120;
+      font-weight: 700; font-size: 14px; text-decoration: none;
+    }
+
+    /* Narration Caption Bar */
+    .caption-bar {
+      position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(11,17,32,0.82); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+      padding: 7px 18px; font-size: 13.5px; color: #E2E8F0; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Player Controls */
+    .player-controls {
+      margin-top: 16px; background: var(--cinema-surface); border: 1px solid var(--cinema-border);
+      border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .controls-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }
+    .btn-group { display: flex; align-items: center; gap: 8px; }
+    .ctrl-btn {
+      height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--cinema-border);
+      background: rgba(255,255,255,0.06); color: #F8FAFC; font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background .2s;
+    }
+    .ctrl-btn.primary { background: var(--blue); border-color: var(--blue); }
+    .ctrl-btn:hover { background: rgba(255,255,255,0.14); }
+    .ctrl-btn.primary:hover { background: #2563EB; }
+    .scrubber-wrap { flex: 1; min-width: 180px; display: flex; align-items: center; gap: 10px; }
+    .scrubber { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .timecode { font-size: 12.5px; color: #94A3B8; white-space: nowrap; }
+    .scene-pills { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 2px; }
+    .scene-pill {
+      flex-shrink: 0; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--cinema-border);
+      background: transparent; color: #94A3B8; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .scene-pill.active { background: rgba(66,133,244,0.22); border-color: var(--blue); color: #fff; }
+
+    /* Light Sections */
+    .section { max-width: 1240px; margin: 0 auto; padding: 72px 20px; }
+    .section-eyebrow { font-size: 13px; font-weight: 700; color: var(--blue); margin-bottom: 8px; display: block; }
+    .section-title { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; color: var(--ink-light); margin-bottom: 10px; }
+    .section-sub { font-size: 16px; color: var(--muted-light); max-width: 640px; margin-bottom: 34px; }
+
+    /* Bento Overview */
+    .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+    .bento-card {
+      grid-column: span 4; background: var(--surface-light); border: 1px solid var(--border-light);
+      border-radius: 22px; padding: 24px; position: relative; overflow: hidden;
+      transition: border-color .25s, transform .3s var(--ease-expo);
+    }
+    .bento-card.wide { grid-column: span 6; }
+    .bento-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+    @media (max-width: 900px) { .bento-card, .bento-card.wide { grid-column: span 12; } }
+    .bento-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .bento-card p { font-size: 14.5px; color: var(--muted-light); }
+
+    /* Team Grid */
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .team-card {
+      background: var(--surface-light); border: 1px solid var(--border-light); border-radius: 22px; padding: 22px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .team-role { display: inline-block; font-size: 12px; font-weight: 700; color: var(--blue); background: #EFF6FF; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
+    .team-name { font-size: 18px; font-weight: 800; color: var(--ink-light); }
+    .team-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--muted-light); margin-top: 8px; }
+    .team-pill { font-size: 12px; font-weight: 700; color: var(--ink-light); background: var(--bg-light); border: 1px solid var(--border-light); padding: 6px 12px; border-radius: 12px; align-self: flex-start; }
+
+    /* PERT Section */
+    .pert-section { background: var(--cinema-bg); color: #F8FAFC; padding: 72px 20px; }
+    .pert-inner { max-width: 1240px; margin: 0 auto; }
+    .pert-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 24px;
+    }
+    .pert-stat {
+      background: var(--cinema-surface); border: 1px solid var(--cinema-border); border-radius: 16px; padding: 16px;
+    }
+    .pert-stat-val { font-size: 26px; font-weight: 800; color: #67E8F9; }
+    .pert-stat-lbl { font-size: 13px; color: #94A3B8; margin-top: 2px; }
+    .pert-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .pert-viewport {
+      background: #070C18; border: 1px solid var(--cinema-border); border-radius: 22px;
+      overflow-x: auto; padding: 18px;
+    }
+    .pert-layout { display: grid; grid-template-columns: 1fr 320px; gap: 18px; align-items: start; }
+    @media (max-width: 980px) { .pert-layout { grid-template-columns: 1fr; } }
+    .inspector {
+      background: var(--cinema-surface); border: 1px solid var(--cinema-border); border-radius: 20px; padding: 20px;
+    }
+    .inspector-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    .inspector-box { background: rgba(255,255,255,0.04); border: 1px solid var(--cinema-border); border-radius: 12px; padding: 10px; }
+    .inspector-box span { display: block; font-size: 11px; color: #94A3B8; }
+    .inspector-box strong { font-size: 16px; color: #fff; }
+
+    /* Reveal utility (never trapped at opacity 0) */
+    .reveal-on-scroll { transition: transform 0.6s var(--ease-expo), opacity 0.6s var(--ease-expo); }
+    .reveal-on-scroll.pre-reveal { opacity: 0; transform: translateY(18px); }
+    .reveal-on-scroll.in-view { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-on-scroll.pre-reveal { opacity: 1; transform: none; }
+      .scene { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Nav -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark latin">U</span>
+        <span class="latin">Unexus</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#overview">نظرة عامة</a>
+        <a href="#team">فريق العمل</a>
+        <a href="#pert">مخطط PERT</a>
+      </nav>
+      <a href="/login" class="cta-pill">دخول المنصة ←</a>
+    </div>
+  </header>
+
+  <!-- 1. Hero — 40-Second Cinematic Animated HTML Video Player -->
+  <section class="hero-cinema">
+    <div class="cinema-container">
+      <div class="cinema-header">
+        <div class="cinema-badge">
+          <span class="pulse-dot"></span>
+          <span>فيلم الإطلاق التفاعلي · القطب الجامعي 2 تيكنو (L2DD)</span>
+        </div>
+        <span class="timecode tabular latin" id="topDayBadge">40.0s Master Engine · 60fps</span>
+      </div>
+
+      <div class="stage-frame" id="stageFrame">
+        <div class="aurora-layer" id="auroraLayer"></div>
+
+        <!-- Scene 1: 0-6s -->
+        <div class="scene active" data-scene="0">
+          <div class="hook-words">
+            <span class="hook-chip">تشتت الجداول الأسبوعية</span>
+            <span class="hook-chip">البحث عن القاعات في القطب 2</span>
+            <span class="hook-chip">ضياع الملفات والمفقودات</span>
+          </div>
+          <div class="prism-burst latin">U</div>
+        </div>
+
+        <!-- Scene 2: 6-13s -->
+        <div class="scene" data-scene="1">
+          <div class="reveal-wordmark latin">Unexus</div>
+          <p class="reveal-sub">منصة الطالب الذكية — القطب الجامعي 2 تيكنو · جامعة عمار ثليجي بالأغواط</p>
+        </div>
+
+        <!-- Scene 3: 13-21s -->
+        <div class="scene" data-scene="2">
+          <div class="spatial-stage">
+            <div class="mockup-card">
+              <div style="font-size:12px;color:#67E8F9;font-weight:700;margin-bottom:6px;">Pole 2 Techno · 2D + 3D</div>
+              <h3 style="font-size:18px;color:#fff;margin-bottom:6px;">ذكاء مكاني متكامل</h3>
+              <p style="font-size:13px;color:#CBD5E1;">46 معلماً و62 مساراً، مع رادار القاعات الشاغرة لحظياً وروابط مباشرة للمجسم ثلاثي الأبعاد.</p>
+            </div>
+            <canvas id="campus3dCanvas" width="380" height="220"></canvas>
+          </div>
+        </div>
+
+        <!-- Scene 4: 21-29s -->
+        <div class="scene" data-scene="3">
+          <div class="cascade-grid">
+            <div class="cascade-item"><h4>جدول L2DD الرسمي</h4><p class="tabular">43 حصة للأفواج 1–4</p></div>
+            <div class="cascade-item"><h4>خزنة المقاييس</h4><p>7 مقاييس Cours · TD · TP</p></div>
+            <div class="cascade-item"><h4>المفقودات الذكية</h4><p>مطابقة بالعربية وGPS</p></div>
+            <div class="cascade-item"><h4>معرض المشاريع</h4><p>تصويت وأكواد المصدر</p></div>
+            <div class="cascade-item"><h4>بث Telegram</h4><p>إشعارات الأساتذة الفورية</p></div>
+            <div class="cascade-item"><h4>Offline + CLARO</h4><p>يعمل دون إنترنت وثيم مزدوج</p></div>
+          </div>
+        </div>
+
+        <!-- Scene 5: 29-35s -->
+        <div class="scene" data-scene="4">
+          <div class="sprint-num tabular"><span id="sprintCounter">15</span> <span style="font-size:0.42em;color:#93C5FD;">يوم عمل</span></div>
+          <div class="sprint-track">
+            <span class="sprint-node">A (2d)</span><span>←</span>
+            <span class="sprint-node">B (4d)</span><span>←</span>
+            <span class="sprint-node">E (5d)</span><span>←</span>
+            <span class="sprint-node">G (2d)</span><span>←</span>
+            <span class="sprint-node">H (2d)</span>
+          </div>
+        </div>
+
+        <!-- Scene 6: 35-40s -->
+        <div class="scene" data-scene="5">
+          <div class="prism-burst latin" style="margin-top:0;">U</div>
+          <h2 class="finale-title">صُنع بشغف طلبة الإعلام الآلي L2DD</h2>
+          <a href="#overview" class="scroll-cue">استكشف المنصة ومخطط PERT ↓</a>
+        </div>
+
+        <div class="caption-bar" id="captionBar">تشتت الجداول والبحث عن القاعات ينتهي هنا...</div>
+      </div>
+
+      <!-- Video Controls -->
+      <div class="player-controls">
+        <div class="controls-top">
+          <div class="btn-group">
+            <button type="button" class="ctrl-btn primary" id="playPauseBtn">إيقاف مؤقت</button>
+            <button type="button" class="ctrl-btn" id="replayBtn">إعادة</button>
+            <button type="button" class="ctrl-btn" id="audioBtn">الصوت: مكتوم</button>
+          </div>
+          <div class="scrubber-wrap">
+            <input type="range" min="0" max="40" step="0.1" value="0" class="scrubber" id="scrubber" aria-label="شريط الزمن" />
+            <span class="timecode tabular latin" id="timecode">00:00 / 00:40</span>
+          </div>
+        </div>
+        <div class="scene-pills" id="scenePills">
+          <button type="button" class="scene-pill active" data-t="0">01 · التحدي (00s)</button>
+          <button type="button" class="scene-pill" data-t="6">02 · الكشف (06s)</button>
+          <button type="button" class="scene-pill" data-t="13">03 · الخريطة 2D/3D (13s)</button>
+          <button type="button" class="scene-pill" data-t="21">04 · المنظومة (21s)</button>
+          <button type="button" class="scene-pill" data-t="29">05 · سباق 15 يوماً (29s)</button>
+          <button type="button" class="scene-pill" data-t="35">06 · الختام (35s)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Scroll-Animated Project Overview (Bento Grid) -->
+  <section class="section" id="overview">
+    <span class="section-eyebrow">نظرة عامة على المنظومة</span>
+    <h2 class="section-title">كل ما يحتاجه طالب وأستاذ L2DD في منصة واحدة</h2>
+    <p class="section-sub">بُنيت Unexus لتلبي احتياجات القطب الجامعي الثاني تيكنو بالأغواط بسرعة واستقرار في كل الظروف.</p>
+
+    <div class="bento">
+      <div class="bento-card wide reveal-on-scroll">
+        <h3>الخريطة التفاعلية 2D للقطب 2 تيكنو</h3>
+        <p>تحديد دقيق للمدرجات وقاعات TD والمخابر داخل حدود القطب الثاني مع حساب المسافة ووقت المشي.</p>
+      </div>
+      <div class="bento-card wide reveal-on-scroll">
+        <h3>الجولة الافتراضية <span class="latin">3D Campus Walkthrough</span></h3>
+        <p>تجول ثلاثي الأبعاد عبر 46 معلماً و62 مساراً مهيأً بالارتباط المباشر مع خريطة المنصة.</p>
+      </div>
+      <div class="bento-card reveal-on-scroll">
+        <h3>جدول التوقيت الرسمي L2DD</h3>
+        <p>43 حصة أسبوعية مصنفة حسب الأفواج 1–4 والأساتذة مع إشعارات التعديل والإلغاء.</p>
+      </div>
+      <div class="bento-card reveal-on-scroll">
+        <h3>مخزن الدروس (7 مقاييس)</h3>
+        <p>تنظيم كامل لملفات Cours وTD وTP والامتحانات مع تتبع نسبة الإنجاز لكل مقياس.</p>
+      </div>
+      <div class="bento-card reveal-on-scroll">
+        <h3>المفقودات، Telegram والأوفلاين</h3>
+        <p>مطابقة ذكية للمفقودات، بث فوري عبر Telegram، وذاكرة محلية تعمل دون إنترنت داخل المدرجات.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. The Creators & Exact Roles -->
+  <section class="section" id="team" style="padding-top:16px;">
+    <span class="section-eyebrow">فريق الإنجاز</span>
+    <h2 class="section-title">المبدعون والأدوار الهندسية الدقيقة</h2>
+    <p class="section-sub">خمسة مساهمين من قسم الإعلام الآلي L2DD تعاونوا لإطلاق المنصة في 15 يوم عمل.</p>
+    <div class="team-grid" id="teamGrid"></div>
+  </section>
+
+  <!-- 4. Animated 15-Day Timeline & Interactive PERT Chart -->
+  <section class="pert-section" id="pert">
+    <div class="pert-inner">
+      <span class="section-eyebrow" style="color:#67E8F9;">هندسة المشروع وإدارة الزمن</span>
+      <h2 class="section-title" style="color:#fff;">مخطط الشبكة الزمنية التفاعلي (PERT)</h2>
+      <p class="section-sub" style="color:#94A3B8;">تحليل رياضي كامل للمسار الحرج <span class="latin">Critical Path</span> بمدة إجمالية 15 يوماً عبر 8 مهام رئيسية.</p>
+
+      <div class="pert-stats">
+        <div class="pert-stat"><div class="pert-stat-val tabular">15 يوماً</div><div class="pert-stat-lbl">مدة الإنجاز الكلية</div></div>
+        <div class="pert-stat"><div class="pert-stat-val tabular">8 مهام</div><div class="pert-stat-lbl">عقد شبكة PERT</div></div>
+        <div class="pert-stat"><div class="pert-stat-val tabular">5 مساهمين</div><div class="pert-stat-lbl">أعضاء الفريق</div></div>
+        <div class="pert-stat"><div class="pert-stat-val tabular latin">A → B → E → G → H</div><div class="pert-stat-lbl">المسار الحرج = 15 يوماً</div></div>
+      </div>
+
+      <div class="pert-toolbar">
+        <div class="btn-group">
+          <button type="button" class="ctrl-btn primary" id="playPertBtn">تشغيل تسلسل الـ 15 يوماً</button>
+          <button type="button" class="ctrl-btn" id="criticalToggleBtn">إبراز المسار الحرج: مفعّل</button>
+        </div>
+        <div class="cinema-badge tabular" id="pertDayIndicator">اليوم الحالي: 15 / 15</div>
+      </div>
+
+      <div class="pert-layout">
+        <div class="pert-viewport" dir="ltr">
+          <svg id="pertSvg" viewBox="0 0 980 400" width="980" height="400" style="display:block;min-width:920px;direction:ltr;" dir="ltr"></svg>
+        </div>
+        <aside class="inspector" id="pertInspector">
+          <div style="font-size:12px;color:#67E8F9;font-weight:700;">لوحة فحص المهمة</div>
+          <h3 id="inspTitle" style="font-size:18px;color:#fff;margin-top:6px;">اختر مهمة من المخطط</h3>
+          <p id="inspDesc" style="font-size:13.5px;color:#CBD5E1;margin-top:6px;">انقر على أي عقدة (A–H) لعرض التواريخ المبكرة والمتأخرة والهامش الزمني والمسؤول.</p>
+          <div class="inspector-grid tabular latin" dir="ltr" style="text-align:left;">
+            <div class="inspector-box"><span>ES / EF</span><strong id="inspEarly">0 → 2</strong></div>
+            <div class="inspector-box"><span>LS / LF</span><strong id="inspLate">0 → 2</strong></div>
+            <div class="inspector-box"><span>Duration</span><strong id="inspDur">2d</strong></div>
+            <div class="inspector-box"><span>Slack (Margin)</span><strong id="inspSlack">0d</strong></div>
+          </div>
+          <div style="font-size:13px;color:#93C5FD;font-weight:600;" id="inspOwner">المسؤول: أمير لباز</div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const TEAM_MEMBERS = [
+      {
+        name: "أمير لباز (Amir Lebbaz)",
+        role: "قائد المشروع وهندسة النظام الشاملة",
+        pill: "Full-Stack & Architecture",
+        tasks: [
+          "هندسة Full-Stack بـ Next.js & TypeScript",
+          "قاعدة البيانات Supabase وسياسات الحماية RLS",
+          "محرك العمل دون إنترنت Offline-First",
+          "فضاء الأستاذ ونظام الإدارة المخفي + التكامل 3D والنشر على Vercel"
+        ]
+      },
+      {
+        name: "ياسين (Yassine)",
+        role: "تصميم وهندسة الخريطة ثلاثية الأبعاد 3D",
+        pill: "3D Campus & L2DD Data",
+        tasks: [
+          "توزيع وتسمية 46 معلماً و62 طريقاً للقطب 2 تيكنو",
+          "توفير وتوثيق توقيتات شعب L2DD الرسمية"
+        ]
+      },
+      {
+        name: "سراج (Siraj)",
+        role: "الهوية البصرية وتثبيت معالم 2D",
+        pill: "CLARO Brand & 2D Pins",
+        tasks: [
+          "اختيار اسم Unexus، الشعار، ونظام ألوان CLARO",
+          "تثبيت دبابيس وإحداثيات القاعات والمعالم على خريطة 2D"
+        ]
+      },
+      {
+        name: "الأزهري (Lazhari)",
+        role: "هندسة الصفحات، المحتوى واختبار الجودة",
+        pill: "IA, Content & Mobile QA",
+        tasks: [
+          "هندسة وتقسيم صفحات المنصة (Information Architecture)",
+          "إدارة المحتوى الحقيقي بحساب الإدارة واختبار الجودة على الهواتف (QA)"
+        ]
+      },
+      {
+        name: "عبدو (Abdo)",
+        role: "تجميع وتصنيف المصادر الأكاديمية",
+        pill: "7-Module Vault Curator",
+        tasks: [
+          "جمع وتصنيف روابط Cours / TD / TP والامتحانات",
+          "تجهيز مخزن المقاييس السبعة (Academic Vault)"
+        ]
+      }
+    ];
+
+    const PERT_NODES = [
+      { id: "A", title: "تحليل المتطلبات، WBS وهيكلة قاعدة البيانات", dur: 2, es: 0, ef: 2, ls: 0, lf: 2, slack: 0, critical: true, x: 40, y: 160, deps: [], owner: "أمير لباز + الأزهري" },
+      { id: "B", title: "الواجهة الأساسية، المصادقة وثيم CLARO", dur: 4, es: 2, ef: 6, ls: 2, lf: 6, slack: 0, critical: true, x: 210, y: 70, deps: ["A"], owner: "أمير لباز + سراج" },
+      { id: "C", title: "استيراد جدول L2DD ومخزن الـ 7 مقاييس", dur: 3, es: 2, ef: 5, ls: 5, lf: 8, slack: 3, critical: false, x: 210, y: 260, deps: ["A"], owner: "ياسين + عبدو" },
+      { id: "D", title: "الخريطة التفاعلية 2D وحدود القطب 2", dur: 4, es: 6, ef: 10, ls: 7, lf: 11, slack: 1, critical: false, x: 420, y: 20, deps: ["B"], owner: "سراج + أمير لباز" },
+      { id: "E", title: "التجول ثلاثي الأبعاد 3D Campus (Three.js)", dur: 5, es: 6, ef: 11, ls: 6, lf: 11, slack: 0, critical: true, x: 420, y: 160, deps: ["B"], owner: "ياسين" },
+      { id: "F", title: "نظام المفقودات الذكي وبث Telegram", dur: 3, es: 5, ef: 8, ls: 8, lf: 11, slack: 3, critical: false, x: 420, y: 295, deps: ["C"], owner: "أمير لباز + الأزهري" },
+      { id: "G", title: "الربط الشامل، الكاش الأوفلاين ولوحة الإدارة", dur: 2, es: 11, ef: 13, ls: 11, lf: 13, slack: 0, critical: true, x: 640, y: 160, deps: ["D", "E", "F"], owner: "أمير لباز" },
+      { id: "H", title: "الاختبار، تحسين الهاتف والنشر على Vercel", dur: 2, es: 13, ef: 15, ls: 13, lf: 15, slack: 0, critical: true, x: 820, y: 160, deps: ["G"], owner: "الفريق كامل + QA الأزهري" }
+    ];
+
+    // Render Team
+    const teamGrid = document.getElementById("teamGrid");
+    TEAM_MEMBERS.forEach((m) => {
+      const card = document.createElement("article");
+      card.className = "team-card reveal-on-scroll";
+      card.innerHTML = `
+        <div>
+          <span class="team-role">${m.role}</span>
+          <h3 class="team-name">${m.name}</h3>
+          <ul class="team-list">${m.tasks.map((t) => `<li>• ${t}</li>`).join("")}</ul>
+        </div>
+        <span class="team-pill latin">${m.pill}</span>
+      `;
+      teamGrid.appendChild(card);
+    });
+
+    // Scroll Reveal (safe fallback)
+    if ("IntersectionObserver" in window) {
+      const els = document.querySelectorAll(".reveal-on-scroll");
+      els.forEach((el) => el.classList.add("pre-reveal"));
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.remove("pre-reveal");
+            e.target.classList.add("in-view");
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      els.forEach((el) => io.observe(el));
+    }
+
+    // 40-Second Video Engine + Web Audio API + Procedural 3D Campus Canvas
+    const SCENES = [
+      { start: 0, end: 6, caption: "تشتت الجداول والبحث عن القاعات ينتهي هنا..." },
+      { start: 6, end: 13, caption: "Unexus — منصة الطالب الذكية للقطب الجامعي 2 تيكنو" },
+      { start: 13, end: 21, caption: "خريطة 2D تفاعلية مرتبطة بجولة 3D Campus (46 معلماً)" },
+      { start: 21, end: 29, caption: "منظومة شاملة: جدول L2DD، خزنة الدروس، المفقودات وبث Telegram" },
+      { start: 29, end: 35, caption: "إنجاز هندسي متكامل خلال 15 يوم عمل عبر مسار حرج دقيق" },
+      { start: 35, end: 40, caption: "صُنع بشغف طلبة الإعلام الآلي L2DD — جامعة عمار ثليجي" }
+    ];
+
+    let currentTime = 0, playing = true, lastTs = null, audioOn = false, audioCtx = null, lastSceneIdx = -1;
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const audioBtn = document.getElementById("audioBtn");
+    const scrubber = document.getElementById("scrubber");
+    const timecode = document.getElementById("timecode");
+    const captionBar = document.getElementById("captionBar");
+    const sprintCounter = document.getElementById("sprintCounter");
+    const sceneEls = Array.from(document.querySelectorAll(".scene"));
+    const pillEls = Array.from(document.querySelectorAll(".scene-pill"));
+
+    function playChime(freq) {
+      if (!audioOn || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.46);
+      } catch {}
+    }
+
+    audioBtn.addEventListener("click", () => {
+      audioOn = !audioOn;
+      if (audioOn && !audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      audioBtn.textContent = audioOn ? "الصوت: مفعّل" : "الصوت: مكتوم";
+      if (audioOn) playChime(523.25);
+    });
+
+    playPauseBtn.addEventListener("click", () => {
+      playing = !playing;
+      playPauseBtn.textContent = playing ? "إيقاف مؤقت" : "تشغيل";
+    });
+
+    replayBtn.addEventListener("click", () => {
+      currentTime = 0; playing = true; playPauseBtn.textContent = "إيقاف مؤقت";
+    });
+
+    scrubber.addEventListener("input", (e) => {
+      currentTime = parseFloat(e.target.value);
+      syncTimelineUI();
+    });
+
+    pillEls.forEach((p) => {
+      p.addEventListener("click", () => {
+        currentTime = parseFloat(p.dataset.t);
+        syncTimelineUI();
+      });
+    });
+
+    // Procedural 3D Wireframe Campus Canvas
+    const c3d = document.getElementById("campus3dCanvas");
+    const ctx3d = c3d.getContext("2d");
+    function draw3dCampus(t) {
+      const w = c3d.width, h = c3d.height;
+      ctx3d.clearRect(0, 0, w, h);
+      const angle = t * 0.7;
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      const buildings = [
+        { x: -80, z: -40, bw: 44, bh: 46, bd: 30, c: "#4285F4" },
+        { x: 0, z: 10, bw: 60, bh: 64, bd: 36, c: "#06B6D4" },
+        { x: 75, z: -25, bw: 40, bh: 38, bd: 40, c: "#7C3AED" }
+      ];
+      const proj = (x, y, z) => {
+        const rx = x * cos - z * sin;
+        const rz = x * sin + z * cos + 240;
+        const scale = 260 / rz;
+        return [w / 2 + rx * scale, h * 0.72 - y * scale];
+      };
+      buildings.forEach((b) => {
+        ctx3d.strokeStyle = b.c; ctx3d.lineWidth = 1.6;
+        const pts = [
+          proj(b.x - b.bw/2, 0, b.z - b.bd/2), proj(b.x + b.bw/2, 0, b.z - b.bd/2),
+          proj(b.x + b.bw/2, 0, b.z + b.bd/2), proj(b.x - b.bw/2, 0, b.z + b.bd/2),
+          proj(b.x - b.bw/2, b.bh, b.z - b.bd/2), proj(b.x + b.bw/2, b.bh, b.z - b.bd/2),
+          proj(b.x + b.bw/2, b.bh, b.z + b.bd/2), proj(b.x - b.bw/2, b.bh, b.z + b.bd/2)
+        ];
+        ctx3d.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const n = (i + 1) % 4;
+          ctx3d.moveTo(pts[i][0], pts[i][1]); ctx3d.lineTo(pts[n][0], pts[n][1]);
+          ctx3d.moveTo(pts[i+4][0], pts[i+4][1]); ctx3d.lineTo(pts[n+4][0], pts[n+4][1]);
+          ctx3d.moveTo(pts[i][0], pts[i][1]); ctx3d.lineTo(pts[i+4][0], pts[i+4][1]);
+        }
+        ctx3d.stroke();
+      });
+    }
+
+    function syncTimelineUI() {
+      const idx = SCENES.findIndex((s) => currentTime >= s.start && currentTime < s.end);
+      const activeIdx = idx === -1 ? SCENES.length - 1 : idx;
+      if (activeIdx !== lastSceneIdx) {
+        lastSceneIdx = activeIdx;
+        playChime(392 + activeIdx * 55);
+      }
+      sceneEls.forEach((el, i) => el.classList.toggle("active", i === activeIdx));
+      pillEls.forEach((el, i) => el.classList.toggle("active", i === activeIdx));
+      captionBar.textContent = SCENES[activeIdx].caption;
+      scrubber.value = currentTime.toFixed(1);
+      const sec = Math.floor(currentTime).toString().padStart(2, "0");
+      timecode.textContent = `00:${sec} / 00:40`;
+
+      if (activeIdx === 4) {
+        const p = Math.min(1, (currentTime - 29) / 4.5);
+        sprintCounter.textContent = Math.round(p * 15);
+      }
+      draw3dCampus(currentTime);
+    }
+
+    function tick(ts) {
+      if (lastTs !== null && playing) {
+        const dt = (ts - lastTs) / 1000;
+        currentTime += dt;
+        if (currentTime >= 40) currentTime = 0;
+      }
+      lastTs = ts;
+      syncTimelineUI();
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    // Interactive SVG PERT Chart
+    const svg = document.getElementById("pertSvg");
+    let highlightCritical = true;
+    let selectedNodeId = "A";
+    let pertDay = 15;
+
+    function renderPert() {
+      svg.innerHTML = "";
+      const ns = "http://www.w3.org/2000/svg";
+      const nodeMap = Object.fromEntries(PERT_NODES.map((n) => [n.id, n]));
+
+      // Edges
+      PERT_NODES.forEach((n) => {
+        n.deps.forEach((depId) => {
+          const from = nodeMap[depId];
+          const isCritEdge = from.critical && n.critical;
+          const path = document.createElementNS(ns, "path");
+          const x1 = from.x + 124, y1 = from.y + 38;
+          const x2 = n.x, y2 = n.y + 38;
+          const cx = (x1 + x2) / 2;
+          path.setAttribute("d", `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`);
+          path.setAttribute("fill", "none");
+          const activeByDay = pertDay >= from.ef;
+          path.setAttribute("stroke", isCritEdge && highlightCritical ? "#38BDF8" : "rgba(148,163,184,0.38)");
+          path.setAttribute("stroke-width", isCritEdge && highlightCritical ? "3" : "1.8");
+          path.setAttribute("opacity", highlightCritical && !isCritEdge ? "0.35" : activeByDay ? "1" : "0.25");
+          svg.appendChild(path);
+        });
+      });
+
+      // Nodes
+      PERT_NODES.forEach((n) => {
+        const g = document.createElementNS(ns, "g");
+        g.style.cursor = "pointer";
+        const activeByDay = pertDay >= n.es;
+        const dimmed = highlightCritical && !n.critical;
+        g.setAttribute("opacity", dimmed ? "0.42" : activeByDay ? "1" : "0.35");
+
+        const rect = document.createElementNS(ns, "rect");
+        rect.setAttribute("x", n.x); rect.setAttribute("y", n.y);
+        rect.setAttribute("width", "124"); rect.setAttribute("height", "76");
+        rect.setAttribute("rx", "12");
+        rect.setAttribute("fill", n.id === selectedNodeId ? "#1E3A8A" : "#111A2E");
+        rect.setAttribute("stroke", n.critical && highlightCritical ? "#38BDF8" : "#334155");
+        rect.setAttribute("stroke-width", n.id === selectedNodeId ? "2.5" : "1.5");
+        g.appendChild(rect);
+
+        const t1 = document.createElementNS(ns, "text");
+        t1.setAttribute("x", n.x + 12); t1.setAttribute("y", n.y + 24);
+        t1.setAttribute("fill", "#fff"); t1.setAttribute("font-size", "14"); t1.setAttribute("font-weight", "800");
+        t1.textContent = `${n.id} (${n.dur}d)`;
+        g.appendChild(t1);
+
+        const t2 = document.createElementNS(ns, "text");
+        t2.setAttribute("x", n.x + 12); t2.setAttribute("y", n.y + 44);
+        t2.setAttribute("fill", "#93C5FD"); t2.setAttribute("font-size", "11");
+        t2.textContent = `ES:${n.es} EF:${n.ef}`;
+        g.appendChild(t2);
+
+        const t3 = document.createElementNS(ns, "text");
+        t3.setAttribute("x", n.x + 12); t3.setAttribute("y", n.y + 62);
+        t3.setAttribute("fill", n.slack === 0 ? "#38BDF8" : "#94A3B8"); t3.setAttribute("font-size", "11");
+        t3.textContent = `LS:${n.ls} LF:${n.lf} · S:${n.slack}`;
+        g.appendChild(t3);
+
+        g.addEventListener("click", () => selectNode(n.id));
+        svg.appendChild(g);
+      });
+    }
+
+    function selectNode(id) {
+      selectedNodeId = id;
+      const n = PERT_NODES.find((x) => x.id === id);
+      document.getElementById("inspTitle").textContent = `${n.id} — ${n.title}`;
+      document.getElementById("inspDesc").textContent = n.critical ? "مهمة ضمن المسار الحرج (أي تأخير يؤخر المشروع)." : `مهمة مرنة بهامش زمني ${n.slack} أيام.`;
+      document.getElementById("inspEarly").textContent = `${n.es} → ${n.ef}`;
+      document.getElementById("inspLate").textContent = `${n.ls} → ${n.lf}`;
+      document.getElementById("inspDur").textContent = `${n.dur}d`;
+      document.getElementById("inspSlack").textContent = `${n.slack}d`;
+      document.getElementById("inspOwner").textContent = `المسؤول: ${n.owner}`;
+      renderPert();
+    }
+
+    document.getElementById("criticalToggleBtn").addEventListener("click", (e) => {
+      highlightCritical = !highlightCritical;
+      e.target.textContent = highlightCritical ? "إبراز المسار الحرج: مفعّل" : "إبراز المسار الحرج: معطّل";
+      renderPert();
+    });
+
+    document.getElementById("playPertBtn").addEventListener("click", () => {
+      pertDay = 0;
+      const timer = setInterval(() => {
+        pertDay += 1;
+        document.getElementById("pertDayIndicator").textContent = `اليوم الحالي: ${pertDay} / 15`;
+        renderPert();
+        if (pertDay >= 15) clearInterval(timer);
+      }, 260);
+    });
+
+    selectNode("A");
+  </script>
+</body>
+</html>

@@ -217,13 +217,13 @@ export default function LostFoundPage() {
             />
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto pb-1">
             {STATUS_TABS.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setStatusTab(tab.id)}
-                className={`rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition ${
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition ${
                   statusTab === tab.id
                     ? "border-[var(--primary)] bg-[var(--primary)] text-white"
                     : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"

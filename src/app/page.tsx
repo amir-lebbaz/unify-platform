@@ -28,6 +28,7 @@ import {
 } from "@/lib/roomRadar";
 import { NotificationCard } from "@/components/NotificationCard";
 import { OfflineSnapshotBanner } from "@/components/OfflineSnapshotBanner";
+import { LandingPage } from "@/components/LandingPage";
 import type {
   CampusLocation,
   DayOfWeek,
@@ -63,7 +64,7 @@ function isStudyHoursInLaghouat(): boolean {
 
 export default function HomePage() {
   const router = useRouter();
-  const { profile } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const { notifications, timetables, loading, isOffline, cachedAt } =
     useLiveAcademicData();
 
@@ -204,6 +205,10 @@ export default function HomePage() {
   const nextModuleCode = nextSession
     ? inferModuleCode(nextSession.module_code, nextSession.subject)
     : "algo";
+
+  if (!authLoading && !user) {
+    return <LandingPage />;
+  }
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-28 pt-2 md:pb-12 md:pt-0">

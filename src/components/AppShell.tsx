@@ -51,6 +51,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [unreadCount, setUnreadCount] = useState(0);
 
   const isLoginPage = pathname === "/login";
+  const isWelcomePage = pathname === "/welcome";
+  const isHomeRoute = pathname === "/";
   const isProfessor = profile?.role === "professor";
   const isAdmin = profile?.role === "admin";
   const navTabs = isProfessor ? PROFESSOR_TABS : STUDENT_TABS;
@@ -128,12 +130,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [refreshUnreadCount]);
 
   useEffect(() => {
-    if (!loading && !user && !isLoginPage) {
+    if (!loading && !user && !isLoginPage && !isWelcomePage && !isHomeRoute) {
       router.replace("/login");
     }
-  }, [loading, user, isLoginPage, router]);
+  }, [loading, user, isLoginPage, isWelcomePage, isHomeRoute, router]);
 
-  if (isLoginPage) {
+  if (isLoginPage || isWelcomePage || (isHomeRoute && !loading && !user)) {
     return <>{children}</>;
   }
 
@@ -367,7 +369,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Floating Bottom Dock — strictly 5 core tabs with whitespace-nowrap */}
       <nav
         aria-label="التنقل الرئيسي"
-        className="glass-surface fixed bottom-3 left-3 right-3 z-30 rounded-[20px] border border-[var(--border)] px-2 py-2 backdrop-blur-xl md:hidden print:hidden"
+        className="glass-surface fixed bottom-3 left-3 right-3 z-30 rounded-[20px] border border-[var(--border)] px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden print:hidden"
       >
         <div className="grid grid-cols-5 gap-1">
           {navTabs.map((item) => {
