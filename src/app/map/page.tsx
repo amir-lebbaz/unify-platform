@@ -475,7 +475,7 @@ function CampusMapContent() {
             <button
               type="button"
               onClick={() => {
-                const url = `${CAMPUS_3D_BASE_URL}/?returnUrl=${encodeURIComponent(window.location.href)}`;
+                const url = `${CAMPUS_3D_BASE_URL}/?live=1&returnUrl=${encodeURIComponent(window.location.href)}`;
                 window.location.href = url;
               }}
               className="inline-flex shrink-0 items-center gap-1 rounded-[24px] bg-[var(--primary)] px-3 py-1.5 text-[12px] font-bold text-white transition hover:bg-[var(--primary-hover)]"
@@ -962,7 +962,7 @@ function CampusMapContent() {
               onClick={() => {
                 const focusTarget =
                   selectedLocation.name || selectedLocation.room_code || "";
-                const url = `${CAMPUS_3D_BASE_URL}/?returnUrl=${encodeURIComponent(window.location.href)}&focus=${encodeURIComponent(focusTarget)}`;
+                const url = `${CAMPUS_3D_BASE_URL}/?live=1&returnUrl=${encodeURIComponent(window.location.href)}&focus=${encodeURIComponent(focusTarget)}`;
                 window.location.href = url;
               }}
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[24px] border border-[var(--border)] bg-[var(--primary-light)] px-3 py-2 text-[13px] font-bold text-[var(--text-primary)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"

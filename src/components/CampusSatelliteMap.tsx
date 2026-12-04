@@ -263,7 +263,7 @@ export default function CampusSatelliteMap({
       const currentHref =
         typeof window !== "undefined" ? window.location.href : "";
       const focusTarget = loc.name || loc.room_code || "";
-      const url3d = `${base3dUrl}/?returnUrl=${encodeURIComponent(currentHref)}&focus=${encodeURIComponent(focusTarget)}`;
+      const url3d = `${base3dUrl}/?live=1&returnUrl=${encodeURIComponent(currentHref)}&focus=${encodeURIComponent(focusTarget)}`;
 
       const marker = L.marker([loc.latitude, loc.longitude], { icon });
       marker.bindPopup(
