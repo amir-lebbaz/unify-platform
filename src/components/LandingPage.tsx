@@ -4,15 +4,20 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpLeft,
+  Bell,
   BookOpen,
   Box,
   CalendarDays,
   Compass,
   ExternalLink,
+  FolderGit2,
   MapPin,
   Play,
+  Radio,
+  Search,
   Sparkles,
   Users,
+  WifiOff,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { UnexusLogo } from "@/components/UnexusLogo";
@@ -355,6 +360,141 @@ export function LandingPage() {
               </div>
               <div className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--primary)]">
                 <span>فتح الخزنة</span>
+                <ArrowUpLeft className="h-4 w-4 transition group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+            </Link>
+
+            {/* Bento Card 5: Live Room Radar */}
+            <Link
+              href="/map/rooms"
+              className="group flex flex-col justify-between rounded-[var(--card-radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--card-shadow)] transition hover:border-[var(--primary)] md:col-span-4 sm:p-7"
+            >
+              <div>
+                <div className="mb-5 flex items-center justify-between">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
+                    <Radio className="h-5 w-5" />
+                  </span>
+                  <span className="rounded-full bg-[var(--success-soft)] px-3 py-1 text-[12px] font-bold text-[var(--success)]">
+                    تحديث حي 90 دقيقة
+                  </span>
+                </div>
+                <h3 className="text-[19px] font-bold text-[var(--text-primary)]">
+                  رادار القاعات الحي
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">
+                  اعرف القاعات الشاغرة والمشغولة لحظياً بنبض الطلبة والحصص الملغاة.
+                </p>
+              </div>
+              <div className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--primary)]">
+                <span>فحص القاعات</span>
+                <ArrowUpLeft className="h-4 w-4 transition group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+            </Link>
+
+            {/* Bento Card 6: Student Projects Gallery */}
+            <Link
+              href="/projects"
+              className="group flex flex-col justify-between rounded-[var(--card-radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--card-shadow)] transition hover:border-[var(--primary)] md:col-span-4 sm:p-7"
+            >
+              <div>
+                <div className="mb-5 flex items-center justify-between">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
+                    <FolderGit2 className="h-5 w-5" />
+                  </span>
+                  <span className="rounded-full bg-[var(--primary-light)] px-3 py-1 text-[12px] font-bold text-[var(--primary)]">
+                    معرض القسم
+                  </span>
+                </div>
+                <h3 className="text-[19px] font-bold text-[var(--text-primary)]">
+                  معرض مشاريع الطلبة
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">
+                  استعرض مشاريع طلبة الإعلام الآلي، جرّب المعاينات الحية، وصوّت لأفضل الأعمال.
+                </p>
+              </div>
+              <div className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--primary)]">
+                <span>تصفح المشاريع</span>
+                <ArrowUpLeft className="h-4 w-4 transition group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+            </Link>
+
+            {/* Bento Card 7: Lost & Found */}
+            <Link
+              href="/lost-found"
+              className="group flex flex-col justify-between rounded-[var(--card-radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--card-shadow)] transition hover:border-[var(--primary)] md:col-span-4 sm:p-7"
+            >
+              <div>
+                <div className="mb-5 flex items-center justify-between">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
+                    <Search className="h-5 w-5" />
+                  </span>
+                  <span className="rounded-full bg-[var(--warning-soft)] px-3 py-1 text-[12px] font-bold text-[var(--warning)]">
+                    مطابقة ذكية
+                  </span>
+                </div>
+                <h3 className="text-[19px] font-bold text-[var(--text-primary)]">
+                  المفقودات والموجودات
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">
+                  بلاغات مصنفة مع مطابقة جغرافية ونصية ذكية لتسريع استرجاع الأغراض المفقودة.
+                </p>
+              </div>
+              <div className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--primary)]">
+                <span>تصفح البلاغات</span>
+                <ArrowUpLeft className="h-4 w-4 transition group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+            </Link>
+
+            {/* Bento Card 8: Professor Alerts & Telegram Bridge */}
+            <Link
+              href="/schedule/alerts"
+              className="group flex flex-col justify-between rounded-[var(--card-radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--card-shadow)] transition hover:border-[var(--primary)] md:col-span-6 sm:p-7"
+            >
+              <div>
+                <div className="mb-5 flex items-center justify-between">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
+                    <Bell className="h-5 w-5" />
+                  </span>
+                  <span className="rounded-full bg-[var(--primary-light)] px-3 py-1 text-[12px] font-bold text-[var(--primary)]">
+                    فضاء الأستاذ + تليغرام
+                  </span>
+                </div>
+                <h3 className="text-[20px] font-bold text-[var(--text-primary)]">
+                  الإشعارات الرسمية ومنسّق التعويض
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)] sm:text-[15px]">
+                  تنبيهات الامتحانات وإلغاء الحصص مع أرشيف منظم للطلبة، وأدوات الأساتذة لحجز التعويض والبث لقناة تليغرام.
+                </p>
+              </div>
+              <div className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--primary)]">
+                <span>سجل الإشعارات</span>
+                <ArrowUpLeft className="h-4 w-4 transition group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+            </Link>
+
+            {/* Bento Card 9: Offline-First PWA */}
+            <Link
+              href={primaryHref}
+              className="group flex flex-col justify-between rounded-[var(--card-radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--card-shadow)] transition hover:border-[var(--primary)] md:col-span-6 sm:p-7"
+            >
+              <div>
+                <div className="mb-5 flex items-center justify-between">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
+                    <WifiOff className="h-5 w-5" />
+                  </span>
+                  <span className="rounded-full bg-[var(--success-soft)] px-3 py-1 text-[12px] font-bold text-[var(--success)]">
+                    Offline-First PWA
+                  </span>
+                </div>
+                <h3 className="text-[20px] font-bold text-[var(--text-primary)]">
+                  يعمل داخل المدرجات بدون إنترنت
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)] sm:text-[15px]">
+                  تطبيق ويب تقدمي قابل للتثبيت على الهاتف يحفظ الجداول والإشعارات وقاعات القطب محلياً للوصول الفوري دون شبكة.
+                </p>
+              </div>
+              <div className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--primary)]">
+                <span>ابدأ الاستخدام</span>
                 <ArrowUpLeft className="h-4 w-4 transition group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
             </Link>
