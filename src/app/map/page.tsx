@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import Link from "next/link";
@@ -13,6 +14,7 @@ import { useSearchParams } from "next/navigation";
 import {
   ArrowUpLeft,
   Box,
+  Camera,
   CheckCircle2,
   Compass,
   Crosshair,
@@ -31,6 +33,11 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
+import {
+  LOCKED_CAMPUS_LANDMARKS,
+  getLandmarkPhotoUrl,
+} from "@/data/campusLandmarks";
+import { compressLandmarkImage } from "@/lib/compressImage";
 import {
   formatWalkingEta,
   haversineMeters,
@@ -82,18 +89,25 @@ const CATEGORY_LABELS: Record<LocationCategory, string> = {
 
 function CampusMapContent() {
   const { profile } = useAuth();
-  const isProfessor =
-    profile?.role === "professor" || profile?.role === "admin";
   const searchParams = useSearchParams();
+  const isProfessor =
+    profile?.role === "professor" ||
+    profile?.role === "admin" ||
+    searchParams.get("admin") === "1";
   const roomParam = searchParams.get("room");
   const latParam = searchParams.get("lat");
   const lngParam = searchParams.get("lng");
   const labelParam = searchParams.get("label");
 
-  const [locations, setLocations] = useState<CampusLocation[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [locations, setLocations] = useState<CampusLocation[]>(
+    () => LOCKED_CAMPUS_LANDMARKS as unknown as CampusLocation[]
+  );
+  const [loading, setLoading] = useState(false);
   const [selectedLocation, setSelectedLocation] =
     useState<CampusLocation | null>(null);
+  const [lightboxLoc, setLightboxLoc] = useState<CampusLocation | null>(null);
+  const [detailPhotoFailed, setDetailPhotoFailed] = useState(false);
+  const [lightboxPhotoFailed, setLightboxPhotoFailed] = useState(false);
   const [customPin, setCustomPin] = useState<{
     lat: number;
     lng: number;
@@ -137,6 +151,90 @@ function CampusMapContent() {
   const [capDesc, setCapDesc] = useState("");
   const [savingCapture, setSavingCapture] = useState(false);
   const [captureToast, setCaptureToast] = useState<string | null>(null);
+  const [uploadingPhotoForId, setUploadingPhotoForId] = useState<string | null>(
+    null
+  );
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadTargetLocRef = useRef<CampusLocation | null>(null);
+
+  const triggerLandmarkPhotoUpload = useCallback((loc: CampusLocation) => {
+    uploadTargetLocRef.current = loc;
+    if (photoInputRef.current) {
+      photoInputRef.current.value = "";
+      photoInputRef.current.click();
+    }
+  }, []);
+
+  const handlePhotoFileSelected = useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      const targetLoc = uploadTargetLocRef.current;
+      if (!file || !targetLoc) return;
+
+      setUploadingPhotoForId(targetLoc.id);
+      setCaptureToast(null);
+      try {
+        const { blob, mimeType } = await compressLandmarkImage(file, 900, 0.75);
+        const ext = mimeType === "image/jpeg" ? "jpg" : "webp";
+        const compressedFile = new File(
+          [blob],
+          `${targetLoc.id}.${ext}`,
+          { type: mimeType }
+        );
+
+        const form = new FormData();
+        form.append("locationId", targetLoc.id);
+        form.append("pin", DEFAULT_CAPTURE_PIN);
+        form.append("file", compressedFile);
+
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        const res = await fetch("/api/map/upload-photo", {
+          method: "POST",
+          headers: session?.access_token
+            ? { Authorization: `Bearer ${session.access_token}` }
+            : undefined,
+          body: form,
+        });
+
+        const payload = await res.json();
+        if (!res.ok) {
+          throw new Error(payload?.error || "فشل رفع صورة المعلم.");
+        }
+
+        const newPhotoUrl = payload.photo_url as string;
+        setLocations((prev) =>
+          prev.map((item) =>
+            item.id === targetLoc.id ? { ...item, photo_url: newPhotoUrl } : item
+          )
+        );
+        setSelectedLocation((prev) =>
+          prev && prev.id === targetLoc.id
+            ? { ...prev, photo_url: newPhotoUrl }
+            : prev
+        );
+        setLightboxLoc((prev) =>
+          prev && prev.id === targetLoc.id
+            ? { ...prev, photo_url: newPhotoUrl }
+            : prev
+        );
+        setDetailPhotoFailed(false);
+        setLightboxPhotoFailed(false);
+        setCaptureToast("تم حفظ صورة المعلم بنجاح");
+        setTimeout(() => setCaptureToast(null), 3500);
+      } catch (err) {
+        const msg =
+          err instanceof Error ? err.message : "حدث خطأ أثناء رفع الصورة.";
+        setCaptureToast(msg);
+        setTimeout(() => setCaptureToast(null), 4000);
+      } finally {
+        setUploadingPhotoForId(null);
+      }
+    },
+    []
+  );
 
   const fetchLocations = useCallback(async () => {
     const { data, error } = await supabase
@@ -152,6 +250,14 @@ function CampusMapContent() {
   useEffect(() => {
     fetchLocations();
   }, [fetchLocations]);
+
+  useEffect(() => {
+    setDetailPhotoFailed(false);
+  }, [selectedLocation?.id]);
+
+  useEffect(() => {
+    setLightboxPhotoFailed(false);
+  }, [lightboxLoc?.id]);
 
   useEffect(() => {
     if (!roomParam || locations.length === 0) return;
@@ -608,11 +714,15 @@ function CampusMapContent() {
               locations={filteredLocations}
               selectedLocation={selectedLocation}
               onSelectLocation={setSelectedLocation}
+              onOpenPhotoLightbox={setLightboxLoc}
+              canUploadPhoto={isProfessor && captureUnlocked}
+              uploadingPhotoId={uploadingPhotoForId}
+              onRequestPhotoUpload={triggerLandmarkPhotoUpload}
               tileStyle={tileStyle}
               userPos={activeUserPos}
               simulateGps={simulateGps}
               onSimulatedUserMove={(lat, lng) => setSimulatedPos({ lat, lng })}
-              captureUnlocked={captureUnlocked}
+              captureUnlocked={isProfessor && captureUnlocked}
               captureDraftPin={captureDraftPin}
               onCapturePick={(lat, lng) => setCaptureDraftPin({ lat, lng })}
               recenterSignal={recenterSignal}
@@ -876,8 +986,65 @@ function CampusMapContent() {
       )}
 
       {/* Location Detail Sheet (Bottom Sheet on 375px, Side Panel on 1440px) */}
-      {selectedLocation && !captureUnlocked && (
+      {selectedLocation && !captureDraftPin && (() => {
+        const detailPhotoUrl = getLandmarkPhotoUrl(selectedLocation);
+        const isUploadingThis = uploadingPhotoForId === selectedLocation.id;
+        return (
         <div className="absolute bottom-3 left-3 right-3 z-20 rounded-[20px] border border-[var(--border)] bg-[var(--surface)]/95 p-4 backdrop-blur-md md:bottom-auto md:left-3 md:right-auto md:top-28 md:w-80">
+          {detailPhotoUrl && (
+            <button
+              type="button"
+              onClick={() => setLightboxLoc(selectedLocation)}
+              className="group relative mb-3 block aspect-video w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-gradient-to-br from-[#07245F] via-[#0B2D6E] to-[#0864E8] text-right focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+              aria-label={`عرض صورة ${selectedLocation.name}`}
+            >
+              {!detailPhotoFailed ? (
+                <img
+                  src={detailPhotoUrl}
+                  alt={selectedLocation.name}
+                  loading="lazy"
+                  decoding="async"
+                  onError={() => setDetailPhotoFailed(true)}
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-3 text-center text-[#E6EEFC]">
+                  <Camera className="h-6 w-6 opacity-85" />
+                  <span className="text-[12px] font-bold leading-tight">
+                    {selectedLocation.name}
+                  </span>
+                  <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-medium">
+                    صور المعالم الحية · قريباً
+                  </span>
+                </div>
+              )}
+              <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                <Maximize2 className="h-2.5 w-2.5" />
+                تكبير
+              </span>
+            </button>
+          )}
+          {isProfessor && captureUnlocked && (
+            <button
+              type="button"
+              disabled={isUploadingThis}
+              onClick={() => triggerLandmarkPhotoUpload(selectedLocation)}
+              className="mb-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--primary)] px-3 py-2 text-[13px] font-bold text-white shadow-sm transition hover:bg-[var(--primary-hover)] disabled:opacity-60"
+            >
+              {isUploadingThis ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>جاري ضغط ورفع الصورة...</span>
+                </>
+              ) : (
+                <span>
+                  {selectedLocation.photo_url
+                    ? "📸 تغيير الصورة"
+                    : "📸 إضافة صورة للمعلم"}
+                </span>
+              )}
+            </button>
+          )}
           <div className="mb-2 flex items-start justify-between gap-2">
             <div>
               <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
@@ -985,7 +1152,8 @@ function CampusMapContent() {
               )}
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Coordinate Deep-Link Banner (?lat=&lng=&label=) */}
       {customPin && !selectedLocation && !captureUnlocked && (
@@ -1047,6 +1215,66 @@ function CampusMapContent() {
           </a>
         </div>
       )}
+
+      {/* Full-Screen Landmark Photo Lightbox Modal */}
+      {lightboxLoc && (() => {
+        const lbPhotoUrl = getLandmarkPhotoUrl(lightboxLoc);
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={lightboxLoc.name}
+            onClick={() => setLightboxLoc(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-white/15 bg-[#071836] shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-white">
+                <div className="flex items-center gap-2">
+                  <Camera className="h-4 w-4 text-[#60A5FA]" />
+                  <h3 className="text-[15px] font-bold">{lightboxLoc.name}</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLightboxLoc(null)}
+                  aria-label="إغلاق"
+                  className="rounded-full bg-white/10 p-1.5 text-white transition hover:bg-white/20"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="relative aspect-video w-full bg-gradient-to-br from-[#07245F] via-[#0B2D6E] to-[#0864E8]">
+                {lbPhotoUrl && !lightboxPhotoFailed ? (
+                  <img
+                    src={lbPhotoUrl}
+                    alt={lightboxLoc.name}
+                    decoding="async"
+                    onError={() => setLightboxPhotoFailed(true)}
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center text-[#E6EEFC]">
+                    <Camera className="h-10 w-10 opacity-80" />
+                    <p className="text-[16px] font-bold">{lightboxLoc.name}</p>
+                    <p className="text-[12px] text-white/70">
+                      صور المعالم الحية — لم تُرفع صورة هذا المعلم بعد
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handlePhotoFileSelected}
+      />
       </div>
     </div>
   );

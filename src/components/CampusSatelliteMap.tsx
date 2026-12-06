@@ -9,6 +9,7 @@ import {
   POLE2_CAMPUS_BOUNDS,
   POLE2_CAMPUS_POLYGON,
 } from "@/lib/campusGeo";
+import { getLandmarkPhotoUrl } from "@/data/campusLandmarks";
 import type {
   CampusLocation,
   LocationCategory,
@@ -25,6 +26,10 @@ interface CampusSatelliteMapProps {
   locations: CampusLocation[];
   selectedLocation: CampusLocation | null;
   onSelectLocation: (loc: CampusLocation) => void;
+  onOpenPhotoLightbox?: (loc: CampusLocation) => void;
+  canUploadPhoto?: boolean;
+  uploadingPhotoId?: string | null;
+  onRequestPhotoUpload?: (loc: CampusLocation) => void;
   tileStyle: MapTileStyle;
   userPos: UserPosition | null;
   simulateGps: boolean;
@@ -57,6 +62,10 @@ export default function CampusSatelliteMap({
   locations,
   selectedLocation,
   onSelectLocation,
+  onOpenPhotoLightbox,
+  canUploadPhoto = false,
+  uploadingPhotoId = null,
+  onRequestPhotoUpload,
   tileStyle,
   userPos,
   simulateGps,
@@ -265,20 +274,71 @@ export default function CampusSatelliteMap({
       const focusTarget = loc.name || loc.room_code || "";
       const url3d = `${base3dUrl}/?live=1&returnUrl=${encodeURIComponent(currentHref)}&focus=${encodeURIComponent(focusTarget)}`;
 
+      const photoUrl = getLandmarkPhotoUrl(loc);
+      const photoHtml = photoUrl
+        ? `<div data-landmark-photo="1" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;margin-bottom:8px;cursor:pointer;background:linear-gradient(135deg,#07245F 0%,#0C3B8F 100%);">
+            <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(loc.name)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display='none';if(this.nextElementSibling){this.nextElementSibling.style.display='flex';}" />
+            <div style="display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center;color:#E6EEFC;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              <span style="font-size:11px;font-weight:700;line-height:1.2;">${escapeHtml(loc.name)}</span>
+            </div>
+          </div>`
+        : "";
+
+      const isUploadingThis = uploadingPhotoId === loc.id;
+      const uploadBtnLabel = isUploadingThis
+        ? "جاري ضغط ورفع الصورة..."
+        : loc.photo_url
+          ? "📸 تغيير الصورة"
+          : "📸 إضافة صورة للمعلم";
+      const uploadBtnHtml = canUploadPhoto
+        ? `<button type="button" data-landmark-upload="1" style="margin-top:6px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#0864E8;color:#FFFFFF;border:none;border-radius:24px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">${escapeHtml(uploadBtnLabel)}</button>`
+        : "";
+
       const marker = L.marker([loc.latitude, loc.longitude], { icon });
       marker.bindPopup(
-        `<div dir="rtl" style="font-family:inherit;min-width:160px;text-align:right;">
+        `<div dir="rtl" style="font-family:inherit;min-width:190px;max-width:220px;text-align:right;">
+          ${photoHtml}
           <div style="font-weight:700;color:#07245F;margin-bottom:6px;font-size:13px;">${escapeHtml(loc.name)}</div>
           <a href="${escapeHtml(url3d)}" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#E6EEFC;color:#07245F;border:1px solid #DDE8FA;border-radius:24px;padding:4px 12px;font-size:12px;font-weight:700;text-decoration:none;">معاينة 3D</a>
+          ${uploadBtnHtml}
         </div>`
       );
+      marker.on("popupopen", (ev) => {
+        const el = ev.popup.getElement();
+        const photoBox = el?.querySelector("[data-landmark-photo='1']");
+        if (photoBox && onOpenPhotoLightbox) {
+          photoBox.addEventListener(
+            "click",
+            () => {
+              onOpenPhotoLightbox(loc);
+            },
+            { once: true }
+          );
+        }
+        const uploadBtn = el?.querySelector("[data-landmark-upload='1']");
+        if (uploadBtn && onRequestPhotoUpload) {
+          uploadBtn.addEventListener("click", (clickEv) => {
+            clickEv.stopPropagation();
+            onRequestPhotoUpload(loc);
+          });
+        }
+      });
       marker.on("click", (e) => {
         L.DomEvent.stopPropagation(e);
         onSelectLocation(loc);
       });
       marker.addTo(group);
     });
-  }, [locations, selectedLocation, onSelectLocation]);
+  }, [
+    locations,
+    selectedLocation,
+    onSelectLocation,
+    onOpenPhotoLightbox,
+    canUploadPhoto,
+    uploadingPhotoId,
+    onRequestPhotoUpload,
+  ]);
 
   useEffect(() => {
     const map = mapRef.current;

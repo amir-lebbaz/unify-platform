@@ -36,6 +36,7 @@ export interface CampusLocation {
   longitude: number | null;
   room_code: string | null;
   verified_gps: boolean;
+  photo_url?: string | null;
   updated_at: string | null;
 }
 

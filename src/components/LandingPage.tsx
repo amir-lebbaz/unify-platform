@@ -1,173 +1,124 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpLeft,
-  BellRing,
   BookOpen,
   Box,
-  CalendarClock,
-  CheckCircle2,
+  CalendarDays,
   Compass,
-  FolderKanban,
+  ExternalLink,
   MapPin,
-  Moon,
-  Radio,
-  Search,
-  Send,
-  ShieldCheck,
-  Sun,
-  WifiOff,
+  Play,
+  Sparkles,
+  Users,
 } from "lucide-react";
-import { UnexusLogo } from "@/components/UnexusLogo";
 import { useAuth } from "@/context/AuthContext";
+import { UnexusLogo } from "@/components/UnexusLogo";
 
-const THEME_STORAGE_KEY = "unexus_theme";
+const LAUNCH_FILM_URL = "https://unexus-launch-film.vercel.app/";
 const CAMPUS_3D_BASE_URL = (
   process.env.NEXT_PUBLIC_CAMPUS_3D_URL ||
   "https://pole2-techno-3d-campus.vercel.app"
 ).replace(/\/+$/, "");
 
-type PreviewTab = "schedule" | "radar" | "offline";
+interface TeamMember {
+  name: string;
+  initial: string;
+  role: string;
+}
 
-const PROOF_METRICS = [
-  { value: "43", label: "حصة أسبوعية رسمية" },
-  { value: "4", label: "أفواج L2DD" },
-  { value: "7", label: "مقاييس أكاديمية" },
-  { value: "46", label: "معلماً في خريطة 3D" },
-  { value: "100%", label: "يعمل دون إنترنت داخل المدرجات" },
-];
-
-const HERO_SCHEDULE_SAMPLE = [
+const TEAM_MEMBERS: readonly TeamMember[] = [
   {
-    time: "08:00 – 09:30",
-    type: "Cours",
-    subject: "Algorithmique & Structures de Données 3",
-    room: "Amphi 1",
-    prof: "د. بن يمينة",
-    status: "الآن",
+    name: "أمير لباز",
+    initial: "أ",
+    role: "تطوير المنصة والهندسة البرمجية",
   },
   {
-    time: "09:40 – 11:10",
-    type: "TD",
-    subject: "Architecture des Ordinateurs 2",
-    room: "Salle TD 04",
-    prof: "أ. قاسمي",
-    status: "التالي",
+    name: "ياسين",
+    initial: "ي",
+    role: "الخريطة ثلاثية الأبعاد 3D وجداول L2DD",
   },
   {
-    time: "11:20 – 12:50",
-    type: "TP",
-    subject: "Systèmes d'Information",
-    room: "Labo Info 02",
-    prof: "أ. بوزيدي",
-    status: "مجدول",
+    name: "سراج",
+    initial: "س",
+    role: "الهوية البصرية ونظام ألوان CLARO وتثبيت المعالم",
   },
-];
-
-const RADAR_SAMPLE = [
-  { room: "Amphi 1", zone: "المدرجات", state: "مشغول · محاضرة Algo 3", free: false },
-  { room: "Salle TD 06", zone: "جناح TD", state: "شاغرة الآن حتى 14:00", free: true },
-  { room: "Labo Info 03", zone: "المخابر", state: "شاغرة · حصة ملغاة", free: true },
-  { room: "Salle TD 02", zone: "جناح TD", state: "مشغول · فوج 2", free: false },
+  {
+    name: "الأزهري",
+    initial: "ل",
+    role: "هيكلة المعلومات وإدارة المحتوى واختبار الجودة",
+  },
+  {
+    name: "عبدو",
+    initial: "ع",
+    role: "جمع وتنظيم الموارد الأكاديمية للخزنة",
+  },
 ];
 
 export function LandingPage() {
-  const { user, profile } = useAuth();
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [activeTab, setActiveTab] = useState<PreviewTab>("schedule");
-  const [campus3dHref, setCampus3dHref] = useState(CAMPUS_3D_BASE_URL);
+  const { user } = useAuth();
+  const [filmActive, setFilmActive] = useState(false);
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      const next = saved === "dark" ? "dark" : "light";
-      setTheme(next);
-      document.documentElement.dataset.theme = next;
-    } catch {
-      document.documentElement.dataset.theme = "light";
-    }
-    if (typeof window !== "undefined") {
-      setCampus3dHref(
-        `${CAMPUS_3D_BASE_URL}/?returnUrl=${encodeURIComponent(
-          `${window.location.origin}/map`
-        )}`
-      );
-    }
-  }, []);
+  const primaryHref = user ? "/" : "/login";
+  const campus3dHref = `${CAMPUS_3D_BASE_URL}/?live=1&returnUrl=${encodeURIComponent(
+    typeof window !== "undefined" ? window.location.href : "https://unify-platform-iota.vercel.app/map"
+  )}`;
 
-  const toggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {}
+  const scrollToFilm = () => {
+    const el = document.getElementById("film");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
-  const primaryHref = user
-    ? profile?.role === "professor"
-      ? "/professor/alerts"
-      : "/"
-    : "/login";
-  const primaryLabel = user ? "الذهاب إلى لوحتي" : "دخول المنصة";
-
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
-      {/* 1. Sticky Minimal Header */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--background)]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
-          <Link href="/welcome" className="flex shrink-0 items-center gap-2.5">
+    <div
+      dir="rtl"
+      className="min-h-screen w-full overflow-x-hidden bg-[var(--background)] text-[var(--text-primary)]"
+    >
+      {/* 1. Sleek Sticky Navbar */}
+      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link
+            href="/welcome"
+            className="flex shrink-0 items-center gap-2 focus:outline-none"
+            aria-label="Unexus"
+          >
             <UnexusLogo variant="full" size="sm" />
-            <span className="tabular-nums hidden rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--text-secondary)] sm:inline-flex">
-              L2DD · القطب 2
-            </span>
           </Link>
 
           <nav
-            aria-label="التنقل السريع"
-            className="hidden items-center gap-7 text-[14px] font-medium text-[var(--text-secondary)] md:flex"
+            aria-label="التنقل الرئيسي"
+            className="hidden items-center gap-7 text-[14px] font-semibold text-[var(--text-secondary)] md:flex"
           >
             <a
               href="#features"
-              className="transition-colors hover:text-[var(--text-primary)]"
+              className="transition hover:text-[var(--primary)]"
             >
               المميزات
             </a>
             <a
-              href="#spatial"
-              className="transition-colors hover:text-[var(--text-primary)]"
+              href="#film"
+              className="transition hover:text-[var(--primary)]"
             >
-              الخريطة 3D
+              العرض التقديمي
             </a>
             <a
-              href="#ecosystem"
-              className="transition-colors hover:text-[var(--text-primary)]"
+              href="#team"
+              className="transition hover:text-[var(--primary)]"
             >
-              المقاييس
+              فريق العمل
             </a>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن"}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] transition hover:border-[var(--primary)]"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4 text-[var(--warning)]" />
-              ) : (
-                <Moon className="h-4 w-4 text-[var(--text-secondary)]" />
-              )}
-            </button>
-
+          <div className="flex items-center gap-2">
             <Link
               href={primaryHref}
-              className="cta-sheen inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--primary)] px-4 text-[14px] font-semibold text-white transition hover:bg-[var(--primary-hover)] active:scale-[0.98] sm:px-5"
+              className="inline-flex h-10 items-center gap-1.5 rounded-[var(--button-radius)] bg-[var(--primary)] px-4 text-[13px] font-bold text-white shadow-sm transition hover:bg-[var(--primary-hover)] sm:px-5 sm:text-[14px]"
             >
-              <span>{primaryLabel}</span>
+              <span>{user ? "دخول المنصة" : "تسجيل الدخول"}</span>
               <ArrowUpLeft className="h-4 w-4" />
             </Link>
           </div>
@@ -175,640 +126,305 @@ export function LandingPage() {
       </header>
 
       <main>
-        {/* 2. Above-the-Fold Hero */}
-        <section className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 lg:px-10 lg:pb-20 lg:pt-16">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
-            {/* Editorial Copy Column */}
-            <div className="animate-fade-up space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--text-secondary)]">
-                <span className="h-2 w-2 rounded-full bg-[var(--primary)]" />
-                <span>القطب الجامعي الثاني تيكنو — جامعة عمار ثليجي بالأغواط</span>
-              </div>
-
-              <h1 className="text-[36px] font-bold leading-[1.14] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[48px] lg:text-[56px]">
-                يومك الجامعي في{" "}
-                <span className="text-[var(--primary)]">L2DD</span>
-                <br />
-                واضح، متصل، وموثوق.
-              </h1>
-
-              <p className="max-w-xl text-[16px] leading-[1.7] text-[var(--text-secondary)] sm:text-[18px]">
-                منصة <strong className="font-semibold text-[var(--text-primary)]">Unexus</strong> تجمع
-                جدول التوقيت الرسمي للأفواج الأربعة، رادار القاعات الشاغرة، خريطة القطب 2
-                التفاعلية مع الجولة ثلاثية الأبعاد، ومخزن الدروس — حتى داخل المدرجات دون اتصال.
-              </p>
-
-              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
-                <Link
-                  href={primaryHref}
-                  className="cta-sheen inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--primary)] px-7 text-[15px] font-bold text-white transition hover:bg-[var(--primary-hover)] active:scale-[0.98]"
-                >
-                  <span>{user ? "فتح لوحة الطالب" : "ابدأ الآن — دخول المنصة"}</span>
-                  <ArrowUpLeft className="h-4 w-4" />
-                </Link>
-
-                <a
-                  href={campus3dHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-6 text-[15px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary)]"
-                >
-                  <Box className="h-4 w-4 text-[var(--primary)]" />
-                  <span>جولة القطب 3D</span>
-                </a>
-              </div>
+        {/* 2. High-Impact Hero Section */}
+        <section className="relative mx-auto max-w-6xl px-4 pb-14 pt-14 sm:px-6 sm:pb-20 sm:pt-20">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-[12px] font-semibold text-[var(--text-secondary)] shadow-[var(--card-shadow)] sm:text-[13px]">
+              <Sparkles className="h-3.5 w-3.5 text-[var(--primary)]" />
+              <span>جامعة عمار ثليجي — الأغواط • قطب 2 تيكنو</span>
             </div>
 
-            {/* Interactive Live Product Preview Showcase */}
-            <div className="animate-fade-up rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
-              {/* Top Window Bar & Interactive Switcher */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex h-2.5 w-2.5 rounded-full bg-[var(--success)]" />
-                  <span className="text-[13px] font-bold text-[var(--text-primary)]">
-                    معاينة مباشرة للمنصة
-                  </span>
-                </div>
+            <h1 className="text-[32px] font-extrabold leading-[1.2] tracking-tight text-[var(--text-primary)] sm:text-[48px] lg:text-[54px]">
+              كل ما يحتاجه طالب قطب 2 تيكنو، في منصة واحدة.
+            </h1>
 
-                <div
-                  role="tablist"
-                  aria-label="معاينة مكونات Unexus"
-                  className="flex items-center gap-1 rounded-full bg-[var(--background)] p-1"
-                >
-                  {(
-                    [
-                      { id: "schedule", label: "جدول L2DD" },
-                      { id: "radar", label: "رادار القاعات" },
-                      { id: "offline", label: "وضع الأوفلاين" },
-                    ] as const
-                  ).map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeTab === tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`rounded-full px-3 py-1 text-[12px] font-semibold transition ${
-                        activeTab === tab.id
-                          ? "bg-[var(--primary)] text-white"
-                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+            <p className="mx-auto mt-5 max-w-2xl text-[16px] leading-relaxed text-[var(--text-secondary)] sm:text-[18px]">
+              خرائط القطب الجامعي بدقة 2D و3D، الجداول الزمنية الرسمية لدفعة L2DD،
+              وخزنة الموارد الأكاديمية المنظمة في تجربة موحدة وسريعة.
+            </p>
 
-              {/* Preview Body — Flat typographic rows (no nested cards) */}
-              <div className="mt-4 min-h-[270px]">
-                {activeTab === "schedule" && (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-[13px] text-[var(--text-secondary)]">
-                      <span className="font-semibold text-[var(--text-primary)]">
-                        فوج 1 · الأحد · القطب 2 تيكنو
-                      </span>
-                      <span className="tabular-nums rounded-full bg-[var(--primary-light)] px-2.5 py-0.5 text-[12px] font-bold text-[var(--primary)]">
-                        43 حصة أسبوعية
-                      </span>
-                    </div>
-
-                    <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
-                      {HERO_SCHEDULE_SAMPLE.map((row) => (
-                        <div
-                          key={row.time}
-                          className="flex items-center justify-between gap-3 py-3"
-                        >
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="rounded-md bg-[var(--primary-light)] px-2 py-0.5 text-[11px] font-bold text-[var(--primary)]">
-                                {row.type}
-                              </span>
-                              <span className="tabular-nums text-[12px] font-semibold text-[var(--text-secondary)]">
-                                {row.time}
-                              </span>
-                            </div>
-                            <p
-                              dir="ltr"
-                              className="mt-1 truncate text-right text-[14px] font-bold text-[var(--text-primary)]"
-                            >
-                              {row.subject}
-                            </p>
-                            <p className="text-[12px] text-[var(--text-secondary)]">
-                              {row.prof} ·{" "}
-                              <span dir="ltr" className="tabular-nums font-semibold">
-                                {row.room}
-                              </span>
-                            </p>
-                          </div>
-
-                          <span
-                            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                              row.status === "الآن"
-                                ? "bg-[var(--success-soft)] text-[var(--success)]"
-                                : "bg-[var(--background)] text-[var(--text-secondary)]"
-                            }`}
-                          >
-                            {row.status}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === "radar" && (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-[13px]">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
-                        <Radio className="h-4 w-4 text-[var(--success)]" />
-                        <span>حالة القاعات المباشرة — الآن</span>
-                      </span>
-                      <span className="tabular-nums text-[12px] text-[var(--text-secondary)]">
-                        تحديث لحظي
-                      </span>
-                    </div>
-
-                    <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
-                      {RADAR_SAMPLE.map((r) => (
-                        <div
-                          key={r.room}
-                          className="flex items-center justify-between gap-3 py-3"
-                        >
-                          <div>
-                            <p
-                              dir="ltr"
-                              className="tabular-nums text-right text-[14px] font-bold text-[var(--text-primary)]"
-                            >
-                              {r.room}
-                            </p>
-                            <p className="text-[12px] text-[var(--text-secondary)]">
-                              {r.zone} · {r.state}
-                            </p>
-                          </div>
-                          <span
-                            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                              r.free
-                                ? "bg-[var(--success-soft)] text-[var(--success)]"
-                                : "bg-[var(--warning-soft)] text-[var(--warning)]"
-                            }`}
-                          >
-                            {r.free ? "شاغرة" : "مشغولة"}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === "offline" && (
-                  <div className="flex flex-col justify-between space-y-5 py-2">
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]">
-                        <WifiOff className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <h3 className="text-[16px] font-bold text-[var(--text-primary)]">
-                          ذاكرة محلية فورية داخل المدرجات
-                        </h3>
-                        <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
-                          يتم حفظ جدول الأفواج الأربعة وآخر إشعارات الأساتذة محلياً على
-                          جهازك تلقائياً، لتتصفح توقيتك وقاعاتك حتى عند انقطاع الشبكة.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="divide-y divide-[var(--border)] border-y border-[var(--border)] text-[14px]">
-                      <div className="flex items-center justify-between py-2.5">
-                        <span className="text-[var(--text-secondary)]">توقيت L2DD المخزن</span>
-                        <span className="inline-flex items-center gap-1 font-bold text-[var(--success)]">
-                          <CheckCircle2 className="h-4 w-4" />
-                          <span>43 حصة جاهزة</span>
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between py-2.5">
-                        <span className="text-[var(--text-secondary)]">مقاييس الخزنة</span>
-                        <span className="tabular-nums font-bold text-[var(--text-primary)]">
-                          7 مقاييس + تقدمك المحلي
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between py-2.5">
-                        <span className="text-[var(--text-secondary)]">زمن الاستجابة</span>
-                        <span className="tabular-nums font-bold text-[var(--primary)]">
-                          &lt; 20 ms
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link
+                href={primaryHref}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--button-radius)] bg-[var(--primary)] px-7 text-[15px] font-bold text-white shadow-sm transition hover:bg-[var(--primary-hover)] sm:w-auto"
+              >
+                <span>ابدأ الآن</span>
+                <ArrowUpLeft className="h-4 w-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={scrollToFilm}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--button-radius)] border border-[var(--border)] bg-[var(--surface)] px-7 text-[15px] font-bold text-[var(--text-primary)] shadow-[var(--card-shadow)] transition hover:border-[var(--primary)] hover:text-[var(--primary)] sm:w-auto"
+              >
+                <Play className="h-4 w-4 text-[var(--primary)]" />
+                <span>شاهد العرض التقديمي</span>
+              </button>
             </div>
           </div>
         </section>
 
-        {/* 3. Concrete Problem -> Solution Proof Strip */}
+        {/* 3. Interactive Launch Film Theater */}
         <section
-          aria-label="أرقام المنصة"
-          className="border-y border-[var(--border)] bg-[var(--surface)]"
+          id="film"
+          className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-20 sm:px-6"
         >
-          <div className="mx-auto grid max-w-7xl grid-cols-2 divide-y divide-[var(--border)] px-4 sm:grid-cols-3 sm:px-6 lg:grid-cols-5 lg:divide-x lg:divide-y-0 lg:divide-x-reverse lg:px-10">
-            {PROOF_METRICS.map((m) => (
-              <div key={m.label} className="px-3 py-6 text-center lg:py-7">
-                <div className="tabular-nums text-[28px] font-bold tracking-tight text-[var(--primary)] sm:text-[32px]">
-                  {m.value}
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="text-[12px] font-bold tracking-wide text-[var(--primary)]">
+                العرض التقديمي
+              </span>
+              <h2 className="mt-1 text-[22px] font-bold text-[var(--text-primary)] sm:text-[28px]">
+                نظرة سينمائية على منصة Unexus
+              </h2>
+            </div>
+
+            <a
+              href={LAUNCH_FILM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-[var(--button-radius)] border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-[13px] font-bold text-[var(--text-primary)] shadow-[var(--card-shadow)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+            >
+              <span>فتح في شاشة كاملة ↗</span>
+            </a>
+          </div>
+
+          <div className="relative aspect-video w-full overflow-hidden rounded-[24px] border border-[var(--border)] bg-[#071836] shadow-[var(--glass-shadow)]">
+            {filmActive ? (
+              <iframe
+                src={LAUNCH_FILM_URL}
+                title="Unexus Launch Film"
+                loading="lazy"
+                allowFullScreen
+                allow="autoplay; fullscreen"
+                className="h-full w-full border-0"
+              />
+            ) : (
+              <div className="relative flex h-full w-full flex-col items-center justify-center gap-5 bg-gradient-to-br from-[#07245F] via-[#0B2D6E] to-[#0864E8] p-6 text-center text-white">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-20"
+                  style={{
+                    backgroundImage:
+                      "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.45) 1px, transparent 0)",
+                    backgroundSize: "24px 24px",
+                  }}
+                />
+                <div className="relative z-10 flex flex-col items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setFilmActive(true)}
+                    aria-label="تشغيل العرض التقديمي"
+                    className="group flex h-20 w-20 items-center justify-center rounded-full border border-white/25 bg-white/15 backdrop-blur-md transition duration-300 hover:scale-105 hover:bg-white/25"
+                  >
+                    <Play className="h-8 w-8 translate-x-[-1px] fill-white text-white" />
+                  </button>
+                  <div>
+                    <p className="text-[18px] font-bold sm:text-[22px]">
+                      فيلم الإطلاق التفاعلي — Unexus
+                    </p>
+                    <p className="mt-1 text-[13px] text-white/80 sm:text-[14px]">
+                      اضغط لتشغيل العرض التفاعلي مباشرة داخل الصفحة
+                    </p>
+                  </div>
                 </div>
-                <div className="mt-1 text-[13px] font-medium text-[var(--text-secondary)]">
-                  {m.label}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* 4. Asymmetric Bento Grid — Real Platform Modules */}
+        <section
+          id="features"
+          className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-20 sm:px-6"
+        >
+          <div className="mb-8 max-w-2xl">
+            <span className="text-[12px] font-bold tracking-wide text-[var(--primary)]">
+              المميزات والوحدات الأساسية
+            </span>
+            <h2 className="mt-1 text-[24px] font-bold text-[var(--text-primary)] sm:text-[32px]">
+              بنية رقمية مصممة لطلبة القطب 2 تيكنو
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+            {/* Large Bento Card 1: 2D Map */}
+            <Link
+              href="/map"
+              className="group flex flex-col justify-between rounded-[var(--card-radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--card-shadow)] transition hover:border-[var(--primary)] md:col-span-7 sm:p-7"
+            >
+              <div>
+                <div className="mb-5 flex items-center justify-between">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
+                    <MapPin className="h-5 w-5" />
+                  </span>
+                  <span className="rounded-full bg-[var(--primary-light)] px-3 py-1 text-[12px] font-bold text-[var(--primary)]">
+                    30 معلماً موثقاً
+                  </span>
+                </div>
+                <h3 className="text-[20px] font-bold text-[var(--text-primary)]">
+                  خريطة القطب التفاعلية (2D)
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)] sm:text-[15px]">
+                  30 معلماً موثقاً بإحداثيات GPS حقيقية وصور حية للمباني
+                  والمدرجات، مع حساب مسافة المشي والوصول السريع.
+                </p>
+              </div>
+              <div className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--primary)]">
+                <span>استكشف الخريطة</span>
+                <ArrowUpLeft className="h-4 w-4 transition group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+            </Link>
+
+            {/* Compact Bento Card 2: 3D Walkthrough */}
+            <a
+              href={campus3dHref}
+              className="group flex flex-col justify-between rounded-[var(--card-radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--card-shadow)] transition hover:border-[var(--primary)] md:col-span-5 sm:p-7"
+            >
+              <div>
+                <div className="mb-5 flex items-center justify-between">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
+                    <Box className="h-5 w-5" />
+                  </span>
+                  <span className="rounded-full bg-[var(--success-soft)] px-3 py-1 text-[12px] font-bold text-[var(--success)]">
+                    تواجد مباشر Live
+                  </span>
+                </div>
+                <h3 className="text-[20px] font-bold text-[var(--text-primary)]">
+                  جولة ثلاثية الأبعاد (3D)
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)] sm:text-[15px]">
+                  استكشاف تفاعلي حي لمجسم قطب 2 تيكنو مع دعم التواجد المباشر
+                  والتنقل بين المدرجات والمرافق.
+                </p>
+              </div>
+              <div className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--primary)]">
+                <span>دخول الجولة 3D</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </div>
+            </a>
+
+            {/* Compact Bento Card 3: Official Timetables */}
+            <Link
+              href="/schedule"
+              className="group flex flex-col justify-between rounded-[var(--card-radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--card-shadow)] transition hover:border-[var(--primary)] md:col-span-5 sm:p-7"
+            >
+              <div>
+                <div className="mb-5 flex items-center justify-between">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
+                    <CalendarDays className="h-5 w-5" />
+                  </span>
+                  <span className="rounded-full bg-[var(--primary-light)] px-3 py-1 text-[12px] font-bold text-[var(--primary)]">
+                    أفواج 1 – 4
+                  </span>
+                </div>
+                <h3 className="text-[20px] font-bold text-[var(--text-primary)]">
+                  الجداول الزمنية الرسمية
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)] sm:text-[15px]">
+                  جداول الحصص والأفواج لطلبة L2DD بواجهة واضحة وسريعة مع تصفية
+                  فورية حسب اليوم ونوع الحصة.
+                </p>
+              </div>
+              <div className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--primary)]">
+                <span>عرض التوقيت</span>
+                <ArrowUpLeft className="h-4 w-4 transition group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+            </Link>
+
+            {/* Large Bento Card 4: Study Vault */}
+            <Link
+              href="/vault"
+              className="group flex flex-col justify-between rounded-[var(--card-radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--card-shadow)] transition hover:border-[var(--primary)] md:col-span-7 sm:p-7"
+            >
+              <div>
+                <div className="mb-5 flex items-center justify-between">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--primary-light)] text-[var(--primary)]">
+                    <BookOpen className="h-5 w-5" />
+                  </span>
+                  <span className="rounded-full bg-[var(--primary-light)] px-3 py-1 text-[12px] font-bold text-[var(--primary)]">
+                    7 مقاييس جامعية
+                  </span>
+                </div>
+                <h3 className="text-[20px] font-bold text-[var(--text-primary)]">
+                  خزنة الموارد الأكاديمية
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)] sm:text-[15px]">
+                  دروس، أعمال موجهة وتطبيقية منظمة عبر 7 مقاييس جامعية
+                  (Cours / TD / TP) مع تتبع الإنجاز الشخصي ومصادر الأساتذة.
+                </p>
+              </div>
+              <div className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--primary)]">
+                <span>فتح الخزنة</span>
+                <ArrowUpLeft className="h-4 w-4 transition group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+            </Link>
+          </div>
+        </section>
+
+        {/* 5. Clean Team Credits Section */}
+        <section
+          id="team"
+          className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-20 sm:px-6"
+        >
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-bold tracking-wide text-[var(--primary)]">
+                <Users className="h-3.5 w-3.5" />
+                فريق Unexus
+              </span>
+              <h2 className="mt-1 text-[24px] font-bold text-[var(--text-primary)] sm:text-[32px]">
+                بُني بأيدي طلبة قسم الإعلام الآلي
+              </h2>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {TEAM_MEMBERS.map((member) => (
+              <div
+                key={member.name}
+                className="flex flex-col justify-between rounded-[var(--card-radius)] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--card-shadow)]"
+              >
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--primary-light)] text-[15px] font-extrabold text-[var(--primary)]">
+                  {member.initial}
+                </div>
+                <div>
+                  <h3 className="text-[16px] font-bold text-[var(--text-primary)]">
+                    {member.name}
+                  </h3>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                    {member.role}
+                  </p>
                 </div>
               </div>
             ))}
           </div>
         </section>
-
-        {/* 4. Spatial Intelligence Spotlight (2D Satellite + 3D Campus Integration) */}
-        <section id="spatial" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
-            <div className="space-y-5">
-              <div className="inline-flex items-center gap-2 text-[13px] font-bold text-[var(--primary)]">
-                <Compass className="h-4 w-4" />
-                <span>الذكاء المكاني للقطب 2 تيكنو</span>
-              </div>
-
-              <h2 className="text-[28px] font-bold leading-snug text-[var(--text-primary)] sm:text-[36px]">
-                من الخريطة الفضائية 2D إلى جولة ثلاثية الأبعاد 3D في نقرة واحدة
-              </h2>
-
-              <p className="text-[16px] leading-relaxed text-[var(--text-secondary)]">
-                اعثر على المدرجات، قاعات TD، المخابر والمكتبة بدقة إحداثيات القطب
-                الجامعي الثاني بالأغواط، مع رادار القاعات الشاغرة وروابط انتقال مباشرة
-                إلى مجسم القطب ثلاثي الأبعاد.
-              </p>
-
-              <ul className="space-y-2.5 border-t border-[var(--border)] pt-4 text-[15px] text-[var(--text-primary)]">
-                <li className="flex items-center gap-2.5">
-                  <MapPin className="h-4 w-4 shrink-0 text-[var(--primary)]" />
-                  <span>خريطة 2D مقيدة بحدود القطب 2 مع توجيه فوري للمعالم</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Radio className="h-4 w-4 shrink-0 text-[var(--success)]" />
-                  <span>رادار القاعات الشاغرة حسب التوقيت الفعلي للأفواج</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Box className="h-4 w-4 shrink-0 text-[var(--primary)]" />
-                  <span>جولة 3D تفاعلية تضم 46 معلماً و62 مساراً داخل الحرم</span>
-                </li>
-              </ul>
-
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Link
-                  href="/map"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--primary)] px-6 text-[14px] font-bold text-white transition hover:bg-[var(--primary-hover)]"
-                >
-                  <span>فتح خريطة 2D</span>
-                  <ArrowUpLeft className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/map/rooms"
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 text-[14px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary)]"
-                >
-                  <span>رادار القاعات</span>
-                </Link>
-                <a
-                  href={campus3dHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 text-[14px] font-semibold text-[var(--primary)] transition hover:border-[var(--primary)]"
-                >
-                  <Box className="h-4 w-4" />
-                  <span>دخول الجولة 3D</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Clean Geometric Campus Schematic Visual (no stock photos) */}
-            <div className="rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-6">
-              <div className="flex items-center justify-between border-b border-[var(--border)] pb-3 text-[13px]">
-                <span className="font-bold text-[var(--text-primary)]">
-                  مخطط القطب 2 تيكنو · 33.79°N 2.85°E
-                </span>
-                <span className="tabular-nums rounded-full bg-[var(--primary-light)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--primary)]">
-                  46 معلماً
-                </span>
-              </div>
-
-              <svg
-                viewBox="0 0 480 280"
-                className="mt-4 w-full"
-                role="img"
-                aria-label="مخطط تفاعلي لمعالم القطب الجامعي الثاني"
-              >
-                <rect
-                  x="1"
-                  y="1"
-                  width="478"
-                  height="278"
-                  rx="16"
-                  fill="var(--background)"
-                  stroke="var(--border)"
-                />
-                {/* Campus Pathways */}
-                <path
-                  d="M 60 220 L 180 150 L 310 150 L 410 80 M 180 150 L 140 70 M 310 150 L 350 220"
-                  stroke="var(--border)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                <path
-                  d="M 180 150 L 310 150 L 410 80"
-                  stroke="var(--primary)"
-                  strokeWidth="2.5"
-                  strokeDasharray="6 6"
-                  fill="none"
-                />
-                {/* Landmarks */}
-                <g>
-                  <circle cx="140" cy="70" r="10" fill="var(--primary)" />
-                  <text
-                    x="140"
-                    y="48"
-                    textAnchor="middle"
-                    fill="var(--text-primary)"
-                    fontSize="12"
-                    fontWeight="700"
-                  >
-                    Amphi 1–4
-                  </text>
-                </g>
-                <g>
-                  <circle cx="180" cy="150" r="9" fill="var(--success)" />
-                  <text
-                    x="180"
-                    y="178"
-                    textAnchor="middle"
-                    fill="var(--text-primary)"
-                    fontSize="12"
-                    fontWeight="600"
-                  >
-                    جناح TD
-                  </text>
-                </g>
-                <g>
-                  <circle cx="310" cy="150" r="9" fill="var(--primary)" />
-                  <text
-                    x="310"
-                    y="178"
-                    textAnchor="middle"
-                    fill="var(--text-primary)"
-                    fontSize="12"
-                    fontWeight="600"
-                  >
-                    مخابر الإعلام الآلي
-                  </text>
-                </g>
-                <g>
-                  <circle cx="410" cy="80" r="10" fill="var(--warning)" />
-                  <text
-                    x="410"
-                    y="58"
-                    textAnchor="middle"
-                    fill="var(--text-primary)"
-                    fontSize="12"
-                    fontWeight="700"
-                  >
-                    المكتبة المركزية
-                  </text>
-                </g>
-                <g>
-                  <circle cx="350" cy="220" r="8" fill="var(--text-secondary)" />
-                  <text
-                    x="350"
-                    y="246"
-                    textAnchor="middle"
-                    fill="var(--text-secondary)"
-                    fontSize="12"
-                    fontWeight="600"
-                  >
-                    الإدارة والخدمات
-                  </text>
-                </g>
-              </svg>
-            </div>
-          </div>
-        </section>
-
-        {/* 5. Asymmetric Ecosystem Bento Showcase */}
-        <section
-          id="ecosystem"
-          className="border-t border-[var(--border)] bg-[var(--surface)]/50 py-16 lg:py-24"
-        >
-          <div id="features" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-            <div className="mb-10 max-w-2xl space-y-3">
-              <span className="text-[13px] font-bold text-[var(--primary)]">
-                منظومة متكاملة لطلبة وأساتذة L2DD
-              </span>
-              <h2 className="text-[28px] font-bold leading-snug text-[var(--text-primary)] sm:text-[36px]">
-                كل أداة جامعية في مكانها الصحيح
-              </h2>
-              <p className="text-[16px] text-[var(--text-secondary)]">
-                صُممت كل صفحة لخدمة مسار فعلي داخل القطب الجامعي الثاني، دون تعقيد أو تشتيت.
-              </p>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-12">
-              {/* Wide Feature 1: Schedule + Offline */}
-              <Link
-                href="/schedule"
-                className="group flex flex-col justify-between rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-6 transition hover:border-[var(--primary)] md:col-span-7"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]">
-                      <CalendarClock className="h-5 w-5" />
-                    </div>
-                    <ArrowUpLeft className="h-4 w-4 text-[var(--text-secondary)] transition group-hover:text-[var(--primary)]" />
-                  </div>
-                  <h3 className="text-[20px] font-bold text-[var(--text-primary)]">
-                    الجدول الزمني الرسمي L2DD + الكاش الأوفلاين
-                  </h3>
-                  <p className="text-[15px] text-[var(--text-secondary)]">
-                    43 حصة أسبوعية موزعة على الأفواج 1–4، مع تمييز فوري للحصص الملغاة
-                    والمؤجلة وتنبيهات الأساتذة، متاحة دون اتصال بالإنترنت.
-                  </p>
-                </div>
-                <div className="mt-6 flex flex-wrap gap-2 border-t border-[var(--border)] pt-4 text-[12px] font-semibold text-[var(--text-secondary)]">
-                  <span className="tabular-nums rounded-full bg-[var(--background)] px-3 py-1">
-                    43 حصة
-                  </span>
-                  <span className="rounded-full bg-[var(--background)] px-3 py-1">
-                    Cours · TD · TP
-                  </span>
-                  <span className="rounded-full bg-[var(--background)] px-3 py-1">
-                    دون إنترنت
-                  </span>
-                </div>
-              </Link>
-
-              {/* Feature 2: 7-Module Vault */}
-              <Link
-                href="/vault"
-                className="group flex flex-col justify-between rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-6 transition hover:border-[var(--primary)] md:col-span-5"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]">
-                      <BookOpen className="h-5 w-5" />
-                    </div>
-                    <ArrowUpLeft className="h-4 w-4 text-[var(--text-secondary)] transition group-hover:text-[var(--primary)]" />
-                  </div>
-                  <h3 className="text-[20px] font-bold text-[var(--text-primary)]">
-                    خزنة المقاييس السبعة (Study Vault)
-                  </h3>
-                  <p className="text-[15px] text-[var(--text-secondary)]">
-                    دروس Cours، سلاسل TD، أعمال TP ومؤشر تقدم شخصي لكل مقياس في السداسي الثالث.
-                  </p>
-                </div>
-                <div className="mt-6 flex items-center justify-between border-t border-[var(--border)] pt-4 text-[13px] font-semibold text-[var(--primary)]">
-                  <span>تصفح 7 مقاييس</span>
-                  <span className="tabular-nums">Algo · Archi · SI · MN · Logique · Théorie · English</span>
-                </div>
-              </Link>
-
-              {/* Feature 3: Smart Lost & Found */}
-              <Link
-                href="/lost-found"
-                className="group flex flex-col justify-between rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-6 transition hover:border-[var(--primary)] md:col-span-4"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--warning-soft)] text-[var(--warning)]">
-                      <Search className="h-5 w-5" />
-                    </div>
-                    <ArrowUpLeft className="h-4 w-4 text-[var(--text-secondary)] transition group-hover:text-[var(--primary)]" />
-                  </div>
-                  <h3 className="text-[19px] font-bold text-[var(--text-primary)]">
-                    المفقودات الذكية
-                  </h3>
-                  <p className="text-[15px] text-[var(--text-secondary)]">
-                    مطابقة تلقائية ذكية بالعربية والقرب الجغرافي داخل القطب لاسترجاع
-                    البطاقات والمفاتيح والحواسيب.
-                  </p>
-                </div>
-              </Link>
-
-              {/* Feature 4: Student Projects Hub */}
-              <Link
-                href="/projects"
-                className="group flex flex-col justify-between rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-6 transition hover:border-[var(--primary)] md:col-span-4"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--success-soft)] text-[var(--success)]">
-                      <FolderKanban className="h-5 w-5" />
-                    </div>
-                    <ArrowUpLeft className="h-4 w-4 text-[var(--text-secondary)] transition group-hover:text-[var(--primary)]" />
-                  </div>
-                  <h3 className="text-[19px] font-bold text-[var(--text-primary)]">
-                    معرض مشاريع الطلبة
-                  </h3>
-                  <p className="text-[15px] text-[var(--text-secondary)]">
-                    استعراض مشاريع L2–M2 مع التصويت الأكاديمي، التقنيات المستخدمة، وروابط
-                    GitHub والعروض.
-                  </p>
-                </div>
-              </Link>
-
-              {/* Feature 5: Professor Space + Telegram */}
-              <Link
-                href="/professor/alerts"
-                className="group flex flex-col justify-between rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-6 transition hover:border-[var(--primary)] md:col-span-4"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]">
-                      <Send className="h-5 w-5" />
-                    </div>
-                    <ArrowUpLeft className="h-4 w-4 text-[var(--text-secondary)] transition group-hover:text-[var(--primary)]" />
-                  </div>
-                  <h3 className="text-[19px] font-bold text-[var(--text-primary)]">
-                    فضاء الأستاذ + بث Telegram
-                  </h3>
-                  <p className="text-[15px] text-[var(--text-secondary)]">
-                    إرسال إعلانات فورية للأفواج، حجز القاعات، استيراد الجداول CSV، وبث
-                    مباشر نحو قناة تيليغرام.
-                  </p>
-                </div>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* 6. Final Conversion Band */}
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-7 sm:p-10 lg:flex-row lg:items-center">
-            <div className="max-w-2xl space-y-2">
-              <div className="inline-flex items-center gap-2 text-[13px] font-bold text-[var(--primary)]">
-                <ShieldCheck className="h-4 w-4" />
-                <span>بريد جامعي موثق (@lagh-univ.dz)</span>
-              </div>
-              <h2 className="text-[26px] font-bold text-[var(--text-primary)] sm:text-[32px]">
-                جاهز لتنظيم يومك الدراسي في القطب الثاني؟
-              </h2>
-              <p className="text-[16px] text-[var(--text-secondary)]">
-                سجل الدخول ببريدك الجامعي أو استكشف جولة القطب ثلاثية الأبعاد مباشرة.
-              </p>
-            </div>
-
-            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <Link
-                href={primaryHref}
-                className="cta-sheen inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--primary)] px-7 text-[15px] font-bold text-white transition hover:bg-[var(--primary-hover)]"
-              >
-                <span>{user ? "الانتقال إلى المنصة" : "دخول المنصة الآن"}</span>
-                <ArrowUpLeft className="h-4 w-4" />
-              </Link>
-              <a
-                href={campus3dHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--background)] px-6 text-[15px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary)]"
-              >
-                <Box className="h-4 w-4 text-[var(--primary)]" />
-                <span>جولة 3D</span>
-              </a>
-            </div>
-          </div>
-        </section>
       </main>
 
-      {/* Clean Footer */}
-      <footer className="border-t border-[var(--border)] bg-[var(--surface)] py-10">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-10">
-          <div className="space-y-1">
+      {/* 6. Minimalist Footer */}
+      <footer className="border-t border-[var(--border)] bg-[var(--surface)]/75">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-center sm:flex-row sm:px-6 sm:text-right">
+          <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-4">
             <UnexusLogo variant="full" size="sm" />
-            <p className="text-[13px] text-[var(--text-secondary)]">
-              جامعة عمار ثليجي بالأغواط · قسم الإعلام الآلي L2DD · القطب الجامعي الثاني تيكنو
-            </p>
+            <span className="text-[13px] text-[var(--text-secondary)]">
+              قطب 2 تيكنو — جامعة عمار ثليجي، الأغواط
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-5 text-[14px] font-medium text-[var(--text-secondary)]">
-            <Link href="/login" className="hover:text-[var(--primary)]">
-              دخول المنصة
-            </Link>
-            <Link href="/welcome" className="hover:text-[var(--primary)]">
-              الصفحة التعريفية
-            </Link>
-            <a href="/showcase.html" className="hover:text-[var(--primary)]">
-              عرض المشروع وPERT
-            </a>
-            <a
-              href={campus3dHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[var(--primary)]"
+          <div className="flex items-center gap-5 text-[13px] font-semibold text-[var(--text-secondary)]">
+            <Link
+              href="/login"
+              className="transition hover:text-[var(--primary)]"
             >
-              الخريطة 3D
-            </a>
+              تسجيل الدخول
+            </Link>
+            <Link
+              href="/map"
+              className="inline-flex items-center gap-1 transition hover:text-[var(--primary)]"
+            >
+              <Compass className="h-3.5 w-3.5" />
+              <span>خريطة القطب</span>
+            </Link>
           </div>
         </div>
       </footer>

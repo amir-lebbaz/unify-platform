@@ -52,6 +52,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isLoginPage = pathname === "/login";
   const isWelcomePage = pathname === "/welcome";
+  const isLandingPage = pathname === "/landing";
   const isHomeRoute = pathname === "/";
   const isProfessor = profile?.role === "professor";
   const isAdmin = profile?.role === "admin";
@@ -130,12 +131,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [refreshUnreadCount]);
 
   useEffect(() => {
-    if (!loading && !user && !isLoginPage && !isWelcomePage && !isHomeRoute) {
+    if (
+      !loading &&
+      !user &&
+      !isLoginPage &&
+      !isWelcomePage &&
+      !isLandingPage &&
+      !isHomeRoute
+    ) {
       router.replace("/login");
     }
-  }, [loading, user, isLoginPage, isWelcomePage, isHomeRoute, router]);
+  }, [loading, user, isLoginPage, isWelcomePage, isLandingPage, isHomeRoute, router]);
 
-  if (isLoginPage || isWelcomePage || (isHomeRoute && !loading && !user)) {
+  if (
+    isLoginPage ||
+    isWelcomePage ||
+    isLandingPage ||
+    (isHomeRoute && !loading && !user)
+  ) {
     return <>{children}</>;
   }
 
