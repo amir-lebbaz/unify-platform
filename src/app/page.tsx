@@ -163,19 +163,40 @@ export default function HomePage() {
   }, [timetables, todayDay, profile]);
 
   const nextSession = useMemo(() => {
-    const activeToday = todaySessions.filter((s) => s.status !== "CANCELLED");
-    if (activeToday.length > 0) return activeToday[0];
-    const fallback = timetables.find((s) => {
-      if (s.status === "CANCELLED") return false;
-      if (!profile || profile.role === "professor" || !profile.group_number) {
-        return true;
-      }
-      return (
-        s.group_number === "ALL" || s.group_number === profile.group_number
-      );
-    });
-    return fallback ?? null;
-  }, [todaySessions, timetables, profile]);
+    const nowHHMM = getAlgiersHHMM();
+    const activeToday = todaySessions
+      .filter((s) => s.status !== "CANCELLED")
+      .sort((a, b) => a.start_time.localeCompare(b.start_time));
+    const upcomingToday = activeToday.find((s) => s.end_time > nowHHMM);
+    if (upcomingToday) return upcomingToday;
+
+    // Otherwise find the next upcoming study day's first non-cancelled session
+    const dayOrder: DayOfWeek[] = [
+      "Saturday",
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+    ];
+    const todayIdx = dayOrder.indexOf(todayDay);
+    for (let offset = 1; offset <= dayOrder.length; offset++) {
+      const targetDay = dayOrder[(Math.max(0, todayIdx) + offset) % dayOrder.length];
+      const dayMatches = timetables
+        .filter((s) => {
+          if (s.status === "CANCELLED" || s.day_of_week !== targetDay) return false;
+          if (!profile || profile.role === "professor" || !profile.group_number) {
+            return true;
+          }
+          return (
+            s.group_number === "ALL" || s.group_number === profile.group_number
+          );
+        })
+        .sort((a, b) => a.start_time.localeCompare(b.start_time));
+      if (dayMatches.length > 0) return dayMatches[0];
+    }
+    return null;
+  }, [todaySessions, timetables, todayDay, profile]);
 
   const radarSummary = useMemo(
     () =>

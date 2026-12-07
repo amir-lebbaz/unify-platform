@@ -4,7 +4,7 @@ export type ParsedUniversityEmail =
   | {
       valid: true;
       email: string;
-      domain: "etu.lagh-univ.dz" | "lagh-univ.dz";
+      domain: string;
       role: UserRole;
       fullName: string;
     }
@@ -13,9 +13,6 @@ export type ParsedUniversityEmail =
       email: string;
       error: string;
     };
-
-const STUDENT_DOMAIN = "etu.lagh-univ.dz";
-const PROFESSOR_DOMAIN = "lagh-univ.dz";
 
 function formatNameToken(rawToken: string): string {
   const cleaned = rawToken.replace(/\d+$/g, "").trim();
@@ -28,51 +25,27 @@ function formatNameToken(rawToken: string): string {
 }
 
 /**
- * Pure, deterministic parser for Amar Telidji University of Laghouat emails.
- * Accepts only @etu.lagh-univ.dz (student) and @lagh-univ.dz (professor).
+ * Pure, deterministic parser for user emails.
+ * Accepts @lagh-univ.dz, @etu.lagh-univ.dz, and standard personal emails.
+ * Every new signup strictly defaults to role: "student" (never auto-assigns professor).
  */
 export function parseUniversityEmail(rawEmail: string): ParsedUniversityEmail {
   const normalized = rawEmail.trim().toLowerCase();
 
-  if (!normalized || !normalized.includes("@")) {
+  if (!normalized || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
     return {
       valid: false,
       email: normalized,
-      error: "يرجى إدخال بريد إلكتروني جامعي صحيح.",
+      error: "يرجى إدخال بريد إلكتروني صالح.",
     };
   }
 
-  const parts = normalized.split("@");
-  if (parts.length !== 2) {
-    return {
-      valid: false,
-      email: normalized,
-      error: "صيغة البريد الإلكتروني غير صالحة.",
-    };
-  }
-
-  const [localPart, domain] = parts;
+  const [localPart, domain] = normalized.split("@");
   if (!localPart || !domain) {
     return {
       valid: false,
       email: normalized,
-      error: "يرجى التحقق من اسم المستخدم والنطاق الجامعي.",
-    };
-  }
-
-  let role: UserRole | null = null;
-  if (domain === STUDENT_DOMAIN) {
-    role = "student";
-  } else if (domain === PROFESSOR_DOMAIN) {
-    role = "professor";
-  }
-
-  if (!role) {
-    return {
-      valid: false,
-      email: normalized,
-      error:
-        "عذراً، يُسمح فقط بالبريد الجامعي الرسمي (@etu.lagh-univ.dz للطلبة أو @lagh-univ.dz للأساتذة).",
+      error: "يرجى التحقق من صيغة البريد الإلكتروني.",
     };
   }
 
@@ -81,19 +54,13 @@ export function parseUniversityEmail(rawEmail: string): ParsedUniversityEmail {
     .map(formatNameToken)
     .filter(Boolean);
 
-  if (tokens.length === 0) {
-    return {
-      valid: false,
-      email: normalized,
-      error: "تعذر استخراج الاسم من البريد الجامعي.",
-    };
-  }
+  const fullName = tokens.length > 0 ? tokens.join(" ") : localPart;
 
   return {
     valid: true,
     email: normalized,
-    domain: domain as "etu.lagh-univ.dz" | "lagh-univ.dz",
-    role,
-    fullName: tokens.join(" "),
+    domain,
+    role: "student",
+    fullName,
   };
 }

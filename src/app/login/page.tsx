@@ -21,8 +21,6 @@ import { useAuth } from "@/context/AuthContext";
 import { parseUniversityEmail } from "@/lib/universityAuth";
 import { UnexusLogo } from "@/components/UnexusLogo";
 
-const DEMO_PASSWORD = "UnifyDemo2026!";
-const DEMO_ADMIN_EMAIL = process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL || "";
 const THEME_STORAGE_KEY = "unexus_theme";
 
 function OrbitalAstrolabe({
@@ -136,12 +134,14 @@ export default function LoginPage() {
   const { user, profile, loading, signIn, signUp } = useAuth();
 
   const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [requestedRole, setRequestedRole] = useState<"student" | "professor">(
+    "student"
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
-  const [logoTapCount, setLogoTapCount] = useState(0);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
@@ -167,7 +167,9 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!loading && user && profile) {
-      router.replace(profile.role === "professor" ? "/professor/alerts" : "/");
+      router.replace(
+        profile.role === "professor" ? "/professor/alerts" : "/projects"
+      );
     }
   }, [loading, user, profile, router]);
 
@@ -196,7 +198,7 @@ export default function LoginPage() {
     const res =
       mode === "signin"
         ? await signIn(trimmedEmail, password)
-        : await signUp(trimmedEmail, password);
+        : await signUp(trimmedEmail, password, requestedRole);
 
     setSubmitting(false);
 
@@ -210,19 +212,7 @@ export default function LoginPage() {
       return;
     }
 
-    if (parsed.valid && parsed.role === "professor") {
-      router.replace("/professor/alerts");
-    } else {
-      router.replace("/");
-    }
-  };
-
-  const fillDemo = (demoEmail: string) => {
-    setMode("signin");
-    setEmail(demoEmail);
-    setPassword(DEMO_PASSWORD);
-    setFormError(null);
-    setInfoMsg(null);
+    router.replace("/projects");
   };
 
   const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -269,10 +259,7 @@ export default function LoginPage() {
 
           <OrbitalAstrolabe compact />
 
-          <div
-            onClick={() => setLogoTapCount((c) => c + 1)}
-            className="mt-3 inline-flex cursor-pointer items-center justify-center"
-          >
+          <div className="mt-3 inline-flex items-center justify-center">
             <UnexusLogo size="md" />
           </div>
           <p className="mt-1 text-[13px] font-medium text-[var(--text-secondary)]">
@@ -317,10 +304,7 @@ export default function LoginPage() {
           <div className="glass-card-elevated animate-fade-up rounded-[28px] border border-[var(--border)] p-5 backdrop-blur-2xl sm:p-7">
             {/* Top Bar inside Card */}
             <div className="mb-5 flex items-center justify-between gap-2">
-              <div
-                onClick={() => setLogoTapCount((c) => c + 1)}
-                className="cursor-pointer"
-              >
+              <div>
                 <UnexusLogo size="md" />
               </div>
 
@@ -346,16 +330,6 @@ export default function LoginPage() {
                 </button>
               </div>
             </div>
-
-            {logoTapCount >= 5 && DEMO_ADMIN_EMAIL && (
-              <button
-                type="button"
-                onClick={() => fillDemo(DEMO_ADMIN_EMAIL)}
-                className="mb-4 w-full rounded-[24px] border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-1.5 text-[12px] font-bold text-[var(--danger)]"
-              >
-                دخول سريع: وضع الإدارة
-              </button>
-            )}
 
             {/* Animated Segmented Auth Mode Switcher */}
             <div className="relative mb-6 grid grid-cols-2 rounded-[24px] border border-[var(--border)] bg-[var(--primary-light)] p-1">
@@ -397,7 +371,52 @@ export default function LoginPage() {
               </button>
             </div>
 
+            {profile?.professor_request_status === "pending" && (
+              <div className="mb-4 rounded-[16px] border border-[var(--warning)]/40 bg-[var(--warning-soft)] px-3.5 py-2.5 text-[12px] font-semibold text-[var(--warning)]">
+                طلب تفعيل حساب الأستاذ قيد المراجعة من طرف الإدارة. سيتم تفعيل
+                صلاحياتك فور الموافقة.
+              </div>
+            )}
+
             <form onSubmit={handleSubmit} className="space-y-4">
+              {mode === "signup" && (
+                <div>
+                  <label className="mb-1.5 block text-[13px] font-semibold text-[var(--text-secondary)]">
+                    نوع الحساب المطلوب
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 rounded-[16px] border border-[var(--border)] bg-[var(--primary-light)]/70 p-1">
+                    <button
+                      type="button"
+                      onClick={() => setRequestedRole("student")}
+                      className={`rounded-[12px] py-2 text-[13px] font-bold transition ${
+                        requestedRole === "student"
+                          ? "bg-[var(--primary)] text-white shadow-sm"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      طالب
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRequestedRole("professor")}
+                      className={`rounded-[12px] py-2 text-[13px] font-bold transition ${
+                        requestedRole === "professor"
+                          ? "bg-[var(--primary)] text-white shadow-sm"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      أستاذ
+                    </button>
+                  </div>
+                  {requestedRole === "professor" && (
+                    <p className="mt-1.5 text-[11px] font-medium text-[var(--warning)]">
+                      سيتم إنشاء الحساب مبدئياً بصلاحيات طالب إلى غاية موافقة
+                      الإدارة على طلب الأستاذ.
+                    </p>
+                  )}
+                </div>
+              )}
+
               {/* Email Input */}
               <div>
                 <label
@@ -525,47 +544,12 @@ export default function LoginPage() {
                   <span className="rounded-full bg-[var(--primary-light)] px-2.5 py-0.5 font-semibold text-[var(--primary)]">
                     @etu.lagh-univ.dz
                   </span>
-                  <span className="rounded-full bg-[var(--success-soft)] px-2.5 py-0.5 font-semibold text-[var(--success)]">
+                  <span className="rounded-full bg-[var(--primary-light)] px-2.5 py-0.5 font-semibold text-[var(--primary)]">
                     @lagh-univ.dz
                   </span>
-                </div>
-              </div>
-
-              <div>
-                <p className="mb-2 text-[12px] font-semibold text-[var(--text-secondary)]">
-                  حسابات العرض التجريبية (Demo)
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => fillDemo("amir.lebbaz@etu.lagh-univ.dz")}
-                    className="rounded-[16px] border border-[var(--border)] bg-[var(--primary-light)]/75 px-3 py-2.5 text-right transition hover:border-[var(--primary)] active:scale-[0.985]"
-                  >
-                    <div className="text-[12px] font-bold text-[var(--text-primary)]">
-                      حساب طالب (فوج 2)
-                    </div>
-                    <div
-                      dir="ltr"
-                      className="truncate text-[11px] text-[var(--primary)]"
-                    >
-                      amir.lebbaz@etu...
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fillDemo("k.benali@lagh-univ.dz")}
-                    className="rounded-[16px] border border-[var(--border)] bg-[var(--primary-light)]/75 px-3 py-2.5 text-right transition hover:border-[var(--success)] active:scale-[0.985]"
-                  >
-                    <div className="text-[12px] font-bold text-[var(--text-primary)]">
-                      حساب أستاذ مقياس ✓
-                    </div>
-                    <div
-                      dir="ltr"
-                      className="truncate text-[11px] text-[var(--success)]"
-                    >
-                      k.benali@lagh-univ.dz
-                    </div>
-                  </button>
+                  <span className="rounded-full bg-[var(--success-soft)] px-2.5 py-0.5 font-semibold text-[var(--success)]">
+                    @gmail.com
+                  </span>
                 </div>
               </div>
             </div>

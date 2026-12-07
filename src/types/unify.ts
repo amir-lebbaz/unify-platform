@@ -1,4 +1,5 @@
 export type UserRole = "student" | "professor" | "admin";
+export type ProfessorRequestStatus = "none" | "pending" | "approved" | "rejected";
 export type GroupNumber = "1" | "2" | "3" | "4";
 export type TargetGroup = "1" | "2" | "3" | "4" | "ALL";
 
@@ -45,6 +46,7 @@ export interface UnifyProfile {
   email: string;
   full_name: string;
   role: UserRole;
+  professor_request_status?: ProfessorRequestStatus | null;
   group_number: GroupNumber | null;
   created_at: string;
 }

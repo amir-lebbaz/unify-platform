@@ -15,12 +15,20 @@ import {
   MapPin,
   Moon,
   Search,
+  Sparkles,
   Sun,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { GroupSelectorModal } from "@/components/GroupSelectorModal";
 import { UnexusLogo } from "@/components/UnexusLogo";
+import { PageLockedScreen } from "@/components/PageLockedScreen";
+import { PageVisibilityModal } from "@/components/PageVisibilityModal";
+import {
+  DEFAULT_PRE_LAUNCH_FLAGS,
+  resolvePageKey,
+  type PageVisibilityFlags,
+} from "@/lib/pageVisibility";
 import type { GroupNumber } from "@/types/unify";
 
 const STUDENT_TABS = [
@@ -49,6 +57,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [unreadCount, setUnreadCount] = useState(0);
+  const [pageFlags, setPageFlags] = useState<PageVisibilityFlags>(
+    DEFAULT_PRE_LAUNCH_FLAGS
+  );
+  const [flagsModalOpen, setFlagsModalOpen] = useState(false);
 
   const isLoginPage = pathname === "/login";
   const isWelcomePage = pathname === "/welcome";
@@ -68,6 +80,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       document.documentElement.dataset.theme = "light";
     }
   }, []);
+
+  useEffect(() => {
+    fetch("/api/settings/page-visibility", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.flags) setPageFlags(d.flags as PageVisibilityFlags);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSavePageFlags = async (next: PageVisibilityFlags) => {
+    setPageFlags(next);
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    const res = await fetch("/api/settings/page-visibility", {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        ...(session?.access_token
+          ? { Authorization: `Bearer ${session.access_token}` }
+          : {}),
+      },
+      body: JSON.stringify({ flags: next }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.flags) setPageFlags(data.flags as PageVisibilityFlags);
+    }
+  };
 
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
@@ -217,6 +259,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
               );
             })}
+            <Link
+              href="/showcase"
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[24px] px-3.5 py-1.5 text-[13px] font-medium transition ${
+                pathname.startsWith("/showcase")
+                  ? "bg-[var(--primary)] font-bold text-white shadow-sm"
+                  : "text-[var(--text-secondary)] hover:bg-[var(--primary-light)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              <span>معرض المشاريع</span>
+            </Link>
           </nav>
 
           {/* Right Controls: Theme Toggle, Student Bell, Role/Group Pill, Identity, Logout */}
@@ -252,9 +305,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
 
             {isAdmin && (
-              <span className="rounded-full border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-1 text-[12px] font-bold text-[var(--danger)]">
-                وضع الإدارة
-              </span>
+              <button
+                type="button"
+                onClick={() => setFlagsModalOpen(true)}
+                title="التحكم في ظهور الصفحات (Feature Flags)"
+                className="rounded-full border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-1 text-[12px] font-bold text-[var(--danger)] transition hover:opacity-90"
+              >
+                وضع الإدارة ⚙
+              </button>
             )}
 
             {isProfessor ? (
@@ -341,9 +399,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
 
             {isAdmin && (
-              <span className="whitespace-nowrap rounded-full bg-[var(--danger-soft)] px-2 py-1 text-[11px] font-bold text-[var(--danger)]">
-                إدارة
-              </span>
+              <button
+                type="button"
+                onClick={() => setFlagsModalOpen(true)}
+                className="whitespace-nowrap rounded-full bg-[var(--danger-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--danger)]"
+              >
+                إدارة ⚙
+              </button>
             )}
 
             {isProfessor ? (
@@ -376,8 +438,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Area with Safe Top/Bottom Clearance */}
       <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 sm:px-6 md:pb-12 md:pt-24">
-        {children}
+        {profile?.professor_request_status === "pending" &&
+          profile?.role === "student" && (
+            <div className="mb-4 rounded-[16px] border border-[var(--warning)]/40 bg-[var(--warning-soft)] px-4 py-3 text-[13px] font-semibold text-[var(--warning)] print:hidden">
+              طلب تفعيل حساب الأستاذ قيد المراجعة من طرف الإدارة. سيتم تفعيل
+              صلاحياتك فور الموافقة.
+            </div>
+          )}
+        {(() => {
+          const pageKey = resolvePageKey(pathname);
+          if (!isAdmin && pageKey && !pageFlags[pageKey]) {
+            return <PageLockedScreen />;
+          }
+          return children;
+        })()}
       </main>
+
+      {isAdmin && (
+        <PageVisibilityModal
+          open={flagsModalOpen}
+          onClose={() => setFlagsModalOpen(false)}
+          flags={pageFlags}
+          onSaveFlags={handleSavePageFlags}
+        />
+      )}
 
       {/* Mobile Floating Bottom Dock — strictly 5 core tabs with whitespace-nowrap */}
       <nav

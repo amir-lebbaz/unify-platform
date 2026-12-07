@@ -22,7 +22,11 @@ interface AuthContextValue {
   profile: UnifyProfile | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<AuthActionResult>;
-  signUp: (email: string, password: string) => Promise<AuthActionResult>;
+  signUp: (
+    email: string,
+    password: string,
+    requestedRole?: "student" | "professor"
+  ) => Promise<AuthActionResult>;
   signOut: () => Promise<void>;
   updateGroup: (group: GroupNumber) => Promise<AuthActionResult>;
   refreshProfile: () => Promise<void>;
@@ -57,11 +61,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return null;
       }
 
+      const metaStatus = authUser.user_metadata?.professor_request_status;
+      const requestStatus =
+        metaStatus === "pending" ? "pending" : "none";
+
       const newProfile: Omit<UnifyProfile, "created_at"> = {
         id: authUser.id,
         email: parsed.email,
         full_name: parsed.fullName,
-        role: parsed.role,
+        role: "student",
+        professor_request_status: requestStatus,
         group_number: null,
       };
 
@@ -73,7 +82,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (insertError) {
         console.error("Error creating unify_profiles:", insertError.message);
-        return null;
+        // Safe fallback if professor_request_status column does not exist yet
+        const baseProfile = {
+          id: authUser.id,
+          email: parsed.email,
+          full_name: parsed.fullName,
+          role: "student" as const,
+          group_number: null,
+        };
+        const { data: retryData, error: retryError } = await supabase
+          .from("unify_profiles")
+          .upsert(baseProfile, { onConflict: "id" })
+          .select("*")
+          .single();
+        if (retryError) {
+          console.error("Retry creating unify_profiles failed:", retryError.message);
+          return null;
+        }
+        return retryData as UnifyProfile;
       }
 
       return inserted as UnifyProfile;
@@ -158,11 +184,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (error.message.toLowerCase().includes("email not confirmed")) {
           return {
             error:
-              "الحساب بانتظار تأكيد البريد الإلكتروني في إعدادات Supabase، أو استخدم حسابات العرض التجريبية الجاهزة.",
+              "الحساب بانتظار تأكيد البريد الإلكتروني في إعدادات Supabase.",
           };
         }
         return {
-          error: "بيانات الدخول غير صحيحة. تحقق من البريد الجامعي وكلمة المرور.",
+          error: "بيانات الدخول غير صحيحة. تحقق من البريد الإلكتروني وكلمة المرور.",
         };
       }
 
@@ -177,7 +203,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signUp = useCallback(
-    async (email: string, password: string): Promise<AuthActionResult> => {
+    async (
+      email: string,
+      password: string,
+      requestedRole: "student" | "professor" = "student"
+    ): Promise<AuthActionResult> => {
       const parsed = parseUniversityEmail(email);
       if (!parsed.valid) {
         return { error: parsed.error };
@@ -187,13 +217,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return { error: "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل." };
       }
 
+      const professorRequestStatus =
+        requestedRole === "professor" ? "pending" : "none";
+
       const { data, error } = await supabase.auth.signUp({
         email: parsed.email,
         password,
         options: {
           data: {
             full_name: parsed.fullName,
-            role: parsed.role,
+            role: "student",
+            professor_request_status: professorRequestStatus,
           },
         },
       });
@@ -207,7 +241,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return {
           needsConfirmation: true,
           error:
-            "تم إنشاء الحساب! يتطلب المشروع حالياً تأكيد البريد الإلكتروني عبر الرابط المرسل، أو يمكنك الدخول مباشرة بحسابات العرض التجريبية.",
+            "تم إنشاء الحساب! يرجى تأكيد البريد الإلكتروني عبر الرابط المرسل إلى بريدك.",
         };
       }
 
@@ -222,6 +256,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    try {
+      await fetch("/api/projects/professor-auth", { method: "DELETE" });
+    } catch {}
     await supabase.auth.signOut();
     setUser(null);
     setProfile(null);

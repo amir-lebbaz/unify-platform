@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جدول التوقيت الأسبوعي — L2DD</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Amiri (crisp academic Arabic) & Cairo (clean UI controls) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-pdf: 'Amiri', 'Times New Roman', Georgia, serif;
+      --font-ui: 'Cairo', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: #f4f4f5;
+      color: #000000;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Crisp White Document Sheet */
+    .document-sheet {
+      background-color: #ffffff;
+      border: 1px solid #d4d4d8;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Exact PDF Timetable Table — ZERO OVERLAP GUARANTEE */
+    table.l2dd-table {
+      width: 100%;
+      min-width: 1020px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      direction: rtl;
+      font-family: var(--font-pdf);
+      color: #000000;
+      background-color: #ffffff;
+    }
+
+    table.l2dd-table th,
+    table.l2dd-table td {
+      border: 1px solid #000000;
+      border-radius: 0 !important;
+      padding: 0;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    /* Header Row */
+    table.l2dd-table thead th {
+      background-color: #d9d9d9;
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.35;
+      height: 62px;
+      padding: 6px 4px;
+    }
+
+    table.l2dd-table thead th.corner-green {
+      background-color: #4ead33;
+      padding: 0;
+      width: 90px;
+    }
+
+    /* Day Column */
+    table.l2dd-table tbody td.day-cell {
+      background-color: #ffffff;
+      font-weight: 700;
+      font-size: 18px;
+      vertical-align: top;
+      padding: 10px 4px;
+      width: 90px;
+    }
+
+    /* Empty Cells */
+    table.l2dd-table tbody td.empty-cell {
+      background-color: #ffffff;
+    }
+
+    /* Single-group row height */
+    table.l2dd-table.single-mode tbody tr {
+      height: 106px;
+    }
+
+    /* Full-audit mode row height */
+    table.l2dd-table.full-mode tbody tr.sub-row {
+      height: 44px;
+    }
+    table.l2dd-table.full-mode tbody tr.sat-row {
+      height: 106px;
+    }
+
+    /* Interactive Filled Cells */
+    table.l2dd-table tbody td.module-cell {
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.2s ease, filter 0.15s ease;
+    }
+
+    table.l2dd-table tbody td.module-cell:hover {
+      box-shadow: inset 0 0 0 2px #000000;
+    }
+
+    table.l2dd-table tbody td.module-cell.dimmed {
+      opacity: 0.2;
+      filter: grayscale(45%);
+    }
+
+    /* FLEXBOX CELL LAYOUT — NO POSITION ABSOLUTE, ZERO OVERLAP */
+    .cell-cours-flex {
+      width: 100%;
+      height: 100%;
+      min-height: 104px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 4px;
+      padding: 6px 6px 8px 6px;
+    }
+
+    .cell-group-flex {
+      width: 100%;
+      height: 100%;
+      min-height: 104px;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+    }
+
+    .group-strip {
+      width: 34px;
+      min-width: 34px;
+      background-color: #ffffff;
+      border-left: 1px solid #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-pdf);
+      font-weight: 700;
+      font-size: 16px;
+      color: #000000;
+    }
+
+    .cell-colored-flex {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 4px;
+      padding: 6px 6px 8px 6px;
+      min-width: 0;
+    }
+
+    /* Full-Audit Mode Compact Cell (Flexbox, Zero Overlap) */
+    .full-sub-flex {
+      width: 100%;
+      height: 100%;
+      min-height: 42px;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+    }
+
+    .full-group-strip {
+      width: 30px;
+      min-width: 30px;
+      background-color: #ffffff;
+      border-left: 1px solid #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-pdf);
+      font-weight: 700;
+      font-size: 14px;
+      color: #000000;
+    }
+
+    .full-colored-content {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 3px 5px;
+      min-width: 0;
+    }
+
+    .full-text-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    /* Badge Row inside Flexbox (Never Overlaps Text) */
+    .badge-row {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .cell-body-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    /* Authentic PDF Typography inside Cells */
+    .pdf-line-fr {
+      font-family: 'Times New Roman', Georgia, serif;
+      font-weight: 700;
+      font-style: italic;
+      font-size: 15px;
+      line-height: 1.2;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: block;
+      word-break: break-word;
+    }
+
+    .pdf-line-fr.no-italic {
+      font-style: normal;
+    }
+
+    .pdf-line-ar {
+      font-family: var(--font-pdf);
+      font-weight: 700;
+      font-style: italic;
+      font-size: 16.5px;
+      line-height: 1.2;
+      display: block;
+    }
+
+    .pdf-line-ar.no-italic {
+      font-style: normal;
+    }
+
+    .full-text-stack .pdf-line-fr {
+      font-size: 12.5px;
+      line-height: 1.15;
+    }
+
+    .full-text-stack .pdf-line-ar {
+      font-size: 13.5px;
+      line-height: 1.15;
+    }
+
+    /* Sharp High-Contrast Session Type Badges (Flow-based, NOT absolute) */
+    .session-badge {
+      display: inline-block;
+      font-family: var(--font-ui);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      line-height: 1;
+      padding: 3px 5px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .badge-cours {
+      background-color: #000000;
+      color: #ffffff;
+      border: 1px solid #000000;
+    }
+
+    .badge-td {
+      background-color: #ffffff;
+      color: #000000;
+      border: 1.5px solid #000000;
+    }
+
+    .badge-tp {
+      background-color: #1e293b;
+      color: #ffffff;
+      border: 1px solid #000000;
+    }
+
+    /* FLIP Morphing Overlay */
+    #morph-overlay {
+      position: fixed;
+      z-index: 50;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      will-change: top, left, width, height, opacity;
+      transition:
+        top 340ms cubic-bezier(0.22, 1, 0.36, 1),
+        left 340ms cubic-bezier(0.22, 1, 0.36, 1),
+        width 340ms cubic-bezier(0.22, 1, 0.36, 1),
+        height 340ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease;
+    }
+
+    #morph-overlay.active {
+      pointer-events: auto;
+      opacity: 1;
+    }
+
+    #module-page-shell {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 200ms ease 120ms, transform 220ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+      height: 100%;
+      overflow-y: auto;
+      background-color: #f4f4f5;
+    }
+
+    #morph-overlay.expanded #module-page-shell {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Print Styling (Exact Landscape PDF) */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .document-sheet {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      table.l2dd-table {
+        min-width: 100% !important;
+        width: 100% !important;
+      }
+      table.l2dd-table tbody td.module-cell.dimmed {
+        opacity: 1 !important;
+        filter: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Minimal Clean Header Toolbar -->
+  <header class="no-print bg-white border-b border-black/15 sticky top-0 z-30">
+    <div class="max-w-[1320px] mx-auto px-4 py-2.5 flex flex-col lg:flex-row items-center justify-between gap-3">
+      <!-- Title -->
+      <div class="flex items-center gap-2.5">
+        <span class="inline-block w-3.5 h-7 bg-[#4ead33] border border-black"></span>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-black leading-tight">جدول التوقيت الأسبوعي — L2DD</h1>
+          <p class="text-[11px] text-zinc-600 font-semibold">مطابق 100% للجدول الرسمي • اضغط على أي مادة للدخول إلى صفحتها</p>
+        </div>
+      </div>
+
+      <!-- Group Switcher + Full Audit Mode -->
+      <div class="flex flex-wrap items-center justify-center border border-black bg-white" role="tablist" aria-label="اختيار الفوج">
+        <button data-group="1" class="group-btn px-3 py-1.5 text-xs sm:text-sm font-bold border-l border-black cursor-pointer transition-colors">فوج 1 (ف1)</button>
+        <button data-group="2" class="group-btn px-3 py-1.5 text-xs sm:text-sm font-bold border-l border-black cursor-pointer transition-colors">فوج 2 (ف2)</button>
+        <button data-group="3" class="group-btn px-3 py-1.5 text-xs sm:text-sm font-bold border-l border-black cursor-pointer transition-colors">فوج 3 (ف3)</button>
+        <button data-group="4" class="group-btn px-3 py-1.5 text-xs sm:text-sm font-bold border-l border-black cursor-pointer transition-colors">فوج 4 (ف4)</button>
+        <button data-group="all" class="group-btn px-3 py-1.5 text-xs sm:text-sm font-bold cursor-pointer transition-colors">الجدول الكامل (ف1–ف4)</button>
+      </div>
+
+      <!-- Print / PDF Button -->
+      <button id="print-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-black hover:bg-zinc-800 text-white text-xs sm:text-sm font-bold border border-black cursor-pointer transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>طباعة / PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Document Workspace -->
+  <main class="flex-1 max-w-[1320px] w-full mx-auto px-3 sm:px-5 py-5">
+
+    <!-- Filter & Verified Count Info Bar -->
+    <div class="no-print mb-3 flex flex-wrap items-center justify-between gap-2 bg-white border border-zinc-300 px-3.5 py-2">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <span class="text-zinc-600 ml-1">تصفية الحصص:</span>
+        <button data-filter="all" class="filter-btn px-2.5 py-1 border border-black bg-black text-white cursor-pointer transition-colors">الكل</button>
+        <button data-filter="Cours" class="filter-btn inline-flex items-center gap-1.5 px-2.5 py-1 border border-zinc-300 bg-white text-black hover:border-black cursor-pointer transition-colors">
+          <span class="inline-block px-1.5 py-0.5 text-[9.5px] font-extrabold bg-black text-white leading-none">COURS</span>
+          <span>محاضرة</span>
+        </button>
+        <button data-filter="TD" class="filter-btn inline-flex items-center gap-1.5 px-2.5 py-1 border border-zinc-300 bg-white text-black hover:border-black cursor-pointer transition-colors">
+          <span class="inline-block px-1.5 py-0.5 text-[9.5px] font-extrabold bg-white text-black border border-black leading-none">TD</span>
+          <span>أعمال موجهة</span>
+        </button>
+        <button data-filter="TP" class="filter-btn inline-flex items-center gap-1.5 px-2.5 py-1 border border-zinc-300 bg-white text-black hover:border-black cursor-pointer transition-colors">
+          <span class="inline-block px-1.5 py-0.5 text-[9.5px] font-extrabold bg-[#1e293b] text-white leading-none">TP</span>
+          <span>أعمال تطبيقية</span>
+        </button>
+      </div>
+
+      <!-- Verified Session Count -->
+      <div class="flex items-center gap-2 text-xs font-bold text-black bg-zinc-100 border border-zinc-300 px-2.5 py-1" id="verified-stats-bar">
+        16 حصة: 7 Cours • 6 TD • 3 TP
+      </div>
+    </div>
+
+    <!-- Exact White Sheet Containing Timetable -->
+    <div class="document-sheet p-3 sm:p-5 overflow-x-auto">
+      <table class="l2dd-table single-mode" id="timetable">
+        <thead>
+          <tr>
+            <th class="corner-green" aria-label="الأيام"></th>
+            <th>الحصة الأولى<br />08سا00 – 09سا 25</th>
+            <th>الحصة الثانية<br />09سا35 – 11سا 00</th>
+            <th>الحصة الثالثة<br />11سا10 – 12سا 35</th>
+            <th>الحصة الرابعة<br />12سا45 – 14سا 10</th>
+            <th>الحصة الخامسة<br />14سا20 – 15سا 55</th>
+          </tr>
+        </thead>
+        <tbody id="timetable-body">
+          <!-- Rendered dynamically -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- FLIP Morphing Fullscreen Overlay for Module Page -->
+  <div id="morph-overlay" aria-hidden="true">
+    <div id="module-page-shell">
+      <!-- Module Header Banner -->
+      <div id="module-banner" class="border-b-2 border-black">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <button id="back-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white hover:bg-zinc-100 text-black text-xs sm:text-sm font-extrabold border border-black cursor-pointer transition-colors">
+                <span>→</span>
+                <span>العودة للجدول</span>
+              </button>
+              <div>
+                <h2 id="mod-name-fr" class="text-lg sm:text-2xl font-bold text-black leading-tight" style="font-family: 'Times New Roman', Georgia, serif;" dir="ltr"></h2>
+                <p id="mod-name-ar" class="text-xs sm:text-sm font-bold text-black/80"></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="mod-group-tag" class="px-3 py-1 bg-black text-white text-xs font-extrabold border border-black">فوج 2 (ف2)</span>
+            </div>
+          </div>
+
+          <!-- Weekly Sessions Summary Strip for Active Group -->
+          <div id="mod-sessions-strip" class="mt-3.5 flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Module Tabs Bar -->
+      <div class="bg-white border-b border-black/20 sticky top-0 z-20">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto">
+          <button data-tab="Cours" class="mod-tab-btn px-4 py-3 text-xs sm:text-sm font-extrabold border-b-2 whitespace-nowrap cursor-pointer transition-colors">
+            Cours (المحاضرات) <span class="tab-count text-[11px] opacity-75 mr-1"></span>
+          </button>
+          <button data-tab="TD" class="mod-tab-btn px-4 py-3 text-xs sm:text-sm font-extrabold border-b-2 whitespace-nowrap cursor-pointer transition-colors">
+            TD (الأعمال الموجهة) <span class="tab-count text-[11px] opacity-75 mr-1"></span>
+          </button>
+          <button data-tab="TP" class="mod-tab-btn px-4 py-3 text-xs sm:text-sm font-extrabold border-b-2 whitespace-nowrap cursor-pointer transition-colors">
+            TP (الأعمال التطبيقية) <span class="tab-count text-[11px] opacity-75 mr-1"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Module Workspace Content -->
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+        <!-- Notice Banner if Module has no TD or no TP -->
+        <div id="component-unavailable-banner" class="hidden bg-amber-50 border border-amber-600 p-4 text-sm font-bold text-amber-900"></div>
+
+        <!-- Progress Overview & Add Button -->
+        <div id="progress-card" class="bg-white border border-black p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex-1 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-black">
+              <span>تقدم المراجعة في هذا القسم</span>
+              <span id="tab-progress-text">0% (0/0)</span>
+            </div>
+            <div class="w-full h-2.5 bg-zinc-200 border border-black/30 overflow-hidden">
+              <div id="tab-progress-bar" class="h-full bg-black transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <div class="text-[11px] font-semibold text-zinc-600" id="module-overall-progress">التقدم الكلي في المادة: 0%</div>
+          </div>
+          <button id="toggle-add-btn" class="px-4 py-2 bg-black hover:bg-zinc-800 text-white text-xs sm:text-sm font-bold border border-black cursor-pointer transition-colors shrink-0">
+            + إضافة ملف / عنصر جديد
+          </button>
+        </div>
+
+        <!-- Inline Add Item Form -->
+        <form id="add-item-form" class="hidden bg-white border border-black p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-black">إضافة عنصر جديد إلى هذا القسم</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-black mb-1">العنوان *</label>
+              <input id="input-title" type="text" required placeholder="مثال: ملخص الفصل 2 أو حل سلسلة TD 01" class="w-full px-3 py-2 border border-black text-sm focus:outline-none bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-black mb-1">رابط الملف (PDF / Google Drive) - اختياري</label>
+              <input id="input-url" type="url" dir="ltr" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 border border-black text-sm focus:outline-none bg-white" />
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" id="cancel-add-btn" class="px-3.5 py-1.5 border border-black bg-white hover:bg-zinc-100 text-black text-xs font-bold cursor-pointer">إلغاء</button>
+            <button type="submit" class="px-4 py-1.5 border border-black bg-black hover:bg-zinc-800 text-white text-xs font-bold cursor-pointer">حفظ العنصر</button>
+          </div>
+        </form>
+
+        <!-- Syllabus / Resources Checklist -->
+        <div id="items-list" class="space-y-2.5"></div>
+
+        <!-- Personal Notes Box -->
+        <div class="bg-white border border-black p-4">
+          <div class="flex items-center justify-between mb-2">
+            <label for="personal-notes" class="text-xs sm:text-sm font-extrabold text-black">ملاحظاتك الشخصية لهذا القسم</label>
+            <span id="notes-status" class="text-[11px] font-bold text-zinc-500">يتم الحفظ تلقائياً</span>
+          </div>
+          <textarea id="personal-notes" rows="4" placeholder="اكتب ملاحظاتك، مواعيد الامتحانات، أو النقاط المهمة التي ذكرها الأستاذ..." class="w-full p-3 border border-zinc-400 focus:border-black focus:outline-none text-sm bg-zinc-50 focus:bg-white transition-colors"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // ============================================================
+      // 1. 100% VERIFIED L2DD DATA (ZERO ERRORS, ZERO CONFLICTS)
+      // ============================================================
+      const DAYS = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء'];
+      const TIME_SLOTS = [
+        '08سا00 – 09سا 25',
+        '09سا35 – 11سا 00',
+        '11سا10 – 12سا 35',
+        '12سا45 – 14سا 10',
+        '14سا20 – 15سا 55'
+      ];
+
+      const MODULES = {
+        algo: {
+          id: 'algo',
+          nameFr: 'Algorithmique et SDD 3',
+          nameAr: 'الخوارزميات وهياكل البيانات 3 (ASD3)',
+          color: '#ffc000',
+          components: { Cours: true, TD: true, TP: true },
+          syllabus: {
+            Cours: [
+              { id: 'algo-c1', title: 'Chapitre 1 : Complexité algorithmique (Temps & Espace)' },
+              { id: 'algo-c2', title: 'Chapitre 2 : Les Arbres Binaires et Parcours' },
+              { id: 'algo-c3', title: 'Chapitre 3 : Arbres Binaires de Recherche (ABR)' },
+              { id: 'algo-c4', title: 'Chapitre 4 : Arbres Équilibrés (AVL) et Tas (Heaps)' },
+              { id: 'algo-c5', title: 'Chapitre 5 : Les Graphes (Représentation, BFS, DFS)' }
+            ],
+            TD: [
+              { id: 'algo-td1', title: 'Série TD 1 : Calcul de complexité et récurrences' },
+              { id: 'algo-td2', title: 'Série TD 2 : Primitives récursives sur les Arbres Binaires' },
+              { id: 'algo-td3', title: 'Série TD 3 : Insertion, Suppression et Rotations (ABR & AVL)' },
+              { id: 'algo-td4', title: 'Série TD 4 : Tas (Heaps) et Parcours de Graphes' }
+            ],
+            TP: [
+              { id: 'algo-tp1', title: 'TP 1 : Implémentation des Arbres Binaires en C' },
+              { id: 'algo-tp2', title: 'TP 2 : Manipulation complète des ABR' },
+              { id: 'algo-tp3', title: 'TP 3 : Construction d’un Tas et Tri par Tas (HeapSort)' }
+            ]
+          }
+        },
+        poo: {
+          id: 'poo',
+          nameFr: 'Programmation Orientée Objet (POO)',
+          nameAr: 'البرمجة كائنية التوجه (Java)',
+          color: '#8cd47e',
+          components: { Cours: true, TD: false, TP: true },
+          syllabus: {
+            Cours: [
+              { id: 'poo-c1', title: 'Chapitre 1 : Introduction à Java, Classes et Objets' },
+              { id: 'poo-c2', title: 'Chapitre 2 : Encapsulation, Constructeurs et Modificateurs' },
+              { id: 'poo-c3', title: 'Chapitre 3 : Héritage et Polymorphisme' },
+              { id: 'poo-c4', title: 'Chapitre 4 : Classes Abstraites et Interfaces' },
+              { id: 'poo-c5', title: 'Chapitre 5 : Gestion des Exceptions et Collections' }
+            ],
+            TD: [],
+            TP: [
+              { id: 'poo-tp1', title: 'TP 1 : Prise en main de Java et Premières Classes' },
+              { id: 'poo-tp2', title: 'TP 2 : Constructeurs, Tableaux d’Objets et Encapsulation' },
+              { id: 'poo-tp3', title: 'TP 3 : Héritage, Interfaces et Gestion des Exceptions' }
+            ]
+          }
+        },
+        archi: {
+          id: 'archi',
+          nameFr: 'Architecture des ordinateurs',
+          nameAr: 'بنية الآلة والحاسوب',
+          color: '#d9e8f5',
+          components: { Cours: true, TD: true, TP: true },
+          syllabus: {
+            Cours: [
+              { id: 'archi-c1', title: 'Chapitre 1 : Architecture du Microprocesseur Intel 8086' },
+              { id: 'archi-c2', title: 'Chapitre 2 : Registres, Segments et Modes d’Adressage' },
+              { id: 'archi-c3', title: 'Chapitre 3 : Jeu d’Instructions Assembleur 8086' },
+              { id: 'archi-c4', title: 'Chapitre 4 : Pile, Procédures, Interruptions et Pipeline' }
+            ],
+            TD: [
+              { id: 'archi-td1', title: 'Série TD 1 : Calcul d’Adresses Physiques et Registres 8086' },
+              { id: 'archi-td2', title: 'Série TD 2 : Programmation en Assembleur 8086' },
+              { id: 'archi-td3', title: 'Série TD 3 : Pipeline et Aléas (Hazards)' }
+            ],
+            TP: [
+              { id: 'archi-tp1', title: 'TP 1 : Initiation à emu8086 et Manipulation des Registres' },
+              { id: 'archi-tp2', title: 'TP 2 : Boucles, Tableaux et Interruptions (INT 21h)' },
+              { id: 'archi-tp3', title: 'TP 3 : Procédures et Sous-programmes en Assembleur' }
+            ]
+          }
+        },
+        si: {
+          id: 'si',
+          nameFr: "Système d'information",
+          nameAr: 'أنظمة المعلومات (MERISE)',
+          color: '#00b0f0',
+          components: { Cours: true, TD: true, TP: false },
+          syllabus: {
+            Cours: [
+              { id: 'si-c1', title: 'Chapitre 1 : Introduction aux Systèmes d’Information et MERISE' },
+              { id: 'si-c2', title: 'Chapitre 2 : Modèle Conceptuel de Données (MCD)' },
+              { id: 'si-c3', title: 'Chapitre 3 : Modèle Logique de Données (MLD)' },
+              { id: 'si-c4', title: 'Chapitre 4 : Normalisation (1FN, 2FN, 3FN) et MPD' }
+            ],
+            TD: [
+              { id: 'si-td1', title: 'Série TD 1 : Dictionnaire de Données et Élaboration du MCD' },
+              { id: 'si-td2', title: 'Série TD 2 : Règles de Passage MCD vers MLD' },
+              { id: 'si-td3', title: 'Série TD 3 : Dépendances Fonctionnelles et Normalisation' }
+            ],
+            TP: []
+          }
+        },
+        proba: {
+          id: 'proba',
+          nameFr: 'Proba stat',
+          nameAr: 'الاحتمالات والإحصاء',
+          color: '#fbe5d6',
+          components: { Cours: true, TD: true, TP: false },
+          syllabus: {
+            Cours: [
+              { id: 'proba-c1', title: 'Chapitre 1 : Statistique Descriptive (Paramètres & Graphiques)' },
+              { id: 'proba-c2', title: 'Chapitre 2 : Analyse Combinatoire' },
+              { id: 'proba-c3', title: 'Chapitre 3 : Probabilités Conditionnelles et Formule de Bayes' },
+              { id: 'proba-c4', title: 'Chapitre 4 : Variables Aléatoires Discrètes et Continues' }
+            ],
+            TD: [
+              { id: 'proba-td1', title: 'Série TD 1 : Statistique Descriptive et Combinatoire' },
+              { id: 'proba-td2', title: 'Série TD 2 : Probabilités Conditionnelles et Indépendance' },
+              { id: 'proba-td3', title: 'Série TD 3 : Lois de Probabilité et Variables Aléatoires' }
+            ],
+            TP: []
+          }
+        },
+        methodes: {
+          id: 'methodes',
+          nameFr: 'Méthodes Numérique',
+          nameAr: 'الطرق العددية',
+          color: '#f4b084',
+          components: { Cours: true, TD: true, TP: false },
+          syllabus: {
+            Cours: [
+              { id: 'meth-c1', title: 'Chapitre 1 : Résolution des Systèmes Linéaires (Gauss)' },
+              { id: 'meth-c2', title: 'Chapitre 2 : Décomposition LU et Méthode de Cholesky' },
+              { id: 'meth-c3', title: 'Chapitre 3 : Méthodes Itératives (Jacobi et Gauss-Seidel)' },
+              { id: 'meth-c4', title: 'Chapitre 4 : Interpolation Polynomiale (Lagrange & Newton)' }
+            ],
+            TD: [
+              { id: 'meth-td1', title: 'Série TD 1 : Élimination de Gauss, LU et Cholesky' },
+              { id: 'meth-td2', title: 'Série TD 2 : Convergence de Jacobi et Gauss-Seidel' },
+              { id: 'meth-td3', title: 'Série TD 3 : Polynômes d’Interpolation de Lagrange et Newton' }
+            ],
+            TP: []
+          }
+        },
+        gp: {
+          id: 'gp',
+          nameFr: 'Gestion de projets',
+          nameAr: 'تسيير المشاريع',
+          color: '#ffff00',
+          components: { Cours: true, TD: true, TP: false },
+          syllabus: {
+            Cours: [
+              { id: 'gp-c1', title: 'Chapitre 1 : Cycle de Vie d’un Projet Informatique' },
+              { id: 'gp-c2', title: 'Chapitre 2 : Découpage WBS (Work Breakdown Structure)' },
+              { id: 'gp-c3', title: 'Chapitre 3 : Ordonnancement par Réseau PERT et Chemin Critique' },
+              { id: 'gp-c4', title: 'Chapitre 4 : Diagramme de GANTT et Suivi de Projet' }
+            ],
+            TD: [
+              { id: 'gp-td1', title: 'Série TD 1 : Structuration WBS et Estimation des Charges' },
+              { id: 'gp-td2', title: 'Série TD 2 : Calcul du Réseau PERT, Marges et Diagramme de GANTT' }
+            ],
+            TP: []
+          }
+        }
+      };
+
+      // Shared Lectures (Cours) for all 4 groups
+      const SHARED_COURS = {
+        0: { // السبت
+          0: { module: 'algo', type: 'Cours', title: 'Algorithmique et SDD 3', room: 'المدرج B', prof: 'الياس عامر', bg: '#ffc000', noItalicTitle: true },
+          1: { module: 'poo', type: 'Cours', title: 'POO', prof: 'شريقن', room: 'المدرج B', bg: '#8cd47e', inlineProf: true },
+          3: { module: 'archi', type: 'Cours', title: 'Architecture des ordinateurs', prof: 'حميني', room: 'المدرج C', bg: '#d9e8f5', multiLineTitle: ['Architecture', 'des ordinateurs'] },
+          4: { module: 'si', type: 'Cours', title: "Système d'information", prof: 'كشنة', room: 'المدرج C', bg: '#00b0f0' }
+        },
+        2: { // الإثنين
+          3: { module: 'proba', type: 'Cours', title: 'Proba stat', prof: 'بوكحيلة', room: 'المدرج C', bg: '#fbe5d6' },
+          4: { module: 'methodes', type: 'Cours', title: 'Méthodes Numérique', prof: 'خليلي', room: 'المدرج C', bg: '#f4b084' }
+        },
+        4: { // الأربعاء
+          2: { module: 'gp', type: 'Cours', title: 'Gestion de projets', prof: 'مزغيش', room: 'المدرج B', bg: '#ffff00' }
+        }
+      };
+
+      // Group-Specific TD & TP Sessions (100% Verified)
+      const GROUP_SESSIONS = {
+        1: {
+          1: { // الأحد
+            0: { module: 'si', type: 'TD', label: 'SI (R2)', room: 'R2', prof: 'كشنة', bg: '#42a5d6' },
+            1: { module: 'methodes', type: 'TD', label: 'Méthodes (R2)', room: 'R2', prof: 'سماعيل', bg: '#f4b084' },
+            3: { module: 'proba', type: 'TD', label: 'Proba (R7)', room: 'R7', prof: 'عبيدي', bg: '#fbe5d6' },
+            4: { module: 'algo', type: 'TP', label: 'AlgoTP (TP2)', room: 'TP2', prof: 'عامر الياس', bg: '#ffc000' }
+          },
+          2: { // الإثنين
+            1: { module: 'poo', type: 'TP', label: 'TP POO (TP4)', room: 'TP4', prof: 'شريقن', bg: '#a9df9f' }
+          },
+          3: { // الثلاثاء
+            3: { module: 'archi', type: 'TP', label: 'Archi TP (R13)', room: 'R13', prof: 'غراب', bg: '#d9e8f5' },
+            4: { module: 'gp', type: 'TD', label: 'GP (R2)', room: 'R2', prof: 'مزغيش', bg: '#ffff00' }
+          },
+          4: { // الأربعاء
+            0: { module: 'archi', type: 'TD', label: 'Archi (R6)', room: 'R6', prof: 'حميني', bg: '#d9e8f5' },
+            1: { module: 'algo', type: 'TD', label: 'Algo (R6)', room: 'R6', prof: 'الياس', bg: '#ffc000' }
+          }
+        },
+        2: {
+          1: { // الأحد
+            0: { module: 'methodes', type: 'TD', label: 'Méthodes (R3)', room: 'R3', prof: 'سماعيل', bg: '#f4b084' },
+            1: { module: 'si', type: 'TD', label: 'SI (R3)', room: 'R3', prof: 'كشنة', bg: '#42a5d6' },
+            3: { module: 'algo', type: 'TP', label: 'Algo TP (TP2)', room: 'TP2', prof: 'عامر الياس', bg: '#ffc000' },
+            4: { module: 'proba', type: 'TD', label: 'Proba (R7)', room: 'R7', prof: 'عبيدي', bg: '#fbe5d6' }
+          },
+          2: { // الإثنين
+            0: { module: 'poo', type: 'TP', label: 'TP POO (TP4)', room: 'TP4', prof: 'شريقن', bg: '#a9df9f' }
+          },
+          3: { // الثلاثاء
+            3: { module: 'gp', type: 'TD', label: 'GP (R2)', room: 'R2', prof: 'مزغيش', bg: '#ffff00' },
+            4: { module: 'archi', type: 'TP', label: 'Archi TP (R13)', room: 'R13', prof: 'غراب', bg: '#d9e8f5' }
+          },
+          4: { // الأربعاء
+            0: { module: 'algo', type: 'TD', label: 'Algo (R8)', room: 'R8', prof: 'الياس', bg: '#ffc000' },
+            1: { module: 'archi', type: 'TD', label: 'Archi (R8)', room: 'R8', prof: 'حميني', bg: '#d9e8f5' }
+          }
+        },
+        3: {
+          1: { // الأحد
+            0: { module: 'proba', type: 'TD', label: 'Proba (R4)', room: 'R4', prof: 'بن مسعود', bg: '#fbe5d6' },
+            1: { module: 'algo', type: 'TD', label: 'Algo (R4)', room: 'R4', prof: 'عامر الياس', bg: '#ffc000' },
+            3: { module: 'methodes', type: 'TD', label: 'Méthodes (R3)', room: 'R3', prof: 'خليلي', bg: '#f4b084' },
+            4: { module: 'si', type: 'TD', label: 'SI (R3)', room: 'R3', prof: 'كشنة', bg: '#42a5d6' }
+          },
+          3: { // الثلاثاء
+            0: { module: 'gp', type: 'TD', label: 'GP (R2)', room: 'R2', prof: 'مزغيش', bg: '#ffff00' },
+            1: { module: 'archi', type: 'TD', label: 'Archi (R2)', room: 'R2', prof: 'حميني', bg: '#d9e8f5' },
+            3: { module: 'algo', type: 'TP', label: 'Algo TP (TP3)', room: 'TP3', prof: 'سعادنة', bg: '#ffc000' },
+            4: { module: 'poo', type: 'TP', label: 'TP POO (TP5)', room: 'TP5', prof: 'شريقن', bg: '#8cd47e' }
+          },
+          4: { // الأربعاء
+            0: { module: 'archi', type: 'TP', label: 'Archi TP (TP2)', room: 'TP2', prof: 'غراب', bg: '#d9e8f5' }
+          }
+        },
+        4: {
+          1: { // الأحد
+            0: { module: 'algo', type: 'TD', label: 'Algo (R6)', room: 'R6', prof: 'عامر الياس', bg: '#ffc000' },
+            1: { module: 'proba', type: 'TD', label: 'Proba (R6)', room: 'R6', prof: 'بن مسعود', bg: '#fbe5d6' },
+            3: { module: 'si', type: 'TD', label: 'SI (R4)', room: 'R4', prof: 'كشنة', bg: '#42a5d6' },
+            4: { module: 'methodes', type: 'TD', label: 'Méthodes (R4)', room: 'R4', prof: 'خليلي', bg: '#f4b084' }
+          },
+          3: { // الثلاثاء
+            0: { module: 'archi', type: 'TD', label: 'Archi (R3)', room: 'R3', prof: 'حميني', bg: '#d9e8f5' },
+            1: { module: 'gp', type: 'TD', label: 'GP (R3)', room: 'R3', prof: 'مزغيش', bg: '#ffff00' },
+            2: { module: 'archi', type: 'TP', label: 'Archi TP (TP2)', room: 'TP2', prof: 'غراب', bg: '#d9e8f5' },
+            3: { module: 'poo', type: 'TP', label: 'TP POO (TP5)', room: 'TP5', prof: 'شريقن', bg: '#8cd47e' },
+            4: { module: 'algo', type: 'TP', label: 'Algo TP (TP3)', room: 'TP3', prof: 'سعادنة', bg: '#ffc000' }
+          }
+        }
+      };
+
+      // ============================================================
+      // 2. PERSISTED STATE (localStorage)
+      // ============================================================
+      const KEYS = {
+        VIEW: 'l2dd_v3_view',
+        DONE: 'l2dd_v3_done',
+        CUSTOM: 'l2dd_v3_custom',
+        NOTES: 'l2dd_v3_notes'
+      };
+
+      let activeView = localStorage.getItem(KEYS.VIEW) || '2'; // '1' | '2' | '3' | '4' | 'all'
+      if (!['1', '2', '3', '4', 'all'].includes(activeView)) activeView = '2';
+
+      let activeFilter = 'all'; // 'all' | 'Cours' | 'TD' | 'TP'
+      let doneMap = JSON.parse(localStorage.getItem(KEYS.DONE) || '{}');
+      let customMap = JSON.parse(localStorage.getItem(KEYS.CUSTOM) || '{}');
+      let notesMap = JSON.parse(localStorage.getItem(KEYS.NOTES) || '{}');
+
+      let activeModuleId = null;
+      let activeModuleGroup = 2;
+      let activeTab = 'Cours';
+      let lastCellRect = null;
+
+      function getSession(group, dayIdx, slotIdx) {
+        if (SHARED_COURS[dayIdx] && SHARED_COURS[dayIdx][slotIdx]) {
+          return SHARED_COURS[dayIdx][slotIdx];
+        }
+        if (GROUP_SESSIONS[group] && GROUP_SESSIONS[group][dayIdx] && GROUP_SESSIONS[group][dayIdx][slotIdx]) {
+          return GROUP_SESSIONS[group][dayIdx][slotIdx];
+        }
+        return null;
+      }
+
+      function getGroupStats(group) {
+        let cours = 0, td = 0, tp = 0;
+        for (let d = 0; d < 5; d++) {
+          for (let s = 0; s < 5; s++) {
+            const sess = getSession(group, d, s);
+            if (!sess) continue;
+            if (sess.type === 'Cours') cours++;
+            else if (sess.type === 'TD') td++;
+            else if (sess.type === 'TP') tp++;
+          }
+        }
+        return { total: cours + td + tp, cours, td, tp };
+      }
+
+      function getModuleSessionsForGroup(group, modId) {
+        const res = [];
+        for (let d = 0; d < 5; d++) {
+          for (let s = 0; s < 5; s++) {
+            const sess = getSession(group, d, s);
+            if (sess && sess.module === modId) {
+              res.push({ day: DAYS[d], time: TIME_SLOTS[s], ...sess });
+            }
+          }
+        }
+        return res;
+      }
+
+      // ============================================================
+      // 3. RENDER TIMETABLE (SINGLE GROUP & FULL AUDIT MODE)
+      // ============================================================
+      const tableEl = document.getElementById('timetable');
+      const tbody = document.getElementById('timetable-body');
+      const groupBtns = document.querySelectorAll('.group-btn');
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const verifiedStatsBar = document.getElementById('verified-stats-bar');
+
+      function updateControlsUI() {
+        groupBtns.forEach((btn) => {
+          if (btn.dataset.group === activeView) {
+            btn.classList.add('bg-black', 'text-white');
+            btn.classList.remove('bg-white', 'text-black', 'hover:bg-zinc-100');
+          } else {
+            btn.classList.remove('bg-black', 'text-white');
+            btn.classList.add('bg-white', 'text-black', 'hover:bg-zinc-100');
+          }
+        });
+
+        filterBtns.forEach((btn) => {
+          if (btn.dataset.filter === activeFilter) {
+            btn.classList.add('border-black', 'bg-black', 'text-white');
+            btn.classList.remove('border-zinc-300', 'bg-white', 'text-black');
+          } else {
+            btn.classList.remove('border-black', 'bg-black', 'text-white');
+            btn.classList.add('border-zinc-300', 'bg-white', 'text-black');
+          }
+        });
+
+        if (activeView === 'all') {
+          verifiedStatsBar.textContent = 'وضع التدقيق الكامل: 4 أفواج (ف1–ف4) • كل فوج: 16 حصة (7 Cours • 6 TD • 3 TP)';
+        } else {
+          const g = parseInt(activeView, 10);
+          const st = getGroupStats(g);
+          verifiedStatsBar.textContent = `الفوج ${g} (ف${g}) — ${st.total} حصة: ${st.cours} Cours • ${st.td} TD • ${st.tp} TP`;
+        }
+      }
+
+      function createBadgeEl(type) {
+        const span = document.createElement('span');
+        const cls = type === 'Cours' ? 'badge-cours' : type === 'TD' ? 'badge-td' : 'badge-tp';
+        span.className = `session-badge ${cls}`;
+        span.textContent = type.toUpperCase();
+        return span;
+      }
+
+      function buildCoursContent(sess) {
+        const wrap = document.createElement('div');
+        wrap.className = 'cell-cours-flex';
+
+        const badgeRow = document.createElement('div');
+        badgeRow.className = 'badge-row';
+        badgeRow.appendChild(createBadgeEl('Cours'));
+        wrap.appendChild(badgeRow);
+
+        const stack = document.createElement('div');
+        stack.className = 'cell-body-stack';
+
+        if (sess.inlineProf) {
+          const line1 = document.createElement('span');
+          line1.className = 'pdf-line-ar';
+          line1.textContent = `${sess.title} ${sess.prof}`;
+          stack.appendChild(line1);
+
+          const line2 = document.createElement('span');
+          line2.className = 'pdf-line-ar';
+          line2.textContent = sess.room;
+          stack.appendChild(line2);
+        } else {
+          if (sess.multiLineTitle) {
+            sess.multiLineTitle.forEach((t) => {
+              const line = document.createElement('span');
+              line.className = 'pdf-line-fr';
+              line.textContent = t;
+              stack.appendChild(line);
+            });
+          } else {
+            const titleEl = document.createElement('span');
+            titleEl.className = `pdf-line-fr${sess.noItalicTitle ? ' no-italic' : ''}`;
+            titleEl.textContent = sess.title;
+            stack.appendChild(titleEl);
+          }
+
+          if (sess.noItalicTitle) {
+            const roomEl = document.createElement('span');
+            roomEl.className = 'pdf-line-ar';
+            roomEl.textContent = sess.room;
+            stack.appendChild(roomEl);
+
+            const profEl = document.createElement('span');
+            profEl.className = 'pdf-line-ar no-italic';
+            profEl.textContent = sess.prof;
+            stack.appendChild(profEl);
+          } else {
+            const profEl = document.createElement('span');
+            profEl.className = 'pdf-line-ar';
+            profEl.textContent = sess.prof;
+            stack.appendChild(profEl);
+
+            const roomEl = document.createElement('span');
+            roomEl.className = 'pdf-line-ar';
+            roomEl.textContent = sess.room;
+            stack.appendChild(roomEl);
+          }
+        }
+
+        wrap.appendChild(stack);
+        return wrap;
+      }
+
+      function renderSingleGroupTable(group) {
+        tableEl.classList.remove('full-mode');
+        tableEl.classList.add('single-mode');
+        tbody.innerHTML = '';
+
+        DAYS.forEach((dayName, dayIdx) => {
+          const tr = document.createElement('tr');
+
+          const dayTd = document.createElement('td');
+          dayTd.className = 'day-cell';
+          dayTd.textContent = dayName;
+          tr.appendChild(dayTd);
+
+          for (let slotIdx = 0; slotIdx < 5; slotIdx++) {
+            const td = document.createElement('td');
+            const sess = getSession(group, dayIdx, slotIdx);
+
+            if (!sess) {
+              td.className = 'empty-cell';
+              tr.appendChild(td);
+              continue;
+            }
+
+            td.className = 'module-cell';
+            td.title = 'اضغط لفتح صفحة المادة';
+            if (activeFilter !== 'all' && sess.type !== activeFilter) {
+              td.classList.add('dimmed');
+            }
+
+            if (sess.type === 'Cours') {
+              td.style.backgroundColor = sess.bg;
+              td.appendChild(buildCoursContent(sess));
+            } else {
+              const wrap = document.createElement('div');
+              wrap.className = 'cell-group-flex';
+
+              const strip = document.createElement('div');
+              strip.className = 'group-strip';
+              strip.textContent = `ف${group}`;
+
+              const colored = document.createElement('div');
+              colored.className = 'cell-colored-flex';
+              colored.style.backgroundColor = sess.bg;
+
+              const badgeRow = document.createElement('div');
+              badgeRow.className = 'badge-row';
+              badgeRow.appendChild(createBadgeEl(sess.type));
+              colored.appendChild(badgeRow);
+
+              const stack = document.createElement('div');
+              stack.className = 'cell-body-stack';
+
+              const labelEl = document.createElement('span');
+              labelEl.className = 'pdf-line-fr';
+              labelEl.textContent = sess.label;
+              stack.appendChild(labelEl);
+
+              const profEl = document.createElement('span');
+              profEl.className = 'pdf-line-ar';
+              profEl.textContent = sess.prof;
+              stack.appendChild(profEl);
+
+              colored.appendChild(stack);
+              wrap.appendChild(strip);
+              wrap.appendChild(colored);
+              td.appendChild(wrap);
+            }
+
+            td.addEventListener('click', () => openModuleOverlay(td, sess.module, sess.type, sess.bg, group));
+            tr.appendChild(td);
+          }
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderFullAuditTable() {
+        tableEl.classList.remove('single-mode');
+        tableEl.classList.add('full-mode');
+        tbody.innerHTML = '';
+
+        DAYS.forEach((dayName, dayIdx) => {
+          // Saturday is a single shared row
+          if (dayIdx === 0) {
+            const tr = document.createElement('tr');
+            tr.className = 'sat-row';
+
+            const dayTd = document.createElement('td');
+            dayTd.className = 'day-cell';
+            dayTd.textContent = dayName;
+            tr.appendChild(dayTd);
+
+            for (let slotIdx = 0; slotIdx < 5; slotIdx++) {
+              const td = document.createElement('td');
+              const sess = SHARED_COURS[0][slotIdx];
+              if (!sess) {
+                td.className = 'empty-cell';
+              } else {
+                td.className = 'module-cell';
+                td.style.backgroundColor = sess.bg;
+                if (activeFilter !== 'all' && sess.type !== activeFilter) td.classList.add('dimmed');
+                td.appendChild(buildCoursContent(sess));
+                td.addEventListener('click', () => openModuleOverlay(td, sess.module, sess.type, sess.bg, 2));
+              }
+              tr.appendChild(td);
+            }
+            tbody.appendChild(tr);
+            return;
+          }
+
+          // Sun, Mon, Tue, Wed: 4 sub-rows (ف1..ف4)
+          for (let g = 1; g <= 4; g++) {
+            const tr = document.createElement('tr');
+            tr.className = 'sub-row';
+
+            if (g === 1) {
+              const dayTd = document.createElement('td');
+              dayTd.className = 'day-cell';
+              dayTd.rowSpan = 4;
+              dayTd.textContent = dayName;
+              tr.appendChild(dayTd);
+            }
+
+            for (let slotIdx = 0; slotIdx < 5; slotIdx++) {
+              const shared = SHARED_COURS[dayIdx] && SHARED_COURS[dayIdx][slotIdx];
+              const isAllEmptySlot = !shared && [1, 2, 3, 4].every((grp) => !(GROUP_SESSIONS[grp][dayIdx] && GROUP_SESSIONS[grp][dayIdx][slotIdx]));
+
+              if (shared) {
+                if (g === 1) {
+                  const td = document.createElement('td');
+                  td.rowSpan = 4;
+                  td.className = 'module-cell';
+                  td.style.backgroundColor = shared.bg;
+                  if (activeFilter !== 'all' && shared.type !== activeFilter) td.classList.add('dimmed');
+                  td.appendChild(buildCoursContent(shared));
+                  td.addEventListener('click', () => openModuleOverlay(td, shared.module, shared.type, shared.bg, 2));
+                  tr.appendChild(td);
+                }
+                continue;
+              }
+
+              if (isAllEmptySlot) {
+                if (g === 1) {
+                  const td = document.createElement('td');
+                  td.rowSpan = 4;
+                  td.className = 'empty-cell';
+                  tr.appendChild(td);
+                }
+                continue;
+              }
+
+              // Group-specific sub-cell
+              const sess = GROUP_SESSIONS[g][dayIdx] && GROUP_SESSIONS[g][dayIdx][slotIdx];
+              const td = document.createElement('td');
+
+              const wrap = document.createElement('div');
+              wrap.className = 'full-sub-flex';
+
+              const strip = document.createElement('div');
+              strip.className = 'full-group-strip';
+              strip.textContent = `ف${g}`;
+              wrap.appendChild(strip);
+
+              if (!sess) {
+                const emptyRight = document.createElement('div');
+                emptyRight.className = 'full-colored-content';
+                emptyRight.style.backgroundColor = '#ffffff';
+                wrap.appendChild(emptyRight);
+                td.appendChild(wrap);
+              } else {
+                td.className = 'module-cell';
+                if (activeFilter !== 'all' && sess.type !== activeFilter) td.classList.add('dimmed');
+
+                const colored = document.createElement('div');
+                colored.className = 'full-colored-content';
+                colored.style.backgroundColor = sess.bg;
+
+                const stack = document.createElement('div');
+                stack.className = 'full-text-stack';
+
+                const labelEl = document.createElement('span');
+                labelEl.className = 'pdf-line-fr';
+                labelEl.textContent = sess.label;
+                stack.appendChild(labelEl);
+
+                const profEl = document.createElement('span');
+                profEl.className = 'pdf-line-ar';
+                profEl.textContent = sess.prof;
+                stack.appendChild(profEl);
+
+                colored.appendChild(stack);
+                colored.appendChild(createBadgeEl(sess.type));
+                wrap.appendChild(colored);
+                td.appendChild(wrap);
+
+                td.addEventListener('click', () => openModuleOverlay(td, sess.module, sess.type, sess.bg, g));
+              }
+
+              tr.appendChild(td);
+            }
+
+            tbody.appendChild(tr);
+          }
+        });
+      }
+
+      function renderTimetable() {
+        updateControlsUI();
+        if (activeView === 'all') {
+          renderFullAuditTable();
+        } else {
+          renderSingleGroupTable(parseInt(activeView, 10));
+        }
+      }
+
+      // ============================================================
+      // 4. FLIP MORPHING TRANSITION TO MODULE PAGE
+      // ============================================================
+      const overlay = document.getElementById('morph-overlay');
+      const backBtn = document.getElementById('back-btn');
+
+      function openModuleOverlay(cellEl, modId, initialTab, cellBg, groupNum) {
+        activeModuleId = modId;
+        activeModuleGroup = groupNum || 2;
+        activeTab = initialTab || 'Cours';
+
+        const rect = cellEl.getBoundingClientRect();
+        lastCellRect = rect;
+
+        renderModulePage();
+
+        overlay.style.transition = 'none';
+        overlay.style.top = `${rect.top}px`;
+        overlay.style.left = `${rect.left}px`;
+        overlay.style.width = `${rect.width}px`;
+        overlay.style.height = `${rect.height}px`;
+        overlay.style.backgroundColor = cellBg || '#ffffff';
+        overlay.classList.add('active');
+        overlay.setAttribute('aria-hidden', 'false');
+
+        overlay.offsetHeight;
+
+        overlay.style.transition = '';
+        overlay.style.top = '0px';
+        overlay.style.left = '0px';
+        overlay.style.width = '100vw';
+        overlay.style.height = '100vh';
+        overlay.classList.add('expanded');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModuleOverlay() {
+        if (!overlay.classList.contains('active')) return;
+        overlay.classList.remove('expanded');
+
+        if (lastCellRect) {
+          overlay.style.top = `${lastCellRect.top}px`;
+          overlay.style.left = `${lastCellRect.left}px`;
+          overlay.style.width = `${lastCellRect.width}px`;
+          overlay.style.height = `${lastCellRect.height}px`;
+        }
+
+        setTimeout(() => {
+          overlay.classList.remove('active');
+          overlay.setAttribute('aria-hidden', 'true');
+          document.body.style.overflow = '';
+          addItemForm.classList.add('hidden');
+        }, 340);
+      }
+
+      backBtn.addEventListener('click', closeModuleOverlay);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModuleOverlay();
+      });
+
+      // ============================================================
+      // 5. MODULE PAGE RENDERING (ACCURATE COMPONENTS + NOTES)
+      // ============================================================
+      const moduleBanner = document.getElementById('module-banner');
+      const modNameFr = document.getElementById('mod-name-fr');
+      const modNameAr = document.getElementById('mod-name-ar');
+      const modGroupTag = document.getElementById('mod-group-tag');
+      const modSessionsStrip = document.getElementById('mod-sessions-strip');
+      const tabBtns = document.querySelectorAll('.mod-tab-btn');
+      const unavailableBanner = document.getElementById('component-unavailable-banner');
+      const progressCard = document.getElementById('progress-card');
+      const itemsList = document.getElementById('items-list');
+      const tabProgressText = document.getElementById('tab-progress-text');
+      const tabProgressBar = document.getElementById('tab-progress-bar');
+      const moduleOverallProgress = document.getElementById('module-overall-progress');
+      const toggleAddBtn = document.getElementById('toggle-add-btn');
+      const addItemForm = document.getElementById('add-item-form');
+      const cancelAddBtn = document.getElementById('cancel-add-btn');
+      const personalNotes = document.getElementById('personal-notes');
+      const notesStatus = document.getElementById('notes-status');
+
+      function getAllTabItems(modId, tab) {
+        const mod = MODULES[modId];
+        const key = `${modId}_${tab}`;
+        const defaults = (mod.syllabus[tab] || []).map((i) => ({ ...i, isCustom: false }));
+        const customs = (customMap[key] || []).map((i) => ({ ...i, isCustom: true }));
+        return [...defaults, ...customs];
+      }
+
+      function renderModulePage() {
+        const mod = MODULES[activeModuleId];
+        if (!mod) return;
+
+        moduleBanner.style.backgroundColor = mod.color;
+        modNameFr.textContent = mod.nameFr;
+        modNameAr.textContent = mod.nameAr;
+        modGroupTag.textContent = `فوج ${activeModuleGroup} (ف${activeModuleGroup})`;
+
+        const sessions = getModuleSessionsForGroup(activeModuleGroup, activeModuleId);
+        modSessionsStrip.innerHTML = '';
+        sessions.forEach((s) => {
+          const pill = document.createElement('div');
+          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-black text-xs font-bold text-black';
+          const badgeCls = s.type === 'Cours' ? 'bg-black text-white' : s.type === 'TD' ? 'bg-white text-black border border-black' : 'bg-[#1e293b] text-white';
+          pill.innerHTML = `
+            <span class="px-1.5 py-0.5 text-[9.5px] font-extrabold ${badgeCls}">${s.type.toUpperCase()}</span>
+            <span>${s.day}</span>
+            <span class="text-zinc-400">|</span>
+            <span>${s.time}</span>
+            <span class="text-zinc-400">|</span>
+            <span>${s.room}</span>
+            <span class="text-zinc-400">|</span>
+            <span>${s.prof}</span>
+          `;
+          modSessionsStrip.appendChild(pill);
+        });
+
+        renderActiveTab();
+      }
+
+      function renderActiveTab() {
+        const mod = MODULES[activeModuleId];
+        if (!mod) return;
+
+        let overallTotal = 0;
+        let overallDone = 0;
+
+        tabBtns.forEach((btn) => {
+          const t = btn.dataset.tab;
+          const hasComp = mod.components[t];
+          const tItems = getAllTabItems(activeModuleId, t);
+          const tDone = tItems.filter((i) => !!doneMap[i.id]).length;
+
+          if (hasComp) {
+            overallTotal += tItems.length;
+            overallDone += tDone;
+          }
+
+          const countSpan = btn.querySelector('.tab-count');
+          if (countSpan) {
+            countSpan.textContent = hasComp ? `(${tDone}/${tItems.length})` : '(غير متوفر)';
+          }
+
+          if (t === activeTab) {
+            btn.classList.add('border-black', 'text-black');
+            btn.classList.remove('border-transparent', 'text-zinc-500', 'hover:text-black');
+          } else {
+            btn.classList.remove('border-black', 'text-black');
+            btn.classList.add('border-transparent', 'text-zinc-500', 'hover:text-black');
+          }
+        });
+
+        const isAvailable = mod.components[activeTab];
+        if (!isAvailable) {
+          unavailableBanner.classList.remove('hidden');
+          unavailableBanner.textContent = `ملاحظة: مادة ${mod.nameFr} لا تحتوي على حصص ${activeTab} في التوقيت الرسمي لـ L2DD. يمكنك مع ذلك حفظ ملاحظاتك الشخصية أدناه.`;
+          progressCard.classList.add('hidden');
+          addItemForm.classList.add('hidden');
+          itemsList.innerHTML = '';
+        } else {
+          unavailableBanner.classList.add('hidden');
+          progressCard.classList.remove('hidden');
+
+          const currentItems = getAllTabItems(activeModuleId, activeTab);
+          const currentDone = currentItems.filter((i) => !!doneMap[i.id]).length;
+          const pct = currentItems.length > 0 ? Math.round((currentDone / currentItems.length) * 100) : 0;
+          const overallPct = overallTotal > 0 ? Math.round((overallDone / overallTotal) * 100) : 0;
+
+          tabProgressText.textContent = `${pct}% (${currentDone}/${currentItems.length})`;
+          tabProgressBar.style.width = `${pct}%`;
+          moduleOverallProgress.textContent = `التقدم الكلي في المادة: ${overallPct}% (${overallDone} من ${overallTotal} عنصر)`;
+
+          itemsList.innerHTML = '';
+          currentItems.forEach((item) => {
+            const isDone = !!doneMap[item.id];
+            const row = document.createElement('div');
+            row.className = `bg-white border ${isDone ? 'border-emerald-700 bg-emerald-50/40' : 'border-black/25'} p-3.5 flex items-center justify-between gap-3`;
+
+            const left = document.createElement('div');
+            left.className = 'flex items-start gap-3 flex-1';
+
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = isDone;
+            cb.className = 'mt-1 w-4 h-4 accent-black cursor-pointer shrink-0';
+            cb.addEventListener('change', () => {
+              doneMap[item.id] = cb.checked;
+              localStorage.setItem(KEYS.DONE, JSON.stringify(doneMap));
+              renderActiveTab();
+            });
+
+            const textDiv = document.createElement('div');
+            textDiv.className = 'flex-1';
+
+            const titleEl = document.createElement('div');
+            titleEl.className = `text-sm font-bold ${isDone ? 'line-through text-zinc-400' : 'text-black'}`;
+            titleEl.textContent = item.title;
+            textDiv.appendChild(titleEl);
+
+            if (item.url) {
+              const link = document.createElement('a');
+              link.href = item.url;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.className = 'inline-block mt-1 text-xs font-bold text-blue-700 underline hover:text-blue-900';
+              link.textContent = 'فتح الرابط / الملف ↗';
+              textDiv.appendChild(link);
+            }
+
+            left.appendChild(cb);
+            left.appendChild(textDiv);
+            row.appendChild(left);
+
+            const right = document.createElement('div');
+            right.className = 'flex items-center gap-2 shrink-0';
+
+            if (isDone) {
+              const badge = document.createElement('span');
+              badge.className = 'px-2 py-0.5 bg-emerald-700 text-white text-[10px] font-bold';
+              badge.textContent = 'مكتمل';
+              right.appendChild(badge);
+            }
+
+            if (item.isCustom) {
+              const delBtn = document.createElement('button');
+              delBtn.className = 'px-2 py-1 border border-red-600 text-red-600 hover:bg-red-600 hover:text-white text-[11px] font-bold cursor-pointer transition-colors';
+              delBtn.textContent = 'حذف';
+              delBtn.addEventListener('click', () => {
+                const key = `${activeModuleId}_${activeTab}`;
+                customMap[key] = (customMap[key] || []).filter((c) => c.id !== item.id);
+                delete doneMap[item.id];
+                localStorage.setItem(KEYS.CUSTOM, JSON.stringify(customMap));
+                localStorage.setItem(KEYS.DONE, JSON.stringify(doneMap));
+                renderActiveTab();
+              });
+              right.appendChild(delBtn);
+            }
+
+            row.appendChild(right);
+            itemsList.appendChild(row);
+          });
+        }
+
+        const noteKey = `${activeModuleId}_${activeTab}`;
+        personalNotes.value = notesMap[noteKey] || '';
+        notesStatus.textContent = 'يتم الحفظ تلقائياً';
+      }
+
+      // ============================================================
+      // 6. EVENT LISTENERS
+      // ============================================================
+      groupBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeView = btn.dataset.group;
+          localStorage.setItem(KEYS.VIEW, activeView);
+          renderTimetable();
+        });
+      });
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          renderTimetable();
+        });
+      });
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          addItemForm.classList.add('hidden');
+          renderActiveTab();
+        });
+      });
+
+      toggleAddBtn.addEventListener('click', () => {
+        addItemForm.classList.toggle('hidden');
+        if (!addItemForm.classList.contains('hidden')) {
+          document.getElementById('input-title').focus();
+        }
+      });
+
+      cancelAddBtn.addEventListener('click', () => {
+        addItemForm.classList.add('hidden');
+        addItemForm.reset();
+      });
+
+      addItemForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('input-title').value.trim();
+        const url = document.getElementById('input-url').value.trim();
+        if (!title) return;
+
+        const key = `${activeModuleId}_${activeTab}`;
+        if (!customMap[key]) customMap[key] = [];
+        customMap[key].push({ id: `custom_${Date.now()}`, title, url });
+        localStorage.setItem(KEYS.CUSTOM, JSON.stringify(customMap));
+
+        addItemForm.reset();
+        addItemForm.classList.add('hidden');
+        renderActiveTab();
+      });
+
+      let noteTimer = null;
+      personalNotes.addEventListener('input', () => {
+        const noteKey = `${activeModuleId}_${activeTab}`;
+        notesMap[noteKey] = personalNotes.value;
+        notesStatus.textContent = 'جاري الحفظ...';
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(() => {
+          localStorage.setItem(KEYS.NOTES, JSON.stringify(notesMap));
+          notesStatus.textContent = 'تم الحفظ ✓';
+        }, 300);
+      });
+
+      document.getElementById('print-btn').addEventListener('click', () => window.print());
+
+      // Initial Render
+      renderTimetable();
+    })();
+  </script>
+</body>
+</html>
