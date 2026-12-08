@@ -356,19 +356,27 @@ async function handleProjectUpdate(
   isPrivileged: boolean
 ) {
   const sb = getSupabaseServerClient(req);
-  let existing: StudioProject | undefined;
+  let dbRow: {
+    id: string;
+    owner_id: string;
+    is_approved_for_peers: boolean;
+  } | null = null;
 
   if (sb) {
     try {
       const { data, error } = await sb
         .from("studio_projects")
-        .select("payload")
+        .select("id, owner_id, is_approved_for_peers")
         .eq("id", project.id)
         .maybeSingle();
       if (error) {
         console.error("[studio/update:select]", error.message);
-      } else if (data?.payload) {
-        existing = data.payload as StudioProject;
+      } else if (data?.id) {
+        dbRow = {
+          id: String(data.id),
+          owner_id: String(data.owner_id ?? ""),
+          is_approved_for_peers: Boolean(data.is_approved_for_peers),
+        };
       }
     } catch (err) {
       console.error("[studio/update:select]", err);
@@ -376,54 +384,93 @@ async function handleProjectUpdate(
   }
 
   const store = readFallbackStore();
-  if (!existing) {
-    existing = store.projects.find((p) => p.id === project.id);
+
+  if (dbRow) {
+    const isOwner = Boolean(verifiedUserId) && dbRow.owner_id === verifiedUserId;
+    if (!isPrivileged && !isOwner) {
+      return NextResponse.json(
+        { error: "غير مصرح لك بتعديل مشروع غيرك" },
+        { status: 403 }
+      );
+    }
+
+    const updatedProj: StudioProject = {
+      ...project,
+      owner_id: dbRow.owner_id,
+      is_approved_for_peers: dbRow.is_approved_for_peers,
+      isPreset: false,
+    };
+
+    store.projects = [
+      ...store.projects.filter((p) => p.id !== updatedProj.id),
+      updatedProj,
+    ];
+    writeFallbackStore(store);
+
+    let storageMode: "supabase" | "fallback" = "fallback";
+    if (sb) {
+      try {
+        const { error } = await sb
+          .from("studio_projects")
+          .update({ payload: updatedProj })
+          .eq("id", dbRow.id);
+        if (error) {
+          console.error("[studio/update:patch]", error.message);
+        } else {
+          storageMode = "supabase";
+        }
+      } catch (err) {
+        console.error("[studio/update:patch]", err);
+      }
+    }
+
+    return NextResponse.json({ ok: true, project: updatedProj, storageMode });
   }
 
-  if (!existing) {
-    return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
-  }
-
-  const isOwner = Boolean(verifiedUserId) && existing.owner_id === verifiedUserId;
-  if (!isPrivileged && !isOwner) {
+  // Row does NOT exist in Supabase yet (e.g. legacy localStorage project from fallback mode)
+  if (!verifiedUserId) {
     return NextResponse.json(
-      { error: "غير مصرح لك بتعديل مشروع غيرك" },
-      { status: 403 }
+      { error: "يجب تسجيل الدخول لحفظ المشروع" },
+      { status: 401 }
     );
   }
 
-  const updatedProj: StudioProject = {
+  const newProj: StudioProject = {
     ...project,
-    owner_id: existing.owner_id,
-    is_approved_for_peers: existing.is_approved_for_peers,
+    owner_id: verifiedUserId,
+    is_approved_for_peers: false,
     isPreset: false,
   };
 
-  store.projects = store.projects.map((p) =>
-    p.id === existing!.id ? updatedProj : p
-  );
+  store.projects = [
+    ...store.projects.filter((p) => p.id !== newProj.id),
+    newProj,
+  ];
   writeFallbackStore(store);
 
   let storageMode: "supabase" | "fallback" = "fallback";
   if (sb) {
     try {
-      const { error } = await sb
-        .from("studio_projects")
-        .update({
-          payload: updatedProj,
-        })
-        .eq("id", existing.id);
+      const { error } = await sb.from("studio_projects").upsert(
+        {
+          id: newProj.id,
+          owner_id: newProj.owner_id,
+          is_approved_for_peers: false,
+          payload: newProj,
+        },
+        { onConflict: "id" }
+      );
       if (error) {
-        console.error("[studio/update:patch]", error.message);
+        console.error("[studio/update:upsert-missing]", error.message);
       } else {
         storageMode = "supabase";
       }
     } catch (err) {
-      console.error("[studio/update:patch]", err);
+      console.error("[studio/update:upsert-missing]", err);
     }
   }
 
-  return NextResponse.json({ ok: true, project: updatedProj, storageMode });
+  return NextResponse.json({ ok: true, project: newProj, storageMode });
 }
 
 export async function PUT(req: Request) {
