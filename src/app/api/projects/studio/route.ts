@@ -187,8 +187,7 @@ export async function GET(req: Request) {
     try {
       let query = sb
         .from("studio_projects")
-        .select("payload, owner_id, is_approved_for_peers")
-        .order("updated_at", { ascending: false });
+        .select("id, owner_id, is_approved_for_peers, payload");
 
       if (!isPrivileged) {
         if (globalPeerSharingEnabled && ownerId) {
@@ -212,11 +211,25 @@ export async function GET(req: Request) {
 
       const { data, error } = await query;
       if (error) {
-        console.error("[studio/GET]", error.message);
+        console.error("[studio/GET] Supabase query error:", error.message, error);
       } else if (Array.isArray(data)) {
         const projects = data
-          .map((row) => row.payload as StudioProject)
-          .filter((p) => Boolean(p && p.id));
+          .map((row): StudioProject | null => {
+            const p = row.payload as StudioProject | null;
+            if (!p || !p.id) return null;
+            return {
+              ...p,
+              id: String(row.id ?? p.id),
+              owner_id: String(row.owner_id ?? p.owner_id ?? ""),
+              is_approved_for_peers: Boolean(
+                row.is_approved_for_peers ?? p.is_approved_for_peers
+              ),
+            };
+          })
+          .filter((p): p is StudioProject => Boolean(p))
+          .sort((a, b) =>
+            String(b.createdAt ?? "").localeCompare(String(a.createdAt ?? ""))
+          );
 
         if (
           isPrivileged &&
@@ -229,11 +242,12 @@ export async function GET(req: Request) {
                 owner_id: UNEXUS_TEAM_SEED.owner_id,
                 is_approved_for_peers: false,
                 payload: UNEXUS_TEAM_SEED,
-                updated_at: new Date().toISOString(),
               },
               { onConflict: "id" }
             );
-            if (!seedErr) {
+            if (seedErr) {
+              console.error("[studio/GET:seed]", seedErr.message);
+            } else {
               projects.unshift(UNEXUS_TEAM_SEED);
             }
           } catch {}
@@ -316,7 +330,6 @@ export async function POST(req: Request) {
           owner_id: newProj.owner_id,
           is_approved_for_peers: false,
           payload: newProj,
-          updated_at: new Date().toISOString(),
         },
         { onConflict: "id" }
       );
@@ -395,7 +408,6 @@ async function handleProjectUpdate(
         .from("studio_projects")
         .update({
           payload: updatedProj,
-          updated_at: new Date().toISOString(),
         })
         .eq("id", existing.id);
       if (error) {
@@ -489,7 +501,6 @@ export async function PATCH(req: Request) {
           .update({
             is_approved_for_peers: approved,
             ...(nextPayload ? { payload: nextPayload } : {}),
-            updated_at: new Date().toISOString(),
           })
           .eq("id", body.projectId);
         if (error) {
