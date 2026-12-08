@@ -35,14 +35,14 @@ export function RaciMatrixView({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <div className="print-section space-y-4">
+      <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-5 print:border-slate-300 print:p-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 print:mb-2">
           <div>
             <h3 className="text-[16px] font-bold text-[var(--text-primary)]">
-              مصفوفة المسؤوليات التفاعلية (RACI Matrix)
+              مصفوفة المسؤوليات (RACI Matrix)
             </h3>
-            <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
+            <p className="mt-0.5 text-[12px] text-[var(--text-secondary)] print:hidden">
               اضغط على أي خلية للتبديل بين: R → A → C → I → I/C → -
             </p>
           </div>
@@ -65,8 +65,8 @@ export function RaciMatrixView({
           </div>
         </div>
 
-        <div className="w-full overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--background)]">
-          <table className="w-full min-w-[540px] border-collapse text-right text-[13px]">
+        <div className="w-full overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--background)] print:overflow-visible print:border-slate-300">
+          <table className="w-full min-w-[540px] border-collapse text-right text-[13px] print:w-full print:min-w-0 print:text-[10px]">
             <thead>
               <tr className="border-b border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-primary)]">
                 <th className="px-4 py-3 font-bold">المهمة</th>

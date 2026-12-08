@@ -24,8 +24,8 @@ export function GanttChartView({ schedule }: { schedule: ScheduleResult }) {
   const days = Array.from({ length: totalDays }, (_, i) => i + 1);
 
   return (
-    <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-[12px]">
+    <div className="print-section rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-5 print:border-slate-300 print:p-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-[12px] print:mb-2 print:text-[10px]">
         <div className="flex flex-wrap items-center gap-4">
           <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
             <span className="h-2.5 w-5 rounded-sm bg-[var(--danger)]" />
@@ -45,21 +45,29 @@ export function GanttChartView({ schedule }: { schedule: ScheduleResult }) {
         </span>
       </div>
 
-      <div dir="ltr" className="w-full overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--background)]">
-        <div className="min-w-[680px]">
+      <div dir="ltr" className="w-full overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--background)] print:overflow-visible print:border-slate-300">
+        <div
+          className="gantt-print-scope min-w-[680px] print:w-full print:min-w-0"
+          style={
+            {
+              "--gantt-task-w": "170px",
+              "--gantt-day-min": "26px",
+            } as React.CSSProperties
+          }
+        >
           <div
-            className="grid border-b border-[var(--border)] bg-[var(--primary-light)] text-[11px] font-bold text-[var(--text-primary)]"
+            className="grid border-b border-[var(--border)] bg-[var(--primary-light)] text-[11px] font-bold text-[var(--text-primary)] print:text-[8px]"
             style={{
-              gridTemplateColumns: `170px repeat(${totalDays}, minmax(26px, 1fr))`,
+              gridTemplateColumns: `var(--gantt-task-w) repeat(${totalDays}, minmax(var(--gantt-day-min), 1fr))`,
             }}
           >
-            <div className="border-r border-[var(--border)] px-3 py-2.5 text-left">
+            <div className="border-r border-[var(--border)] px-3 py-2.5 text-left print:px-1.5 print:py-1">
               Task
             </div>
             {days.map((d) => (
               <div
                 key={d}
-                className="tabular-nums border-r border-[var(--border)]/50 py-2.5 text-center font-mono"
+                className="tabular-nums border-r border-[var(--border)]/50 py-2.5 text-center font-mono print:py-1"
               >
                 {d}
               </div>
@@ -71,26 +79,26 @@ export function GanttChartView({ schedule }: { schedule: ScheduleResult }) {
               key={t.id}
               className="grid items-center border-b border-[var(--border)]/60 last:border-b-0 hover:bg-[var(--primary-light)]/35"
               style={{
-                gridTemplateColumns: `170px repeat(${totalDays}, minmax(26px, 1fr))`,
+                gridTemplateColumns: `var(--gantt-task-w) repeat(${totalDays}, minmax(var(--gantt-day-min), 1fr))`,
               }}
             >
-              <div className="flex items-center justify-between gap-2 border-r border-[var(--border)] px-3 py-2.5">
-                <span className="truncate text-[12px] font-semibold text-[var(--text-primary)]">
+              <div className="flex items-center justify-between gap-2 border-r border-[var(--border)] px-3 py-2.5 print:px-1.5 print:py-1">
+                <span className="truncate text-[12px] font-semibold text-[var(--text-primary)] print:text-[9px]">
                   <strong className={t.isCritical ? "text-[var(--danger)]" : "text-[var(--primary)]"}>
                     {t.id}
                   </strong>{" "}
                   · {t.name}
                 </span>
-                <span className="tabular-nums shrink-0 font-mono text-[10px] text-[var(--text-secondary)]">
+                <span className="tabular-nums shrink-0 font-mono text-[10px] text-[var(--text-secondary)] print:text-[8px]">
                   {t.duration}d
                 </span>
               </div>
 
               <div
-                className="relative col-span-full grid h-9 items-center"
+                className="relative col-span-full grid h-9 items-center print:h-6"
                 style={{
                   gridColumn: `2 / span ${totalDays}`,
-                  gridTemplateColumns: `repeat(${totalDays}, minmax(26px, 1fr))`,
+                  gridTemplateColumns: `repeat(${totalDays}, minmax(var(--gantt-day-min), 1fr))`,
                 }}
               >
                 {days.map((d) => (

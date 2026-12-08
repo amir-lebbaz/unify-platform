@@ -152,8 +152,8 @@ export function AonNetworkDiagram({ schedule }: { schedule: ScheduleResult }) {
   }
 
   return (
-    <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="print-section rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-5 print:border-slate-300 print:p-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:mb-2">
         <div className="flex flex-wrap items-center gap-3 text-[12px]">
           <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
             <span className="h-2.5 w-2.5 rounded-full bg-[var(--danger)]" />
@@ -170,18 +170,19 @@ export function AonNetworkDiagram({ schedule }: { schedule: ScheduleResult }) {
         <button
           type="button"
           onClick={() => setShowBackward((v) => !v)}
-          className="rounded-[24px] border border-[var(--border)] bg-[var(--primary-light)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary)]"
+          className="rounded-[24px] border border-[var(--border)] bg-[var(--primary-light)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary)] print:hidden"
         >
           {showBackward ? "إخفاء [LS | LF] و Slack" : "إظهار [LS | LF] و Slack"}
         </button>
       </div>
 
-      <div dir="ltr" className="w-full overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--background)]">
+      <div dir="ltr" className="w-full overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--background)] print:overflow-visible print:border-slate-300">
         <svg
           width={layout.svgWidth}
           height={layout.svgHeight}
           viewBox={`0 0 ${layout.svgWidth} ${layout.svgHeight}`}
-          className="mx-auto block min-w-[680px]"
+          preserveAspectRatio="xMidYMid meet"
+          className="mx-auto block min-w-[680px] print:h-auto print:w-full print:min-w-0 print:max-w-full"
         >
           <defs>
             <marker

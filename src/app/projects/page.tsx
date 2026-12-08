@@ -511,7 +511,7 @@ export default function ProjectsStudioPage() {
   return (
     <div className="space-y-6 pb-8 print:bg-white print:text-black">
       {/* Top Bar & Grouped Project Selector */}
-      <section className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--card-shadow)] print:border-black/20 print:bg-white">
+      <section className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--card-shadow)] print:hidden">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <span className="mb-2 inline-block rounded-full bg-[var(--primary-light)] px-3 py-0.5 text-[12px] font-semibold text-[var(--primary)] print:hidden">
@@ -909,18 +909,20 @@ export default function ProjectsStudioPage() {
 
       {/* Admin (immediate) or Professor (PIN-unlocked) Dashboard */}
       {(isAdmin || (profile?.role === "professor" && professorUnlocked)) && (
-        <ProfessorDashboardPanel
-          studentProjects={studentProjects}
-          globalPeerSharingEnabled={globalPeerSharingEnabled}
-          isAdmin={isAdmin}
-          professorUnlocked={effectiveProfUnlocked}
-          storageMode={storageMode}
-          onToggleGlobal={handleToggleGlobal}
-          onToggleApproval={handleToggleApproval}
-          onSelectProject={(id) => setSelectedId(id)}
-          onDeleteProject={handleDeleteProject}
-          onLock={handleLockProfessor}
-        />
+        <div className="print:hidden">
+          <ProfessorDashboardPanel
+            studentProjects={studentProjects}
+            globalPeerSharingEnabled={globalPeerSharingEnabled}
+            isAdmin={isAdmin}
+            professorUnlocked={effectiveProfUnlocked}
+            storageMode={storageMode}
+            onToggleGlobal={handleToggleGlobal}
+            onToggleApproval={handleToggleApproval}
+            onSelectProject={(id) => setSelectedId(id)}
+            onDeleteProject={handleDeleteProject}
+            onLock={handleLockProfessor}
+          />
+        </div>
       )}
 
       {/* Professor & Admin Segmented Dual Presentation Mode Switcher */}
@@ -966,7 +968,7 @@ export default function ProjectsStudioPage() {
           onDossierChange={handleDossierChange}
         />
       ) : (
-        <>
+        <div className="space-y-6 print:hidden">
           {/* Summary KPI Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)]">
@@ -1216,19 +1218,139 @@ export default function ProjectsStudioPage() {
           </table>
         </div>
       </section>
-        </>
+        </div>
       )}
 
       {/* Printable Full Dossier (available in both Simple & Full view) */}
-      <div className="hidden space-y-6 print:block">
-        {activeDossier.reportMarkdown.trim().length > 0 && (
-          <section className="rounded-xl border border-black/20 p-4">
-            <h2 className="mb-2 text-[18px] font-bold">التقرير الأكاديمي</h2>
-            <pre className="whitespace-pre-wrap font-sans text-[13px] leading-relaxed">
-              {activeDossier.reportMarkdown}
-            </pre>
-          </section>
-        )}
+      <div className="hidden space-y-4 print:block">
+        {/* Formal Print-Only Academic Header */}
+        <header className="print-section rounded-xl border border-slate-300 bg-white p-4 text-slate-900">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-2 text-[11px] font-bold text-slate-600">
+            <span>جامعة عمار ثليجي — الأغواط | قسم الإعلام الآلي (L2DD)</span>
+            <span className="tabular-nums">
+              تاريخ التقرير: {new Date().toLocaleDateString("fr-DZ")}
+            </span>
+          </div>
+          <div className="mt-2.5 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h1 className="text-[19px] font-bold text-slate-900">
+                {activeProject.title}
+              </h1>
+              {activeProject.subtitle && (
+                <p className="mt-0.5 text-[11px] text-slate-600">
+                  {activeProject.subtitle}
+                </p>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2 text-[10px] font-bold">
+              <span className="rounded-md border border-slate-300 px-2.5 py-1">
+                {activeProject.group_label || activeProject.badge}
+              </span>
+              <span className="tabular-nums rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-amber-800">
+                المدة الإجمالية (t_e):{" "}
+                {schedule.ok ? `${schedule.projectDuration} يوم` : "—"}
+              </span>
+              <span
+                dir="ltr"
+                className="tabular-nums rounded-md border border-red-300 bg-red-50 px-2.5 py-1 font-mono text-red-700"
+              >
+                CP: {schedule.ok ? schedule.criticalPath.join(" → ") : "—"}
+              </span>
+            </div>
+          </div>
+          {activeProject.roles.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-2 text-[10px]">
+              <span className="font-bold text-slate-700">فريق العمل:</span>
+              {activeProject.roles.map((r, i) => (
+                <span
+                  key={`${r.code}-${i}`}
+                  className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 font-semibold"
+                >
+                  {r.memberName} ({r.code})
+                </span>
+              ))}
+            </div>
+          )}
+        </header>
+
+        {/* Read-Only Tasks & PERT Calculations Table (100% A4 Fit) */}
+        <section className="print-section rounded-xl border border-slate-300 bg-white p-3">
+          <h2 className="mb-2 text-[13px] font-bold text-slate-900">
+            جدول المهام والحسابات التلقائية (1-Based Indexing)
+          </h2>
+          <table className="w-full table-fixed border-collapse text-right text-[9px]">
+            <thead>
+              <tr className="border-b border-slate-300 bg-slate-100 text-slate-900">
+                <th className="w-[6%] px-1.5 py-1 font-bold">ID</th>
+                <th className="w-[26%] px-1.5 py-1 font-bold">اسم المهمة</th>
+                <th className="w-[6%] px-1 py-1 text-center font-bold">D</th>
+                <th className="w-[10%] px-1 py-1 text-center font-bold">Pred</th>
+                <th className="w-[10%] px-1 py-1 text-center font-bold">Succ</th>
+                <th className="w-[7%] px-1 py-1 text-center font-bold">Level</th>
+                <th className="w-[7%] px-1 py-1 text-center font-bold">ES</th>
+                <th className="w-[7%] px-1 py-1 text-center font-bold">EF</th>
+                <th className="w-[7%] px-1 py-1 text-center font-bold">LS</th>
+                <th className="w-[7%] px-1 py-1 text-center font-bold">LF</th>
+                <th className="w-[7%] px-1 py-1 text-center font-bold">Slack</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200">
+              {activeProject.tasks.map((task, idx) => {
+                const computed = scheduledById.get(task.id.trim().toUpperCase());
+                const isCrit = computed?.isCritical ?? false;
+                return (
+                  <tr
+                    key={`print-${idx}-${task.id}`}
+                    className={isCrit ? "bg-red-50/70" : ""}
+                  >
+                    <td className="px-1.5 py-1 font-mono font-bold text-slate-900">
+                      {task.id}
+                    </td>
+                    <td className="px-1.5 py-1 font-semibold text-slate-800 break-words">
+                      {task.name}
+                    </td>
+                    <td className="tabular-nums px-1 py-1 text-center font-mono">
+                      {task.duration}
+                    </td>
+                    <td dir="ltr" className="px-1 py-1 text-center font-mono">
+                      {task.predecessors.length > 0
+                        ? task.predecessors.join(", ")
+                        : "-"}
+                    </td>
+                    <td dir="ltr" className="px-1 py-1 text-center font-mono">
+                      {computed && computed.successors.length > 0
+                        ? computed.successors.join(", ")
+                        : "—"}
+                    </td>
+                    <td dir="ltr" className="px-1 py-1 text-center font-mono">
+                      {computed ? `L${computed.level}` : "—"}
+                    </td>
+                    <td className="tabular-nums px-1 py-1 text-center font-mono">
+                      {computed ? computed.es : "—"}
+                    </td>
+                    <td className="tabular-nums px-1 py-1 text-center font-mono font-bold">
+                      {computed ? computed.ef : "—"}
+                    </td>
+                    <td className="tabular-nums px-1 py-1 text-center font-mono">
+                      {computed ? computed.ls : "—"}
+                    </td>
+                    <td className="tabular-nums px-1 py-1 text-center font-mono">
+                      {computed ? computed.lf : "—"}
+                    </td>
+                    <td
+                      className={`tabular-nums px-1 py-1 text-center font-mono font-bold ${
+                        isCrit ? "text-red-700" : "text-emerald-700"
+                      }`}
+                    >
+                      {computed ? computed.slack : "—"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+
         <ScopeWbsView
           scope={activeProject.scope}
           wbs={activeProject.wbs}
@@ -1242,6 +1364,88 @@ export default function ProjectsStudioPage() {
           raci={activeProject.raci}
           onChangeCell={handleRaciChange}
         />
+
+        {/* Report Markdown, Links & Photos */}
+        {(activeDossier.reportMarkdown.trim().length > 0 ||
+          activeDossier.links.demoUrl ||
+          activeDossier.links.repoUrl ||
+          activeDossier.links.videoUrl ||
+          activeDossier.pdfUrl ||
+          (activeDossier.photos?.length ?? 0) > 0) && (
+          <section className="print-section space-y-3 rounded-xl border border-slate-300 bg-white p-4">
+            <h2 className="text-[14px] font-bold text-slate-900">
+              التقرير الأكاديمي والملفات المرفقة
+            </h2>
+
+            {activeDossier.reportMarkdown.trim().length > 0 && (
+              <pre className="whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-slate-800">
+                {activeDossier.reportMarkdown}
+              </pre>
+            )}
+
+            {(activeDossier.links.demoUrl ||
+              activeDossier.links.repoUrl ||
+              activeDossier.links.videoUrl ||
+              activeDossier.pdfUrl) && (
+              <div className="space-y-1 border-t border-slate-200 pt-2 text-[10px] text-slate-700">
+                {activeDossier.links.demoUrl && (
+                  <div>
+                    <strong>رابط المشروع:</strong>{" "}
+                    <span dir="ltr" className="font-mono">
+                      {activeDossier.links.demoUrl}
+                    </span>
+                  </div>
+                )}
+                {activeDossier.links.repoUrl && (
+                  <div>
+                    <strong>GitHub:</strong>{" "}
+                    <span dir="ltr" className="font-mono">
+                      {activeDossier.links.repoUrl}
+                    </span>
+                  </div>
+                )}
+                {activeDossier.links.videoUrl && (
+                  <div>
+                    <strong>العرض التقديمي:</strong>{" "}
+                    <span dir="ltr" className="font-mono">
+                      {activeDossier.links.videoUrl}
+                    </span>
+                  </div>
+                )}
+                {activeDossier.pdfUrl && (
+                  <div>
+                    <strong>ملف PDF:</strong>{" "}
+                    <span dir="ltr" className="font-mono">
+                      {activeDossier.pdfUrl}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {(activeDossier.photos?.length ?? 0) > 0 && (
+              <div className="grid grid-cols-3 gap-2 pt-2">
+                {activeDossier.photos?.map((photo) => (
+                  <figure
+                    key={photo.id}
+                    className="overflow-hidden rounded-lg border border-slate-200"
+                  >
+                    <img
+                      src={photo.url}
+                      alt={photo.caption || activeProject.title}
+                      className="h-28 w-full object-cover"
+                    />
+                    {photo.caption && (
+                      <figcaption className="px-2 py-1 text-[9px] text-slate-600">
+                        {photo.caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </div>
 
       <NewStudioProjectModal

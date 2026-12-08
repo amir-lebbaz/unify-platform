@@ -233,7 +233,7 @@ export function ScopeWbsView({
       </div>
 
       {/* WBS Dictionary Table */}
-      <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-5">
+      <div className="print-section rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-5 print:border-slate-300 print:p-3">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-[16px] font-bold text-[var(--text-primary)]">
             قاموس هيكل تجزئة العمل (WBS Dictionary)
@@ -249,18 +249,18 @@ export function ScopeWbsView({
             </button>
           )}
         </div>
-        <div className="w-full overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--background)]">
-          <table className="w-full min-w-[820px] border-collapse text-right text-[12px]">
+        <div className="w-full overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--background)] print:overflow-visible print:border-slate-300">
+          <table className="w-full min-w-[820px] border-collapse text-right text-[12px] print:w-full print:min-w-0 print:table-fixed print:text-[9px]">
             <thead>
               <tr className="border-b border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-primary)]">
-                <th className="px-3 py-3 font-bold">Work ID</th>
-                <th className="px-3 py-3 font-bold">Description</th>
-                <th className="px-3 py-3 font-bold">Responsible</th>
-                <th className="px-3 py-3 font-bold">Deliverable</th>
-                <th className="px-3 py-3 font-bold">Acceptance Criteria</th>
-                <th className="px-3 py-3 font-bold">Cost</th>
-                <th className="px-3 py-3 font-bold">Milestone</th>
-                <th className="px-3 py-3 font-bold">Risk</th>
+                <th className="px-3 py-3 font-bold print:w-[10%] print:px-1.5 print:py-1">Work ID</th>
+                <th className="px-3 py-3 font-bold print:w-[18%] print:px-1.5 print:py-1">Description</th>
+                <th className="px-3 py-3 font-bold print:w-[11%] print:px-1.5 print:py-1">Responsible</th>
+                <th className="px-3 py-3 font-bold print:w-[16%] print:px-1.5 print:py-1">Deliverable</th>
+                <th className="px-3 py-3 font-bold print:w-[17%] print:px-1.5 print:py-1">Acceptance Criteria</th>
+                <th className="px-3 py-3 font-bold print:w-[7%] print:px-1.5 print:py-1">Cost</th>
+                <th className="px-3 py-3 font-bold print:w-[9%] print:px-1.5 print:py-1">Milestone</th>
+                <th className="px-3 py-3 font-bold print:w-[12%] print:px-1.5 print:py-1">Risk</th>
                 {canEdit && onChangeWbs && (
                   <th className="px-3 py-3 text-center font-bold print:hidden">
                     حذف
@@ -270,7 +270,7 @@ export function ScopeWbsView({
             </thead>
             <tbody className="divide-y divide-[var(--border)]/60 text-[var(--text-secondary)]">
               {wbs.map((row, idx) => (
-                <tr key={idx} className="hover:bg-[var(--primary-light)]/35">
+                <tr key={idx} className="hover:bg-[var(--primary-light)]/35 print:break-words [&>td]:print:px-1.5 [&>td]:print:py-1 [&>td]:print:whitespace-normal">
                   <td className="px-2 py-2">
                     {canEdit && onChangeWbs ? (
                       <input
