@@ -276,10 +276,10 @@ export default function LoginPage() {
           <OrbitalAstrolabe tilt={tilt} />
 
           <h1 className="mt-8 max-w-lg text-3xl font-bold leading-snug tracking-tight text-[var(--text-primary)]">
-            بوابة القطب الجامعي الثاني — مصممة بدقة لطلبة L2DD
+            بوابة طلبة L2DD — القطب الجامعي الثاني
           </h1>
           <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[var(--text-secondary)]">
-            جداول التوقيت الحية، خريطة القطب التفاعلية، خزنة الموارد الدراسية، وبلاغات الحرم في تجربة أكاديمية موحدة.
+            التوقيت الأسبوعي، خريطة القاعات، موارد المقاييس، وإدارة مشاريع الدفعة في مكان واحد.
           </p>
 
           {/* 3 Frosted Telemetry Pills */}

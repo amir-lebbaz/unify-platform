@@ -61,7 +61,7 @@ export default function VaultIndexPage() {
         </span>
         <h1 className="flex items-center gap-2 text-xl font-bold text-[var(--text-primary)]">
           <BookOpen className="h-5 w-5 text-[var(--primary)]" />
-          خزنة المواد الدراسية (Study Vault)
+          موارد المقاييس الدراسية
         </h1>
         <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
           تتبع تقدمك في كل مقياس، تصفح موارد الأساتذة الرسمية، واحفظ ملاحظاتك

@@ -136,10 +136,10 @@ export function DossierMediaView({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[var(--card-shadow)]">
         <div>
           <h3 className="text-[15px] font-bold text-[var(--text-primary)]">
-            ملف المشروع الكامل (Dossier & Media Hub)
+            ملفات المشروع والتقرير
           </h3>
           <p className="text-[12px] text-[var(--text-secondary)]">
-            الروابط الحية، معرض الصور (حتى 3 صور &lt; 100 KB)، عارض PDF الخارجي، والتقرير الأكاديمي
+            روابط المشروع، معرض الصور (حتى 3 صور)، عارض PDF، والتقرير الأكاديمي
           </p>
         </div>
 
@@ -176,7 +176,7 @@ export function DossierMediaView({
       {/* 1. Live Links Bar */}
       <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-5">
         <h4 className="mb-3 text-[14px] font-bold text-[var(--text-primary)]">
-          الروابط الحية (Live Links)
+          روابط المشروع
         </h4>
         {effectiveEdit ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -421,7 +421,7 @@ export function DossierMediaView({
           <div className="flex items-center gap-2">
             <FileText className="h-4 w-4 text-[var(--primary)]" />
             <h4 className="text-[14px] font-bold text-[var(--text-primary)]">
-              ملف التقرير PDF (رابط خارجي — 0 بايت تخزين)
+              رابط التقرير (PDF)
             </h4>
           </div>
           {embedPdfUrl && (

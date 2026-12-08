@@ -482,7 +482,7 @@ export default function ProjectsStudioPage() {
 
           <div className="flex flex-wrap items-center gap-2 print:hidden">
             {!canEditActive && (
-              <span className="inline-flex h-10 items-center gap-1.5 rounded-[24px] border border-[var(--border)] bg-[var(--background)] px-3.5 text-[12px] font-bold text-[var(--text-secondary)]">
+              <span className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 text-[12px] font-bold text-[var(--text-secondary)]">
                 <Eye className="h-3.5 w-3.5 text-[var(--primary)]" />
                 <span>وضع القراءة فقط</span>
               </span>
@@ -490,7 +490,7 @@ export default function ProjectsStudioPage() {
 
             <Link
               href="/showcase"
-              className="inline-flex h-10 items-center gap-1.5 rounded-[24px] border border-[var(--border)] bg-[var(--primary-light)] px-3.5 text-[12px] font-bold text-[var(--primary)] transition hover:border-[var(--primary)]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3.5 text-[12px] font-bold text-[var(--primary)] transition duration-150 hover:border-[var(--primary)]"
             >
               <Globe className="h-3.5 w-3.5" />
               <span>معرض المشاريع</span>
@@ -501,7 +501,7 @@ export default function ProjectsStudioPage() {
                 <button
                   type="button"
                   onClick={() => setHeaderEditMode((prev) => !prev)}
-                  className={`inline-flex h-10 items-center gap-1.5 rounded-[24px] border px-3.5 text-[12px] font-bold transition ${
+                  className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3.5 text-[12px] font-bold transition duration-150 ${
                     headerEditMode
                       ? "border-[var(--primary)] bg-[var(--primary)] text-white"
                       : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--primary)] hover:border-[var(--primary)]"
@@ -513,7 +513,7 @@ export default function ProjectsStudioPage() {
                 <button
                   type="button"
                   onClick={() => persistProjectNow(activeProject)}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-[24px] border border-[var(--border)] bg-[var(--background)] px-3.5 text-[12px] font-bold text-[var(--text-primary)] transition hover:border-[var(--primary)]"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 text-[12px] font-bold text-[var(--text-primary)] transition duration-150 hover:border-[var(--primary)]"
                 >
                   {saveState === "saving" ? (
                     <>
@@ -539,7 +539,7 @@ export default function ProjectsStudioPage() {
               <button
                 type="button"
                 onClick={handleResetPreset}
-                className="inline-flex h-10 items-center gap-1.5 rounded-[24px] border border-[var(--border)] bg-[var(--primary-light)] px-3.5 text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-3.5 text-[12px] font-bold text-[var(--text-secondary)] transition duration-150 hover:border-[var(--primary)] hover:text-[var(--text-primary)]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>إعادة الضبط</span>
@@ -552,7 +552,7 @@ export default function ProjectsStudioPage() {
                 onClick={() =>
                   setViewMode((prev) => (prev === "simple" ? "full" : "simple"))
                 }
-                className="inline-flex h-10 items-center gap-1.5 rounded-[24px] border border-[var(--border)] bg-[var(--background)] px-3.5 text-[12px] font-semibold text-[var(--text-secondary)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 text-[12px] font-semibold text-[var(--text-secondary)] transition duration-150 hover:border-[var(--primary)] hover:text-[var(--primary)]"
               >
                 <GitBranch className="h-3.5 w-3.5" />
                 <span>
@@ -566,7 +566,7 @@ export default function ProjectsStudioPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex h-10 items-center gap-1.5 rounded-[24px] border border-[var(--border)] bg-[var(--primary-light)] px-4 text-[12px] font-bold text-[var(--text-primary)] transition hover:border-[var(--primary)]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--primary-light)] px-4 text-[12px] font-bold text-[var(--text-primary)] transition duration-150 hover:border-[var(--primary)]"
             >
               <Printer className="h-3.5 w-3.5" />
               <span>طباعة / تصدير التقرير الكامل PDF</span>
@@ -575,7 +575,7 @@ export default function ProjectsStudioPage() {
             <button
               type="button"
               onClick={() => setNewModalOpen(true)}
-              className="inline-flex h-10 items-center gap-1.5 rounded-[24px] bg-[var(--primary)] px-4 text-[12px] font-bold text-white transition hover:bg-[var(--primary-hover)]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 text-[12px] font-bold text-white transition duration-150 hover:bg-[var(--primary-hover)]"
             >
               <Plus className="h-4 w-4" />
               <span>+ مشروع جديد</span>
@@ -760,7 +760,7 @@ export default function ProjectsStudioPage() {
                 href={activeDossier.links.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-[24px] border border-[var(--border)] bg-[var(--primary-light)] px-3.5 py-1.5 text-[12px] font-bold text-[var(--primary)] hover:border-[var(--primary)]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--primary-light)] px-3.5 py-1.5 text-[12px] font-bold text-[var(--primary)] transition duration-150 hover:border-[var(--primary)]"
               >
                 <Globe className="h-3.5 w-3.5" />
                 <span>فتح المشروع ↗</span>
@@ -771,7 +771,7 @@ export default function ProjectsStudioPage() {
                 href={activeDossier.links.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-[24px] border border-[var(--border)] bg-[var(--background)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] hover:border-[var(--primary)]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] transition duration-150 hover:border-[var(--primary)]"
               >
                 <Code2 className="h-3.5 w-3.5" />
                 <span>GitHub ↗</span>
@@ -782,7 +782,7 @@ export default function ProjectsStudioPage() {
                 href={activeDossier.links.videoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-[24px] border border-[var(--border)] bg-[var(--background)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] hover:border-[var(--primary)]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] transition duration-150 hover:border-[var(--primary)]"
               >
                 <PlayCircle className="h-3.5 w-3.5" />
                 <span>العرض التقديمي ↗</span>
@@ -803,7 +803,7 @@ export default function ProjectsStudioPage() {
                   key={proj.id}
                   type="button"
                   onClick={() => setSelectedId(proj.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-[24px] border px-3.5 py-1.5 text-[12px] font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-[12px] font-semibold transition duration-150 ${
                     proj.id === activeProject.id
                       ? "border-[var(--primary)] bg-[var(--primary)] text-white"
                       : "border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] hover:border-[var(--primary)]"
@@ -828,7 +828,7 @@ export default function ProjectsStudioPage() {
                   key={proj.id}
                   type="button"
                   onClick={() => setSelectedId(proj.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-[24px] border px-3.5 py-1.5 text-[12px] font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-[12px] font-semibold transition duration-150 ${
                     proj.id === activeProject.id
                       ? "border-[var(--primary)] bg-[var(--primary)] text-white"
                       : "border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] hover:border-[var(--primary)]"
@@ -849,7 +849,7 @@ export default function ProjectsStudioPage() {
                 key={proj.id}
                 type="button"
                 onClick={() => setSelectedId(proj.id)}
-                className={`inline-flex items-center gap-1.5 rounded-[24px] border px-3.5 py-1.5 text-[12px] font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-[12px] font-semibold transition duration-150 ${
                   proj.id === activeProject.id
                     ? "border-[var(--primary)] bg-[var(--primary)] text-white"
                     : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-primary)] hover:border-[var(--primary)]"
@@ -977,7 +977,7 @@ export default function ProjectsStudioPage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as StudioTab)}
-              className={`inline-flex items-center gap-2 rounded-[24px] border px-4 py-2 text-[13px] font-bold transition ${
+              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-[13px] font-bold transition duration-150 ${
                 active
                   ? "border-[var(--primary)] bg-[var(--primary)] text-white"
                   : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--text-primary)]"

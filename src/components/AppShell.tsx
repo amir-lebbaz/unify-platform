@@ -230,17 +230,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Desktop Floating Pill Top Navigation (1440px) */}
       <header className="pointer-events-none fixed left-0 right-0 top-4 z-30 hidden justify-center px-6 md:flex print:hidden">
-        <div className="glass-surface pointer-events-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-full border border-[var(--border)] px-4 py-2 backdrop-blur-xl">
+        <div className="glass-surface pointer-events-auto flex w-full max-w-6xl items-center justify-between gap-2 rounded-full border border-[var(--border)] px-3.5 py-2 backdrop-blur-xl">
           {/* Brand */}
-          <Link href={isProfessor ? "/professor/alerts" : "/"} className="flex items-center gap-2.5 pr-1">
+          <Link href={isProfessor ? "/professor/alerts" : "/"} className="flex shrink-0 items-center gap-2 pr-1">
             <UnexusLogo size="sm" />
-            <span className="tabular-nums rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--text-secondary)]">
+            <span className="tabular-nums shrink-0 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--text-secondary)]">
               L2 · S3
             </span>
           </Link>
 
-          {/* Center 5 Pill Links */}
-          <nav className="flex items-center gap-1">
+          {/* Center Pill Links */}
+          <nav className="flex items-center gap-0.5">
             {navTabs.map((item) => {
               const Icon = item.icon;
               const active = isTabActive(item.href);
@@ -248,7 +248,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[24px] px-3.5 py-1.5 text-[13px] font-medium transition ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[24px] px-3 py-1.5 text-[13px] font-medium transition ${
                     active
                       ? "bg-[var(--primary)] font-bold text-white shadow-sm"
                       : "text-[var(--text-secondary)] hover:bg-[var(--primary-light)] hover:text-[var(--text-primary)]"
@@ -261,7 +261,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
             <Link
               href="/showcase"
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[24px] px-3.5 py-1.5 text-[13px] font-medium transition ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[24px] px-3 py-1.5 text-[13px] font-medium transition ${
                 pathname.startsWith("/showcase")
                   ? "bg-[var(--primary)] font-bold text-white shadow-sm"
                   : "text-[var(--text-secondary)] hover:bg-[var(--primary-light)] hover:text-[var(--text-primary)]"
@@ -273,7 +273,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Right Controls: Theme Toggle, Student Bell, Role/Group Pill, Identity, Logout */}
-          <div className="flex items-center gap-2 pl-1">
+          <div className="flex shrink-0 items-center gap-1.5 pl-1">
             <button
               type="button"
               onClick={toggleTheme}
@@ -309,14 +309,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setFlagsModalOpen(true)}
                 title="التحكم في ظهور الصفحات (Feature Flags)"
-                className="rounded-full border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-1 text-[12px] font-bold text-[var(--danger)] transition hover:opacity-90"
+                className="shrink-0 whitespace-nowrap rounded-full border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-1 text-[12px] font-bold text-[var(--danger)] transition hover:opacity-90"
               >
                 وضع الإدارة ⚙
               </button>
             )}
 
             {isProfessor ? (
-              <span className="rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-3 py-1 text-[13px] font-bold text-[var(--text-primary)]">
+              <span className="shrink-0 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--primary-light)] px-3 py-1 text-[13px] font-bold text-[var(--text-primary)]">
                 فضاء الأستاذ
               </span>
             ) : (
@@ -325,7 +325,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={handleToggleGroup}
                   title="تبديل الفوج"
-                  className="tabular-nums rounded-full border border-[var(--border)] bg-[var(--warning-soft)] px-3 py-1 text-[13px] font-semibold text-[var(--warning)] transition hover:opacity-90"
+                  className="tabular-nums shrink-0 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--warning-soft)] px-3 py-1 text-[13px] font-semibold text-[var(--warning)] transition hover:opacity-90"
                 >
                   فوج {profile.group_number ?? "1"}
                 </button>

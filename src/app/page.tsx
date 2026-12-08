@@ -554,7 +554,7 @@ export default function HomePage() {
               <div className="flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--text-primary)]">
                   <FolderKanban className="h-5 w-5 text-[var(--primary)]" />
-                  مشاريع ملهمة من الدفعة
+                  مشاريع الدفعة
                 </h2>
                 <Link
                   href="/projects"

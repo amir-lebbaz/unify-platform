@@ -207,7 +207,7 @@ export default function SchedulePage() {
               )}
             </div>
           ) : (
-            <div className="no-scrollbar flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 sm:w-auto print:hidden">
+            <div className="no-scrollbar flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto px-1 pb-1 sm:w-auto print:hidden">
               {(["1", "2", "3", "4", "ALL"] as TargetGroup[]).map((g) => (
                 <button
                   key={g}
@@ -228,11 +228,11 @@ export default function SchedulePage() {
 
         {/* Session Type & Day Filters */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4 print:hidden">
-          <div className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto pb-1">
+          <div className="no-scrollbar flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto px-1 pb-1 sm:w-auto">
             <button
               type="button"
               onClick={() => setSelectedDay("ALL")}
-              className={`shrink-0 rounded-full border px-3.5 py-1 text-[13px] font-semibold transition ${
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1 text-[13px] font-semibold transition ${
                 selectedDay === "ALL"
                   ? "border-[var(--warning)] bg-[var(--warning)] text-white"
                   : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)]"
@@ -245,7 +245,7 @@ export default function SchedulePage() {
                 key={d.key}
                 type="button"
                 onClick={() => setSelectedDay(d.key)}
-                className={`shrink-0 rounded-full border px-3.5 py-1 text-[13px] font-semibold transition ${
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1 text-[13px] font-semibold transition ${
                   selectedDay === d.key
                     ? "border-[var(--warning)] bg-[var(--warning)] text-white"
                     : "border-[var(--border)] bg-[var(--primary-light)] text-[var(--text-secondary)]"

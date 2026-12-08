@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
@@ -78,6 +78,7 @@ export default function CampusSatelliteMap({
   customPin,
 }: CampusSatelliteMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [currentZoom, setCurrentZoom] = useState<number>(16);
   const mapRef = useRef<L.Map | null>(null);
   const tileGroupRef = useRef<L.LayerGroup | null>(null);
   const markersGroupRef = useRef<L.LayerGroup | null>(null);
@@ -119,6 +120,9 @@ export default function CampusSatelliteMap({
     });
 
     L.control.zoom({ position: "bottomleft" }).addTo(map);
+    map.on("zoomend", () => {
+      setCurrentZoom(map.getZoom());
+    });
 
     // Bespoke Diagonal Campus Isolation Mask: #07245F outside Pole 2, crisp #0864E8 perimeter border
     L.polygon(
@@ -229,10 +233,12 @@ export default function CampusSatelliteMap({
       const color = CATEGORY_COLORS[loc.category] ?? "#2563EB";
       const isSelected = selectedLocation?.id === loc.id;
       const shortName = loc.room_code || loc.name.split("—")[0].trim();
+      const showFullLabel = isSelected || currentZoom >= 17;
 
       const icon = L.divIcon({
         className: "unify-custom-marker",
-        html: `
+        html: showFullLabel
+          ? `
           <div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);pointer-events:auto;">
             <div style="
               background:${isSelected ? color : "#FFFFFF"};
@@ -243,7 +249,7 @@ export default function CampusSatelliteMap({
               font-size:12px;
               font-weight:700;
               white-space:nowrap;
-              box-shadow:0 4px 12px rgba(0,0,0,0.45);
+              box-shadow:0 4px 12px rgba(0,0,0,0.35);
               display:flex;
               align-items:center;
               gap:4px;
@@ -260,6 +266,18 @@ export default function CampusSatelliteMap({
               margin-top:2px;
             "></div>
           </div>
+        `
+          : `
+          <div style="
+            width:14px;
+            height:14px;
+            border-radius:9999px;
+            background:${color};
+            border:2.5px solid #FFFFFF;
+            box-shadow:0 2px 6px rgba(0,0,0,0.45);
+            transform:translate(-50%,-50%);
+            pointer-events:auto;
+          "></div>
         `,
         iconSize: [0, 0],
         iconAnchor: [0, 0],
@@ -296,6 +314,12 @@ export default function CampusSatelliteMap({
         : "";
 
       const marker = L.marker([loc.latitude, loc.longitude], { icon });
+      if (!showFullLabel) {
+        marker.bindTooltip(escapeHtml(shortName), {
+          direction: "top",
+          offset: [0, -8],
+        });
+      }
       marker.bindPopup(
         `<div dir="rtl" style="font-family:inherit;min-width:190px;max-width:220px;text-align:right;">
           ${photoHtml}
@@ -333,6 +357,7 @@ export default function CampusSatelliteMap({
   }, [
     locations,
     selectedLocation,
+    currentZoom,
     onSelectLocation,
     onOpenPhotoLightbox,
     canUploadPhoto,
