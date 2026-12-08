@@ -30,6 +30,7 @@ export default function ShowcasePage() {
   const isProfessor = profile?.role === "professor";
 
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [projects, setProjects] = useState<StudioProject[]>([]);
   const [globalPeerSharingEnabled, setGlobalPeerSharingEnabled] =
     useState(false);
@@ -38,8 +39,37 @@ export default function ShowcasePage() {
     null
   );
 
+  const cacheKey = useMemo(
+    () => `unexus_showcase_cache_v1_${user?.id || "anon"}_${profile?.role || "student"}`,
+    [user?.id, profile?.role]
+  );
+
   const fetchShowcase = useCallback(async () => {
-    setLoading(true);
+    let hasCache = false;
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      if (raw) {
+        const cached = JSON.parse(raw) as {
+          globalPeerSharingEnabled?: boolean;
+          professorUnlocked?: boolean;
+          projects?: StudioProject[];
+        };
+        if (Array.isArray(cached.projects)) {
+          setProjects(cached.projects);
+          setGlobalPeerSharingEnabled(Boolean(cached.globalPeerSharingEnabled));
+          setProfessorUnlocked(Boolean(cached.professorUnlocked));
+          setLoading(false);
+          hasCache = true;
+        }
+      }
+    } catch {}
+
+    if (hasCache) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
+
     try {
       const {
         data: { session },
@@ -58,13 +88,24 @@ export default function ShowcasePage() {
       setProfessorUnlocked(Boolean(data.professorUnlocked));
       if (Array.isArray(data.projects)) {
         setProjects(data.projects as StudioProject[]);
+        try {
+          localStorage.setItem(
+            cacheKey,
+            JSON.stringify({
+              globalPeerSharingEnabled: Boolean(data.globalPeerSharingEnabled),
+              professorUnlocked: Boolean(data.professorUnlocked),
+              projects: data.projects,
+            })
+          );
+        } catch {}
       }
     } catch {
-      // keep empty state on network failure
+      // keep empty/cached state on network failure
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  }, [user?.id]);
+  }, [user?.id, cacheKey]);
 
   useEffect(() => {
     fetchShowcase();
@@ -104,6 +145,12 @@ export default function ShowcasePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {refreshing && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)]">
+                <Loader2 className="h-3 w-3 animate-spin text-[var(--primary)]" />
+                <span>تحديث</span>
+              </span>
+            )}
             {isPrivileged && (
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-bold ${
@@ -400,6 +447,7 @@ export default function ShowcasePage() {
                         <img
                           src={photo.url}
                           alt={photo.caption || selectedProject.title}
+                          loading="lazy"
                           className="h-44 w-full object-cover"
                         />
                         {photo.caption && (

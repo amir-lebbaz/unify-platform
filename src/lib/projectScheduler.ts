@@ -116,7 +116,7 @@ export function parsePredecessors(raw: string): string[] {
   return Array.from(
     new Set(
       raw
-        .split(/[\s,،;]+/)
+        .split(/[,،\s.;]+/)
         .map((s) => s.trim().toUpperCase())
         .filter((s) => s.length > 0 && s !== "-" && s !== "—")
     )

@@ -16,6 +16,7 @@ import type {
   StudioProject,
 } from "@/lib/projectScheduler";
 import { DossierMediaView } from "@/components/studio/DossierMediaView";
+import { PredecessorsInput } from "@/components/studio/PredecessorsInput";
 
 export function SimpleProjectView({
   project,
@@ -417,12 +418,10 @@ export function SimpleProjectView({
               )}
 
               {canEdit ? (
-                <input
-                  type="text"
-                  dir="ltr"
-                  value={task.predecessors.join(", ")}
-                  onChange={(e) =>
-                    onTaskFieldChange(idx, "predecessors", e.target.value)
+                <PredecessorsInput
+                  value={task.predecessors}
+                  onChangeRaw={(raw) =>
+                    onTaskFieldChange(idx, "predecessors", raw)
                   }
                   placeholder="تعتمد على (A, B)"
                   className="h-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-center font-mono text-[12px] text-[var(--text-secondary)] outline-none focus:border-[var(--primary)]"

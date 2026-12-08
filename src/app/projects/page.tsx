@@ -43,6 +43,7 @@ import { NewStudioProjectModal } from "@/components/studio/NewStudioProjectModal
 import { ProfessorPinModal } from "@/components/studio/ProfessorPinModal";
 import { ProfessorDashboardPanel } from "@/components/studio/ProfessorDashboardPanel";
 import { SimpleProjectView } from "@/components/studio/SimpleProjectView";
+import { PredecessorsInput } from "@/components/studio/PredecessorsInput";
 
 type StudioTab = "aon" | "gantt" | "raci" | "wbs" | "dossier";
 
@@ -124,6 +125,38 @@ export default function ProjectsStudioPage() {
     } catch {}
   }, []);
 
+  const studioCacheKey = useMemo(
+    () =>
+      sessionOwnerId
+        ? `unexus_studio_cache_v1_${sessionOwnerId}_${profile?.role || "anon"}`
+        : "",
+    [sessionOwnerId, profile?.role]
+  );
+
+  // Instant cache hydration (< 50ms) before background API sync
+  useEffect(() => {
+    if (!studioCacheKey) return;
+    try {
+      const raw = localStorage.getItem(studioCacheKey);
+      if (raw) {
+        const cached = JSON.parse(raw) as {
+          professorUnlocked?: boolean;
+          globalPeerSharingEnabled?: boolean;
+          projects?: StudioProject[];
+        };
+        if (typeof cached.professorUnlocked === "boolean") {
+          setProfessorUnlocked(cached.professorUnlocked);
+        }
+        if (typeof cached.globalPeerSharingEnabled === "boolean") {
+          setGlobalPeerSharingEnabled(cached.globalPeerSharingEnabled);
+        }
+        if (Array.isArray(cached.projects)) {
+          setServerProjects(cached.projects);
+        }
+      }
+    } catch {}
+  }, [studioCacheKey]);
+
   const fetchStudioData = useCallback(async () => {
     if (!sessionOwnerId) return;
     try {
@@ -144,11 +177,23 @@ export default function ProjectsStudioPage() {
       }
       if (Array.isArray(data.projects)) {
         setServerProjects(data.projects as StudioProject[]);
+        if (studioCacheKey) {
+          try {
+            localStorage.setItem(
+              studioCacheKey,
+              JSON.stringify({
+                professorUnlocked: Boolean(data.professorUnlocked),
+                globalPeerSharingEnabled: Boolean(data.globalPeerSharingEnabled),
+                projects: data.projects,
+              })
+            );
+          } catch {}
+        }
       }
     } catch {
       // Offline fallback uses localMyProjects + STUDIO_PRESETS
     }
-  }, [sessionOwnerId, getAuthHeaders]);
+  }, [sessionOwnerId, getAuthHeaders, studioCacheKey]);
 
   useEffect(() => {
     fetchStudioData();
@@ -1112,15 +1157,13 @@ export default function ProjectsStudioPage() {
                       />
                     </td>
                     <td className="px-2 py-2 text-center">
-                      <input
-                        type="text"
+                      <PredecessorsInput
                         disabled={!canEditActive}
-                        value={task.predecessors.join(", ")}
-                        onChange={(e) =>
-                          handleTaskFieldChange(idx, "predecessors", e.target.value)
+                        value={task.predecessors}
+                        onChangeRaw={(raw) =>
+                          handleTaskFieldChange(idx, "predecessors", raw)
                         }
                         placeholder="-"
-                        dir="ltr"
                         className="w-24 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-center font-mono text-[var(--text-secondary)] disabled:opacity-75"
                       />
                     </td>

@@ -171,17 +171,17 @@ function filterVisibleProjects(
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const [isProfCookie, auth] = await Promise.all([
+  const sb = getSupabaseServerClient(req);
+  const [isProfCookie, auth, globalPeerSharingEnabled] = await Promise.all([
     isProfessorSessionValid(),
     getAuthenticatedUser(req),
+    getGlobalPeerSharing(sb),
   ]);
   const ownerId = auth.userId || url.searchParams.get("ownerId")?.trim() || "";
   const isAdmin = auth.role === "admin";
   const isProfessorRole = auth.role === "professor";
   const effectiveProfUnlocked = isAdmin || (isProfCookie && isProfessorRole);
   const isPrivileged = effectiveProfUnlocked;
-  const sb = getSupabaseServerClient(req);
-  const globalPeerSharingEnabled = await getGlobalPeerSharing(sb);
 
   if (sb) {
     try {
