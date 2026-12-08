@@ -22,10 +22,13 @@ interface StudioStore {
 
 const STORE_PATH = path.join(os.tmpdir(), "unexus_studio_store_v1.json");
 
+const cleanEnv = (val?: string) =>
+  (val ?? "").replace(/^\uFEFF/, "").replace(/[^\x20-\x7E]/g, "").trim();
+
 function getSupabaseServerClient(req: Request): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const serviceKey = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const anonKey = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   if (!url) return null;
 
   if (serviceKey) {
@@ -46,8 +49,8 @@ async function getAuthenticatedUser(req: Request): Promise<{
   userId: string | null;
   role: "admin" | "professor" | "student" | null;
 }> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const anonKey = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   if (!url || !anonKey) return { userId: null, role: null };
 
   const authHeader = req.headers.get("authorization") ?? "";
