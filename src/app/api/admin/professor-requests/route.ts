@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-
-const cleanEnv = (val?: string) =>
-  (val ?? "").replace(/^\uFEFF/, "").replace(/[^\x20-\x7E]/g, "").trim();
+import { cleanEnv } from "@/lib/cleanEnv";
 
 async function authenticateAdmin(req: Request) {
   const supabaseUrl = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_URL);

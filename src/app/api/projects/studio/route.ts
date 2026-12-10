@@ -4,6 +4,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { isProfessorSessionValid } from "@/lib/studioAuthCookie";
+import { cleanEnv } from "@/lib/cleanEnv";
 import { STUDIO_PRESETS } from "@/data/studioPresets";
 import type { StudioProject } from "@/lib/projectScheduler";
 
@@ -21,9 +22,6 @@ interface StudioStore {
 }
 
 const STORE_PATH = path.join(os.tmpdir(), "unexus_studio_store_v1.json");
-
-const cleanEnv = (val?: string) =>
-  (val ?? "").replace(/^\uFEFF/, "").replace(/[^\x20-\x7E]/g, "").trim();
 
 function getSupabaseServerClient(req: Request): SupabaseClient | null {
   const url = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_URL);

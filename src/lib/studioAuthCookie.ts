@@ -1,12 +1,13 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { cleanEnv } from "@/lib/cleanEnv";
 
 export const PROFESSOR_COOKIE_NAME = "unexus_prof_studio";
 
 function getSigningSecret(): string {
   return (
-    process.env.PROFESSOR_SESSION_SECRET ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    cleanEnv(process.env.PROFESSOR_SESSION_SECRET) ||
+    cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) ||
     "unexus-studio-prof-secret-v1"
   );
 }

@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { cleanEnv } from "@/lib/cleanEnv";
 import {
   DEFAULT_PRE_LAUNCH_FLAGS,
   type PageVisibilityFlags,
@@ -30,8 +31,8 @@ function writeFallback(flags: PageVisibilityFlags): void {
 }
 
 export async function GET() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseUrl = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const anonKey = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
   if (supabaseUrl && anonKey) {
     try {
@@ -57,8 +58,8 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseUrl = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const anonKey = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
   if (!supabaseUrl || !anonKey) {
     return NextResponse.json(
